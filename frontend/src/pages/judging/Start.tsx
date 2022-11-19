@@ -17,7 +17,7 @@ export function Start () {
   useEffect(() => {
     const fetchData = async () => {
       if (tournamentName) {
-        const tournament = (await getTournamentByName(tournamentName))
+        const tournament = await getTournamentByName(tournamentName)
         const nothingPath = '/judging/nothing'
         navigate({
           pathname: nothingPath,
