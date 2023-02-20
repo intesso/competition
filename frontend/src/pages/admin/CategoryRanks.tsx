@@ -6,7 +6,7 @@ import { useSnackbar } from 'notistack'
 import { parseError } from '../../lib/common'
 import { useLocalStorage } from 'usehooks-ts'
 import { beautifyCategoryRank } from '../../lib/reportUtils'
-import { RanksReport } from '../../components/Report'
+import { RanksReport } from '../../components/RanksReport'
 import { useSearchParams } from 'react-router-dom'
 
 export function CategoryRanks () {
