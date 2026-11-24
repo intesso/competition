@@ -1,0 +1,964 @@
+tournamentName,slotNumber,locationName,categoryName,performerName,performerNumber,clubName,performanceName,judgeDevice,judgeName,criteriaName
+Team SM 2026,1,F1,team-open-erso-speed-singleRopeRelay,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-speed-singleRopeRelay-Zürijumpers,J1,Nadja Bühlmann,speed
+Team SM 2026,1,F1,team-open-erso-speed-singleRopeRelay,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-speed-singleRopeRelay-Zürijumpers,J2,Livia Wagner,speed
+Team SM 2026,1,F1,team-open-erso-speed-singleRopeRelay,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-speed-singleRopeRelay-Zürijumpers,J3,Lena Emmenegger,speed
+Team SM 2026,1,F2,team-open-erso-speed-singleRopeRelay,Gösge 0,2,Fides Niedergösgen,team-open-erso-speed-singleRopeRelay-Gösge 0,J4,Sara Schneider,speed
+Team SM 2026,1,F2,team-open-erso-speed-singleRopeRelay,Gösge 0,2,Fides Niedergösgen,team-open-erso-speed-singleRopeRelay-Gösge 0,J5,Tessa Rubli,speed
+Team SM 2026,1,F2,team-open-erso-speed-singleRopeRelay,Gösge 0,2,Fides Niedergösgen,team-open-erso-speed-singleRopeRelay-Gösge 0,J6,Selina Smania,speed
+Team SM 2026,1,F3,team-open-erso-speed-singleRopeRelay,Rynach 1,3,Rynach Skippers,team-open-erso-speed-singleRopeRelay-Rynach 1,J7,Soraya Niederberger,speed
+Team SM 2026,1,F3,team-open-erso-speed-singleRopeRelay,Rynach 1,3,Rynach Skippers,team-open-erso-speed-singleRopeRelay-Rynach 1,J8,Oriana Fröhlich,speed
+Team SM 2026,1,F3,team-open-erso-speed-singleRopeRelay,Rynach 1,3,Rynach Skippers,team-open-erso-speed-singleRopeRelay-Rynach 1,J9,Lena Rindlisbacher,speed
+Team SM 2026,1,F4,team-open-erso-speed-singleRopeRelay,Baar 2,4,TV Baar,team-open-erso-speed-singleRopeRelay-Baar 2,J10,Adrian Wenger,speed
+Team SM 2026,1,F4,team-open-erso-speed-singleRopeRelay,Baar 2,4,TV Baar,team-open-erso-speed-singleRopeRelay-Baar 2,J11,Chiara Wanner,speed
+Team SM 2026,1,F4,team-open-erso-speed-singleRopeRelay,Baar 2,4,TV Baar,team-open-erso-speed-singleRopeRelay-Baar 2,J12,Lara Zedi,speed
+Team SM 2026,2,F1,team-u12-teamShow-speed-singleRopeRelay,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-speed-singleRopeRelay-Happy Dragons,J1,Nadja Bühlmann,speed
+Team SM 2026,2,F1,team-u12-teamShow-speed-singleRopeRelay,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-speed-singleRopeRelay-Happy Dragons,J2,Livia Wagner,speed
+Team SM 2026,2,F1,team-u12-teamShow-speed-singleRopeRelay,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-speed-singleRopeRelay-Happy Dragons,J3,Lena Emmenegger,speed
+Team SM 2026,2,F2,team-u12-teamShow-speed-singleRopeRelay,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-speed-singleRopeRelay-Goofe Party,J4,Sara Schneider,speed
+Team SM 2026,2,F2,team-u12-teamShow-speed-singleRopeRelay,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-speed-singleRopeRelay-Goofe Party,J5,Tessa Rubli,speed
+Team SM 2026,2,F2,team-u12-teamShow-speed-singleRopeRelay,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-speed-singleRopeRelay-Goofe Party,J6,Selina Smania,speed
+Team SM 2026,2,F3,team-u12-teamShow-speed-singleRopeRelay,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-speed-singleRopeRelay-Madames de Paris,J7,Soraya Niederberger,speed
+Team SM 2026,2,F3,team-u12-teamShow-speed-singleRopeRelay,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-speed-singleRopeRelay-Madames de Paris,J8,Oriana Fröhlich,speed
+Team SM 2026,2,F3,team-u12-teamShow-speed-singleRopeRelay,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-speed-singleRopeRelay-Madames de Paris,J9,Lena Rindlisbacher,speed
+Team SM 2026,2,F4,team-u12-teamShow-speed-singleRopeRelay,DachsAir,404,SATUS Dachsen,team-u12-teamShow-speed-singleRopeRelay-DachsAir,J10,Adrian Wenger,speed
+Team SM 2026,2,F4,team-u12-teamShow-speed-singleRopeRelay,DachsAir,404,SATUS Dachsen,team-u12-teamShow-speed-singleRopeRelay-DachsAir,J11,Chiara Wanner,speed
+Team SM 2026,2,F4,team-u12-teamShow-speed-singleRopeRelay,DachsAir,404,SATUS Dachsen,team-u12-teamShow-speed-singleRopeRelay-DachsAir,J12,Lara Zedi,speed
+Team SM 2026,3,F1,team-u12-teamShow-speed-singleRopeRelay,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-speed-singleRopeRelay-Rainbow Jumpers,J1,Nadja Bühlmann,speed
+Team SM 2026,3,F1,team-u12-teamShow-speed-singleRopeRelay,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-speed-singleRopeRelay-Rainbow Jumpers,J2,Livia Wagner,speed
+Team SM 2026,3,F1,team-u12-teamShow-speed-singleRopeRelay,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-speed-singleRopeRelay-Rainbow Jumpers,J3,Lena Emmenegger,speed
+Team SM 2026,3,F2,team-u12-teamShow-speed-singleRopeRelay,Coco,406,Fides Niedergösgen,team-u12-teamShow-speed-singleRopeRelay-Coco,J4,Sara Schneider,speed
+Team SM 2026,3,F2,team-u12-teamShow-speed-singleRopeRelay,Coco,406,Fides Niedergösgen,team-u12-teamShow-speed-singleRopeRelay-Coco,J5,Tessa Rubli,speed
+Team SM 2026,3,F2,team-u12-teamShow-speed-singleRopeRelay,Coco,406,Fides Niedergösgen,team-u12-teamShow-speed-singleRopeRelay-Coco,J6,Selina Smania,speed
+Team SM 2026,3,F3,team-u15-teamShow-speed-singleRopeRelay,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-speed-singleRopeRelay-Team Olympics,J7,Soraya Niederberger,speed
+Team SM 2026,3,F3,team-u15-teamShow-speed-singleRopeRelay,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-speed-singleRopeRelay-Team Olympics,J8,Oriana Fröhlich,speed
+Team SM 2026,3,F3,team-u15-teamShow-speed-singleRopeRelay,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-speed-singleRopeRelay-Team Olympics,J9,Lena Rindlisbacher,speed
+Team SM 2026,3,F4,team-u15-teamShow-speed-singleRopeRelay,Baar 7,302,TV Baar,team-u15-teamShow-speed-singleRopeRelay-Baar 7,J10,Adrian Wenger,speed
+Team SM 2026,3,F4,team-u15-teamShow-speed-singleRopeRelay,Baar 7,302,TV Baar,team-u15-teamShow-speed-singleRopeRelay-Baar 7,J11,Chiara Wanner,speed
+Team SM 2026,3,F4,team-u15-teamShow-speed-singleRopeRelay,Baar 7,302,TV Baar,team-u15-teamShow-speed-singleRopeRelay-Baar 7,J12,Lara Zedi,speed
+Team SM 2026,4,F1,team-u15-teamShow-speed-singleRopeRelay,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-speed-singleRopeRelay-Dancing Stars,J1,Nadja Bühlmann,speed
+Team SM 2026,4,F1,team-u15-teamShow-speed-singleRopeRelay,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-speed-singleRopeRelay-Dancing Stars,J2,Livia Wagner,speed
+Team SM 2026,4,F1,team-u15-teamShow-speed-singleRopeRelay,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-speed-singleRopeRelay-Dancing Stars,J3,Lena Emmenegger,speed
+Team SM 2026,4,F2,team-u15-teamShow-speed-singleRopeRelay,Baar 5,304,TV Baar,team-u15-teamShow-speed-singleRopeRelay-Baar 5,J4,Sara Schneider,speed
+Team SM 2026,4,F2,team-u15-teamShow-speed-singleRopeRelay,Baar 5,304,TV Baar,team-u15-teamShow-speed-singleRopeRelay-Baar 5,J5,Tessa Rubli,speed
+Team SM 2026,4,F2,team-u15-teamShow-speed-singleRopeRelay,Baar 5,304,TV Baar,team-u15-teamShow-speed-singleRopeRelay-Baar 5,J6,Selina Smania,speed
+Team SM 2026,4,F3,team-u15-teamShow-speed-singleRopeRelay,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-speed-singleRopeRelay-Frög-Frosch,J7,Soraya Niederberger,speed
+Team SM 2026,4,F3,team-u15-teamShow-speed-singleRopeRelay,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-speed-singleRopeRelay-Frög-Frosch,J8,Oriana Fröhlich,speed
+Team SM 2026,4,F3,team-u15-teamShow-speed-singleRopeRelay,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-speed-singleRopeRelay-Frög-Frosch,J9,Lena Rindlisbacher,speed
+Team SM 2026,4,F4,team-u15-teamShow-speed-singleRopeRelay,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-speed-singleRopeRelay-nice to meet ya!,J10,Adrian Wenger,speed
+Team SM 2026,4,F4,team-u15-teamShow-speed-singleRopeRelay,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-speed-singleRopeRelay-nice to meet ya!,J11,Chiara Wanner,speed
+Team SM 2026,4,F4,team-u15-teamShow-speed-singleRopeRelay,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-speed-singleRopeRelay-nice to meet ya!,J12,Lara Zedi,speed
+Team SM 2026,5,F1,team-u15-teamShow-speed-singleRopeRelay,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-speed-singleRopeRelay-FIFA Jumpers,J1,Nadja Bühlmann,speed
+Team SM 2026,5,F1,team-u15-teamShow-speed-singleRopeRelay,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-speed-singleRopeRelay-FIFA Jumpers,J2,Livia Wagner,speed
+Team SM 2026,5,F1,team-u15-teamShow-speed-singleRopeRelay,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-speed-singleRopeRelay-FIFA Jumpers,J3,Lena Emmenegger,speed
+Team SM 2026,5,F2,team-u15-teamShow-speed-singleRopeRelay,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-speed-singleRopeRelay-PENTAcolo,J4,Sara Schneider,speed
+Team SM 2026,5,F2,team-u15-teamShow-speed-singleRopeRelay,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-speed-singleRopeRelay-PENTAcolo,J5,Tessa Rubli,speed
+Team SM 2026,5,F2,team-u15-teamShow-speed-singleRopeRelay,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-speed-singleRopeRelay-PENTAcolo,J6,Selina Smania,speed
+Team SM 2026,5,F3,team-u15-teamShow-speed-singleRopeRelay,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-speed-singleRopeRelay-MöWi Löwis,J7,Soraya Niederberger,speed
+Team SM 2026,5,F3,team-u15-teamShow-speed-singleRopeRelay,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-speed-singleRopeRelay-MöWi Löwis,J8,Oriana Fröhlich,speed
+Team SM 2026,5,F3,team-u15-teamShow-speed-singleRopeRelay,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-speed-singleRopeRelay-MöWi Löwis,J9,Lena Rindlisbacher,speed
+Team SM 2026,5,F4,team-u15-teamShow-speed-singleRopeRelay,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-speed-singleRopeRelay-Züri on danse,J10,Adrian Wenger,speed
+Team SM 2026,5,F4,team-u15-teamShow-speed-singleRopeRelay,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-speed-singleRopeRelay-Züri on danse,J11,Chiara Wanner,speed
+Team SM 2026,5,F4,team-u15-teamShow-speed-singleRopeRelay,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-speed-singleRopeRelay-Züri on danse,J12,Lara Zedi,speed
+Team SM 2026,6,F1,team-u15-teamShow-speed-singleRopeRelay,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-speed-singleRopeRelay-MöWi Jumpers,J1,Nadja Bühlmann,speed
+Team SM 2026,6,F1,team-u15-teamShow-speed-singleRopeRelay,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-speed-singleRopeRelay-MöWi Jumpers,J2,Livia Wagner,speed
+Team SM 2026,6,F1,team-u15-teamShow-speed-singleRopeRelay,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-speed-singleRopeRelay-MöWi Jumpers,J3,Lena Emmenegger,speed
+Team SM 2026,6,F2,team-u15-teamShow-speed-singleRopeRelay,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-speed-singleRopeRelay-Cowgirls,J4,Sara Schneider,speed
+Team SM 2026,6,F2,team-u15-teamShow-speed-singleRopeRelay,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-speed-singleRopeRelay-Cowgirls,J5,Tessa Rubli,speed
+Team SM 2026,6,F2,team-u15-teamShow-speed-singleRopeRelay,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-speed-singleRopeRelay-Cowgirls,J6,Selina Smania,speed
+Team SM 2026,6,F3,team-u21-teamShow-speed-singleRopeRelay,Baar 6,201,TV Baar,team-u21-teamShow-speed-singleRopeRelay-Baar 6,J7,Soraya Niederberger,speed
+Team SM 2026,6,F3,team-u21-teamShow-speed-singleRopeRelay,Baar 6,201,TV Baar,team-u21-teamShow-speed-singleRopeRelay-Baar 6,J8,Oriana Fröhlich,speed
+Team SM 2026,6,F3,team-u21-teamShow-speed-singleRopeRelay,Baar 6,201,TV Baar,team-u21-teamShow-speed-singleRopeRelay-Baar 6,J9,Lena Rindlisbacher,speed
+Team SM 2026,6,F4,team-u21-teamShow-speed-singleRopeRelay,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-speed-singleRopeRelay-Bünzlis,J10,Adrian Wenger,speed
+Team SM 2026,6,F4,team-u21-teamShow-speed-singleRopeRelay,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-speed-singleRopeRelay-Bünzlis,J11,Chiara Wanner,speed
+Team SM 2026,6,F4,team-u21-teamShow-speed-singleRopeRelay,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-speed-singleRopeRelay-Bünzlis,J12,Lara Zedi,speed
+Team SM 2026,7,F1,team-u21-teamShow-speed-singleRopeRelay,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-speed-singleRopeRelay-Jackson Jumpers,J1,Nadja Bühlmann,speed
+Team SM 2026,7,F1,team-u21-teamShow-speed-singleRopeRelay,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-speed-singleRopeRelay-Jackson Jumpers,J2,Livia Wagner,speed
+Team SM 2026,7,F1,team-u21-teamShow-speed-singleRopeRelay,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-speed-singleRopeRelay-Jackson Jumpers,J3,Lena Emmenegger,speed
+Team SM 2026,7,F2,team-u21-teamShow-speed-singleRopeRelay,Baar 4,204,TV Baar,team-u21-teamShow-speed-singleRopeRelay-Baar 4,J4,Sara Schneider,speed
+Team SM 2026,7,F2,team-u21-teamShow-speed-singleRopeRelay,Baar 4,204,TV Baar,team-u21-teamShow-speed-singleRopeRelay-Baar 4,J5,Tessa Rubli,speed
+Team SM 2026,7,F2,team-u21-teamShow-speed-singleRopeRelay,Baar 4,204,TV Baar,team-u21-teamShow-speed-singleRopeRelay-Baar 4,J6,Selina Smania,speed
+Team SM 2026,7,F3,team-u21-teamShow-speed-singleRopeRelay,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-speed-singleRopeRelay-Justiiiinnnn,J7,Soraya Niederberger,speed
+Team SM 2026,7,F3,team-u21-teamShow-speed-singleRopeRelay,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-speed-singleRopeRelay-Justiiiinnnn,J8,Oriana Fröhlich,speed
+Team SM 2026,7,F3,team-u21-teamShow-speed-singleRopeRelay,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-speed-singleRopeRelay-Justiiiinnnn,J9,Lena Rindlisbacher,speed
+Team SM 2026,7,F4,team-u21-teamShow-speed-singleRopeRelay,Baar 3,206,TV Baar,team-u21-teamShow-speed-singleRopeRelay-Baar 3,J10,Adrian Wenger,speed
+Team SM 2026,7,F4,team-u21-teamShow-speed-singleRopeRelay,Baar 3,206,TV Baar,team-u21-teamShow-speed-singleRopeRelay-Baar 3,J11,Chiara Wanner,speed
+Team SM 2026,7,F4,team-u21-teamShow-speed-singleRopeRelay,Baar 3,206,TV Baar,team-u21-teamShow-speed-singleRopeRelay-Baar 3,J12,Lara Zedi,speed
+Team SM 2026,8,F1,team-u21-teamShow-speed-singleRopeRelay,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-speed-singleRopeRelay-Hibedihopp,J1,Nadja Bühlmann,speed
+Team SM 2026,8,F1,team-u21-teamShow-speed-singleRopeRelay,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-speed-singleRopeRelay-Hibedihopp,J2,Livia Wagner,speed
+Team SM 2026,8,F1,team-u21-teamShow-speed-singleRopeRelay,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-speed-singleRopeRelay-Hibedihopp,J3,Lena Emmenegger,speed
+Team SM 2026,8,F2,team-ü21-teamShow-speed-singleRopeRelay,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-speed-singleRopeRelay-TSV Bubendorf,J4,Sara Schneider,speed
+Team SM 2026,8,F2,team-ü21-teamShow-speed-singleRopeRelay,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-speed-singleRopeRelay-TSV Bubendorf,J5,Tessa Rubli,speed
+Team SM 2026,8,F2,team-ü21-teamShow-speed-singleRopeRelay,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-speed-singleRopeRelay-TSV Bubendorf,J6,Selina Smania,speed
+Team SM 2026,8,F3,team-ü21-teamShow-speed-singleRopeRelay,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-speed-singleRopeRelay-Also ich freu mich!,J7,Soraya Niederberger,speed
+Team SM 2026,8,F3,team-ü21-teamShow-speed-singleRopeRelay,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-speed-singleRopeRelay-Also ich freu mich!,J8,Oriana Fröhlich,speed
+Team SM 2026,8,F3,team-ü21-teamShow-speed-singleRopeRelay,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-speed-singleRopeRelay-Also ich freu mich!,J9,Lena Rindlisbacher,speed
+Team SM 2026,8,F4,team-ü21-teamShow-speed-singleRopeRelay,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-speed-singleRopeRelay-Mission Possible,J10,Adrian Wenger,speed
+Team SM 2026,8,F4,team-ü21-teamShow-speed-singleRopeRelay,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-speed-singleRopeRelay-Mission Possible,J11,Chiara Wanner,speed
+Team SM 2026,8,F4,team-ü21-teamShow-speed-singleRopeRelay,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-speed-singleRopeRelay-Mission Possible,J12,Lara Zedi,speed
+Team SM 2026,9,F1,team-ü21-teamShow-speed-singleRopeRelay,Queens,104,Rynach Skippers,team-ü21-teamShow-speed-singleRopeRelay-Queens,J1,Nadja Bühlmann,speed
+Team SM 2026,9,F1,team-ü21-teamShow-speed-singleRopeRelay,Queens,104,Rynach Skippers,team-ü21-teamShow-speed-singleRopeRelay-Queens,J2,Livia Wagner,speed
+Team SM 2026,9,F1,team-ü21-teamShow-speed-singleRopeRelay,Queens,104,Rynach Skippers,team-ü21-teamShow-speed-singleRopeRelay-Queens,J3,Lena Emmenegger,speed
+Team SM 2026,9,F2,team-ü21-teamShow-speed-singleRopeRelay,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-speed-singleRopeRelay-Züri Sisters,J4,Sara Schneider,speed
+Team SM 2026,9,F2,team-ü21-teamShow-speed-singleRopeRelay,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-speed-singleRopeRelay-Züri Sisters,J5,Tessa Rubli,speed
+Team SM 2026,9,F2,team-ü21-teamShow-speed-singleRopeRelay,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-speed-singleRopeRelay-Züri Sisters,J6,Selina Smania,speed
+Team SM 2026,9,F3,team-ü21-teamShow-speed-singleRopeRelay,Baar 1,106,TV Baar,team-ü21-teamShow-speed-singleRopeRelay-Baar 1,J7,Soraya Niederberger,speed
+Team SM 2026,9,F3,team-ü21-teamShow-speed-singleRopeRelay,Baar 1,106,TV Baar,team-ü21-teamShow-speed-singleRopeRelay-Baar 1,J8,Oriana Fröhlich,speed
+Team SM 2026,9,F3,team-ü21-teamShow-speed-singleRopeRelay,Baar 1,106,TV Baar,team-ü21-teamShow-speed-singleRopeRelay-Baar 1,J9,Lena Rindlisbacher,speed
+Team SM 2026,10,F1,team-open-erso-speed-doubleDutchRelay,Baar 2,4,TV Baar,team-open-erso-speed-doubleDutchRelay-Baar 2,J1,Nadja Bühlmann,speed
+Team SM 2026,10,F1,team-open-erso-speed-doubleDutchRelay,Baar 2,4,TV Baar,team-open-erso-speed-doubleDutchRelay-Baar 2,J2,Livia Wagner,speed
+Team SM 2026,10,F1,team-open-erso-speed-doubleDutchRelay,Baar 2,4,TV Baar,team-open-erso-speed-doubleDutchRelay-Baar 2,J3,Lena Emmenegger,speed
+Team SM 2026,10,F2,team-open-erso-speed-doubleDutchRelay,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-speed-doubleDutchRelay-Zürijumpers,J4,Sara Schneider,speed
+Team SM 2026,10,F2,team-open-erso-speed-doubleDutchRelay,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-speed-doubleDutchRelay-Zürijumpers,J5,Tessa Rubli,speed
+Team SM 2026,10,F2,team-open-erso-speed-doubleDutchRelay,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-speed-doubleDutchRelay-Zürijumpers,J6,Selina Smania,speed
+Team SM 2026,10,F3,team-open-erso-speed-doubleDutchRelay,Gösge 0,2,Fides Niedergösgen,team-open-erso-speed-doubleDutchRelay-Gösge 0,J7,Soraya Niederberger,speed
+Team SM 2026,10,F3,team-open-erso-speed-doubleDutchRelay,Gösge 0,2,Fides Niedergösgen,team-open-erso-speed-doubleDutchRelay-Gösge 0,J8,Oriana Fröhlich,speed
+Team SM 2026,10,F3,team-open-erso-speed-doubleDutchRelay,Gösge 0,2,Fides Niedergösgen,team-open-erso-speed-doubleDutchRelay-Gösge 0,J9,Lena Rindlisbacher,speed
+Team SM 2026,10,F4,team-open-erso-speed-doubleDutchRelay,Rynach 1,3,Rynach Skippers,team-open-erso-speed-doubleDutchRelay-Rynach 1,J10,Adrian Wenger,speed
+Team SM 2026,10,F4,team-open-erso-speed-doubleDutchRelay,Rynach 1,3,Rynach Skippers,team-open-erso-speed-doubleDutchRelay-Rynach 1,J11,Chiara Wanner,speed
+Team SM 2026,10,F4,team-open-erso-speed-doubleDutchRelay,Rynach 1,3,Rynach Skippers,team-open-erso-speed-doubleDutchRelay-Rynach 1,J12,Lara Zedi,speed
+Team SM 2026,11,F1,team-u12-teamShow-speed-doubleDutchRelay,DachsAir,404,SATUS Dachsen,team-u12-teamShow-speed-doubleDutchRelay-DachsAir,J1,Nadja Bühlmann,speed
+Team SM 2026,11,F1,team-u12-teamShow-speed-doubleDutchRelay,DachsAir,404,SATUS Dachsen,team-u12-teamShow-speed-doubleDutchRelay-DachsAir,J2,Livia Wagner,speed
+Team SM 2026,11,F1,team-u12-teamShow-speed-doubleDutchRelay,DachsAir,404,SATUS Dachsen,team-u12-teamShow-speed-doubleDutchRelay-DachsAir,J3,Lena Emmenegger,speed
+Team SM 2026,11,F2,team-u12-teamShow-speed-doubleDutchRelay,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-speed-doubleDutchRelay-Happy Dragons,J4,Sara Schneider,speed
+Team SM 2026,11,F2,team-u12-teamShow-speed-doubleDutchRelay,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-speed-doubleDutchRelay-Happy Dragons,J5,Tessa Rubli,speed
+Team SM 2026,11,F2,team-u12-teamShow-speed-doubleDutchRelay,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-speed-doubleDutchRelay-Happy Dragons,J6,Selina Smania,speed
+Team SM 2026,11,F3,team-u12-teamShow-speed-doubleDutchRelay,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-speed-doubleDutchRelay-Goofe Party,J7,Soraya Niederberger,speed
+Team SM 2026,11,F3,team-u12-teamShow-speed-doubleDutchRelay,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-speed-doubleDutchRelay-Goofe Party,J8,Oriana Fröhlich,speed
+Team SM 2026,11,F3,team-u12-teamShow-speed-doubleDutchRelay,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-speed-doubleDutchRelay-Goofe Party,J9,Lena Rindlisbacher,speed
+Team SM 2026,11,F4,team-u12-teamShow-speed-doubleDutchRelay,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-speed-doubleDutchRelay-Madames de Paris,J10,Adrian Wenger,speed
+Team SM 2026,11,F4,team-u12-teamShow-speed-doubleDutchRelay,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-speed-doubleDutchRelay-Madames de Paris,J11,Chiara Wanner,speed
+Team SM 2026,11,F4,team-u12-teamShow-speed-doubleDutchRelay,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-speed-doubleDutchRelay-Madames de Paris,J12,Lara Zedi,speed
+Team SM 2026,12,F1,team-u12-teamShow-speed-doubleDutchRelay,Coco,406,Fides Niedergösgen,team-u12-teamShow-speed-doubleDutchRelay-Coco,J1,Nadja Bühlmann,speed
+Team SM 2026,12,F1,team-u12-teamShow-speed-doubleDutchRelay,Coco,406,Fides Niedergösgen,team-u12-teamShow-speed-doubleDutchRelay-Coco,J2,Livia Wagner,speed
+Team SM 2026,12,F1,team-u12-teamShow-speed-doubleDutchRelay,Coco,406,Fides Niedergösgen,team-u12-teamShow-speed-doubleDutchRelay-Coco,J3,Lena Emmenegger,speed
+Team SM 2026,12,F2,team-u12-teamShow-speed-doubleDutchRelay,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-speed-doubleDutchRelay-Rainbow Jumpers,J4,Sara Schneider,speed
+Team SM 2026,12,F2,team-u12-teamShow-speed-doubleDutchRelay,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-speed-doubleDutchRelay-Rainbow Jumpers,J5,Tessa Rubli,speed
+Team SM 2026,12,F2,team-u12-teamShow-speed-doubleDutchRelay,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-speed-doubleDutchRelay-Rainbow Jumpers,J6,Selina Smania,speed
+Team SM 2026,12,F3,team-u15-teamShow-speed-doubleDutchRelay,Baar 7,302,TV Baar,team-u15-teamShow-speed-doubleDutchRelay-Baar 7,J7,Soraya Niederberger,speed
+Team SM 2026,12,F3,team-u15-teamShow-speed-doubleDutchRelay,Baar 7,302,TV Baar,team-u15-teamShow-speed-doubleDutchRelay-Baar 7,J8,Oriana Fröhlich,speed
+Team SM 2026,12,F3,team-u15-teamShow-speed-doubleDutchRelay,Baar 7,302,TV Baar,team-u15-teamShow-speed-doubleDutchRelay-Baar 7,J9,Lena Rindlisbacher,speed
+Team SM 2026,12,F4,team-u15-teamShow-speed-doubleDutchRelay,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-speed-doubleDutchRelay-Team Olympics,J10,Adrian Wenger,speed
+Team SM 2026,12,F4,team-u15-teamShow-speed-doubleDutchRelay,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-speed-doubleDutchRelay-Team Olympics,J11,Chiara Wanner,speed
+Team SM 2026,12,F4,team-u15-teamShow-speed-doubleDutchRelay,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-speed-doubleDutchRelay-Team Olympics,J12,Lara Zedi,speed
+Team SM 2026,13,F1,team-u15-teamShow-speed-doubleDutchRelay,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-speed-doubleDutchRelay-nice to meet ya!,J1,Nadja Bühlmann,speed
+Team SM 2026,13,F1,team-u15-teamShow-speed-doubleDutchRelay,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-speed-doubleDutchRelay-nice to meet ya!,J2,Livia Wagner,speed
+Team SM 2026,13,F1,team-u15-teamShow-speed-doubleDutchRelay,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-speed-doubleDutchRelay-nice to meet ya!,J3,Lena Emmenegger,speed
+Team SM 2026,13,F2,team-u15-teamShow-speed-doubleDutchRelay,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-speed-doubleDutchRelay-Dancing Stars,J4,Sara Schneider,speed
+Team SM 2026,13,F2,team-u15-teamShow-speed-doubleDutchRelay,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-speed-doubleDutchRelay-Dancing Stars,J5,Tessa Rubli,speed
+Team SM 2026,13,F2,team-u15-teamShow-speed-doubleDutchRelay,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-speed-doubleDutchRelay-Dancing Stars,J6,Selina Smania,speed
+Team SM 2026,13,F3,team-u15-teamShow-speed-doubleDutchRelay,Baar 5,304,TV Baar,team-u15-teamShow-speed-doubleDutchRelay-Baar 5,J7,Soraya Niederberger,speed
+Team SM 2026,13,F3,team-u15-teamShow-speed-doubleDutchRelay,Baar 5,304,TV Baar,team-u15-teamShow-speed-doubleDutchRelay-Baar 5,J8,Oriana Fröhlich,speed
+Team SM 2026,13,F3,team-u15-teamShow-speed-doubleDutchRelay,Baar 5,304,TV Baar,team-u15-teamShow-speed-doubleDutchRelay-Baar 5,J9,Lena Rindlisbacher,speed
+Team SM 2026,13,F4,team-u15-teamShow-speed-doubleDutchRelay,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-speed-doubleDutchRelay-Frög-Frosch,J10,Adrian Wenger,speed
+Team SM 2026,13,F4,team-u15-teamShow-speed-doubleDutchRelay,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-speed-doubleDutchRelay-Frög-Frosch,J11,Chiara Wanner,speed
+Team SM 2026,13,F4,team-u15-teamShow-speed-doubleDutchRelay,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-speed-doubleDutchRelay-Frög-Frosch,J12,Lara Zedi,speed
+Team SM 2026,14,F1,team-u15-teamShow-speed-doubleDutchRelay,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-speed-doubleDutchRelay-Züri on danse,J1,Nadja Bühlmann,speed
+Team SM 2026,14,F1,team-u15-teamShow-speed-doubleDutchRelay,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-speed-doubleDutchRelay-Züri on danse,J2,Livia Wagner,speed
+Team SM 2026,14,F1,team-u15-teamShow-speed-doubleDutchRelay,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-speed-doubleDutchRelay-Züri on danse,J3,Lena Emmenegger,speed
+Team SM 2026,14,F2,team-u15-teamShow-speed-doubleDutchRelay,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-speed-doubleDutchRelay-FIFA Jumpers,J4,Sara Schneider,speed
+Team SM 2026,14,F2,team-u15-teamShow-speed-doubleDutchRelay,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-speed-doubleDutchRelay-FIFA Jumpers,J5,Tessa Rubli,speed
+Team SM 2026,14,F2,team-u15-teamShow-speed-doubleDutchRelay,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-speed-doubleDutchRelay-FIFA Jumpers,J6,Selina Smania,speed
+Team SM 2026,14,F3,team-u15-teamShow-speed-doubleDutchRelay,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-speed-doubleDutchRelay-PENTAcolo,J7,Soraya Niederberger,speed
+Team SM 2026,14,F3,team-u15-teamShow-speed-doubleDutchRelay,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-speed-doubleDutchRelay-PENTAcolo,J8,Oriana Fröhlich,speed
+Team SM 2026,14,F3,team-u15-teamShow-speed-doubleDutchRelay,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-speed-doubleDutchRelay-PENTAcolo,J9,Lena Rindlisbacher,speed
+Team SM 2026,14,F4,team-u15-teamShow-speed-doubleDutchRelay,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-speed-doubleDutchRelay-MöWi Löwis,J10,Adrian Wenger,speed
+Team SM 2026,14,F4,team-u15-teamShow-speed-doubleDutchRelay,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-speed-doubleDutchRelay-MöWi Löwis,J11,Chiara Wanner,speed
+Team SM 2026,14,F4,team-u15-teamShow-speed-doubleDutchRelay,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-speed-doubleDutchRelay-MöWi Löwis,J12,Lara Zedi,speed
+Team SM 2026,15,F1,team-u15-teamShow-speed-doubleDutchRelay,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-speed-doubleDutchRelay-Cowgirls,J1,Nadja Bühlmann,speed
+Team SM 2026,15,F1,team-u15-teamShow-speed-doubleDutchRelay,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-speed-doubleDutchRelay-Cowgirls,J2,Livia Wagner,speed
+Team SM 2026,15,F1,team-u15-teamShow-speed-doubleDutchRelay,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-speed-doubleDutchRelay-Cowgirls,J3,Lena Emmenegger,speed
+Team SM 2026,15,F2,team-u15-teamShow-speed-doubleDutchRelay,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-speed-doubleDutchRelay-MöWi Jumpers,J4,Sara Schneider,speed
+Team SM 2026,15,F2,team-u15-teamShow-speed-doubleDutchRelay,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-speed-doubleDutchRelay-MöWi Jumpers,J5,Tessa Rubli,speed
+Team SM 2026,15,F2,team-u15-teamShow-speed-doubleDutchRelay,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-speed-doubleDutchRelay-MöWi Jumpers,J6,Selina Smania,speed
+Team SM 2026,15,F3,team-u21-teamShow-speed-doubleDutchRelay,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-speed-doubleDutchRelay-Bünzlis,J7,Soraya Niederberger,speed
+Team SM 2026,15,F3,team-u21-teamShow-speed-doubleDutchRelay,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-speed-doubleDutchRelay-Bünzlis,J8,Oriana Fröhlich,speed
+Team SM 2026,15,F3,team-u21-teamShow-speed-doubleDutchRelay,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-speed-doubleDutchRelay-Bünzlis,J9,Lena Rindlisbacher,speed
+Team SM 2026,15,F4,team-u21-teamShow-speed-doubleDutchRelay,Baar 6,201,TV Baar,team-u21-teamShow-speed-doubleDutchRelay-Baar 6,J10,Adrian Wenger,speed
+Team SM 2026,15,F4,team-u21-teamShow-speed-doubleDutchRelay,Baar 6,201,TV Baar,team-u21-teamShow-speed-doubleDutchRelay-Baar 6,J11,Chiara Wanner,speed
+Team SM 2026,15,F4,team-u21-teamShow-speed-doubleDutchRelay,Baar 6,201,TV Baar,team-u21-teamShow-speed-doubleDutchRelay-Baar 6,J12,Lara Zedi,speed
+Team SM 2026,16,F1,team-u21-teamShow-speed-doubleDutchRelay,Baar 3,206,TV Baar,team-u21-teamShow-speed-doubleDutchRelay-Baar 3,J1,Nadja Bühlmann,speed
+Team SM 2026,16,F1,team-u21-teamShow-speed-doubleDutchRelay,Baar 3,206,TV Baar,team-u21-teamShow-speed-doubleDutchRelay-Baar 3,J2,Livia Wagner,speed
+Team SM 2026,16,F1,team-u21-teamShow-speed-doubleDutchRelay,Baar 3,206,TV Baar,team-u21-teamShow-speed-doubleDutchRelay-Baar 3,J3,Lena Emmenegger,speed
+Team SM 2026,16,F2,team-u21-teamShow-speed-doubleDutchRelay,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-speed-doubleDutchRelay-Jackson Jumpers,J4,Sara Schneider,speed
+Team SM 2026,16,F2,team-u21-teamShow-speed-doubleDutchRelay,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-speed-doubleDutchRelay-Jackson Jumpers,J5,Tessa Rubli,speed
+Team SM 2026,16,F2,team-u21-teamShow-speed-doubleDutchRelay,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-speed-doubleDutchRelay-Jackson Jumpers,J6,Selina Smania,speed
+Team SM 2026,16,F3,team-u21-teamShow-speed-doubleDutchRelay,Baar 4,204,TV Baar,team-u21-teamShow-speed-doubleDutchRelay-Baar 4,J7,Soraya Niederberger,speed
+Team SM 2026,16,F3,team-u21-teamShow-speed-doubleDutchRelay,Baar 4,204,TV Baar,team-u21-teamShow-speed-doubleDutchRelay-Baar 4,J8,Oriana Fröhlich,speed
+Team SM 2026,16,F3,team-u21-teamShow-speed-doubleDutchRelay,Baar 4,204,TV Baar,team-u21-teamShow-speed-doubleDutchRelay-Baar 4,J9,Lena Rindlisbacher,speed
+Team SM 2026,16,F4,team-u21-teamShow-speed-doubleDutchRelay,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-speed-doubleDutchRelay-Hibedihopp,J10,Adrian Wenger,speed
+Team SM 2026,16,F4,team-u21-teamShow-speed-doubleDutchRelay,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-speed-doubleDutchRelay-Hibedihopp,J11,Chiara Wanner,speed
+Team SM 2026,16,F4,team-u21-teamShow-speed-doubleDutchRelay,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-speed-doubleDutchRelay-Hibedihopp,J12,Lara Zedi,speed
+Team SM 2026,17,F1,team-u21-teamShow-speed-doubleDutchRelay,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-speed-doubleDutchRelay-Justiiiinnnn,J1,Nadja Bühlmann,speed
+Team SM 2026,17,F1,team-u21-teamShow-speed-doubleDutchRelay,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-speed-doubleDutchRelay-Justiiiinnnn,J2,Livia Wagner,speed
+Team SM 2026,17,F1,team-u21-teamShow-speed-doubleDutchRelay,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-speed-doubleDutchRelay-Justiiiinnnn,J3,Lena Emmenegger,speed
+Team SM 2026,17,F2,team-ü21-teamShow-speed-doubleDutchRelay,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-speed-doubleDutchRelay-Mission Possible,J4,Sara Schneider,speed
+Team SM 2026,17,F2,team-ü21-teamShow-speed-doubleDutchRelay,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-speed-doubleDutchRelay-Mission Possible,J5,Tessa Rubli,speed
+Team SM 2026,17,F2,team-ü21-teamShow-speed-doubleDutchRelay,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-speed-doubleDutchRelay-Mission Possible,J6,Selina Smania,speed
+Team SM 2026,17,F3,team-ü21-teamShow-speed-doubleDutchRelay,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-speed-doubleDutchRelay-TSV Bubendorf,J7,Soraya Niederberger,speed
+Team SM 2026,17,F3,team-ü21-teamShow-speed-doubleDutchRelay,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-speed-doubleDutchRelay-TSV Bubendorf,J8,Oriana Fröhlich,speed
+Team SM 2026,17,F3,team-ü21-teamShow-speed-doubleDutchRelay,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-speed-doubleDutchRelay-TSV Bubendorf,J9,Lena Rindlisbacher,speed
+Team SM 2026,17,F4,team-ü21-teamShow-speed-doubleDutchRelay,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-speed-doubleDutchRelay-Also ich freu mich!,J10,Adrian Wenger,speed
+Team SM 2026,17,F4,team-ü21-teamShow-speed-doubleDutchRelay,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-speed-doubleDutchRelay-Also ich freu mich!,J11,Chiara Wanner,speed
+Team SM 2026,17,F4,team-ü21-teamShow-speed-doubleDutchRelay,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-speed-doubleDutchRelay-Also ich freu mich!,J12,Lara Zedi,speed
+Team SM 2026,18,F1,team-ü21-teamShow-speed-doubleDutchRelay,Baar 1,106,TV Baar,team-ü21-teamShow-speed-doubleDutchRelay-Baar 1,J1,Nadja Bühlmann,speed
+Team SM 2026,18,F1,team-ü21-teamShow-speed-doubleDutchRelay,Baar 1,106,TV Baar,team-ü21-teamShow-speed-doubleDutchRelay-Baar 1,J2,Livia Wagner,speed
+Team SM 2026,18,F1,team-ü21-teamShow-speed-doubleDutchRelay,Baar 1,106,TV Baar,team-ü21-teamShow-speed-doubleDutchRelay-Baar 1,J3,Lena Emmenegger,speed
+Team SM 2026,18,F2,team-ü21-teamShow-speed-doubleDutchRelay,Queens,104,Rynach Skippers,team-ü21-teamShow-speed-doubleDutchRelay-Queens,J4,Sara Schneider,speed
+Team SM 2026,18,F2,team-ü21-teamShow-speed-doubleDutchRelay,Queens,104,Rynach Skippers,team-ü21-teamShow-speed-doubleDutchRelay-Queens,J5,Tessa Rubli,speed
+Team SM 2026,18,F2,team-ü21-teamShow-speed-doubleDutchRelay,Queens,104,Rynach Skippers,team-ü21-teamShow-speed-doubleDutchRelay-Queens,J6,Selina Smania,speed
+Team SM 2026,18,F3,team-ü21-teamShow-speed-doubleDutchRelay,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-speed-doubleDutchRelay-Züri Sisters,J7,Soraya Niederberger,speed
+Team SM 2026,18,F3,team-ü21-teamShow-speed-doubleDutchRelay,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-speed-doubleDutchRelay-Züri Sisters,J8,Oriana Fröhlich,speed
+Team SM 2026,18,F3,team-ü21-teamShow-speed-doubleDutchRelay,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-speed-doubleDutchRelay-Züri Sisters,J9,Lena Rindlisbacher,speed
+Team SM 2026,19,F1,team-u12-doubleUnder-speed-doubleUnderRelay,d Rösti Goofe,501,SATUS Dachsen,team-u12-doubleUnder-speed-doubleUnderRelay-d Rösti Goofe,J1,Martin Angst,speed
+Team SM 2026,19,F1,team-u12-doubleUnder-speed-doubleUnderRelay,d Rösti Goofe,501,SATUS Dachsen,team-u12-doubleUnder-speed-doubleUnderRelay-d Rösti Goofe,J2,Tessa Rubli,speed
+Team SM 2026,19,F1,team-u12-doubleUnder-speed-doubleUnderRelay,d Rösti Goofe,501,SATUS Dachsen,team-u12-doubleUnder-speed-doubleUnderRelay-d Rösti Goofe,J3,Larissa Birrer,speed
+Team SM 2026,19,F2,team-u12-doubleUnder-speed-doubleUnderRelay,TSV Bubendorf 1,502,TSV Bubendorf,team-u12-doubleUnder-speed-doubleUnderRelay-TSV Bubendorf 1,J4,Anouk Presotto,speed
+Team SM 2026,19,F2,team-u12-doubleUnder-speed-doubleUnderRelay,TSV Bubendorf 1,502,TSV Bubendorf,team-u12-doubleUnder-speed-doubleUnderRelay-TSV Bubendorf 1,J5,Lena Rindlisbacher,speed
+Team SM 2026,19,F2,team-u12-doubleUnder-speed-doubleUnderRelay,TSV Bubendorf 1,502,TSV Bubendorf,team-u12-doubleUnder-speed-doubleUnderRelay-TSV Bubendorf 1,J6,Rahel Weber,speed
+Team SM 2026,19,F3,team-u12-doubleUnder-speed-doubleUnderRelay,zwei lamine yamals,503,Rynach Skippers,team-u12-doubleUnder-speed-doubleUnderRelay-zwei lamine yamals,J7,Amanda Lipps,speed
+Team SM 2026,19,F3,team-u12-doubleUnder-speed-doubleUnderRelay,zwei lamine yamals,503,Rynach Skippers,team-u12-doubleUnder-speed-doubleUnderRelay-zwei lamine yamals,J8,Marion Bigler,speed
+Team SM 2026,19,F3,team-u12-doubleUnder-speed-doubleUnderRelay,zwei lamine yamals,503,Rynach Skippers,team-u12-doubleUnder-speed-doubleUnderRelay-zwei lamine yamals,J9,Florian Trautweiler,speed
+Team SM 2026,19,F4,team-u12-doubleUnder-speed-doubleUnderRelay,Double Masters,504,SATUS Dachsen,team-u12-doubleUnder-speed-doubleUnderRelay-Double Masters,J10,Adrian Wenger,speed
+Team SM 2026,19,F4,team-u12-doubleUnder-speed-doubleUnderRelay,Double Masters,504,SATUS Dachsen,team-u12-doubleUnder-speed-doubleUnderRelay-Double Masters,J11,Luana Betschart,speed
+Team SM 2026,19,F4,team-u12-doubleUnder-speed-doubleUnderRelay,Double Masters,504,SATUS Dachsen,team-u12-doubleUnder-speed-doubleUnderRelay-Double Masters,J12,Silja Neck,speed
+Team SM 2026,20,F1,team-u12-doubleUnder-speed-doubleUnderRelay,Naelia & Robin,505,Dragon Jumpers Kriens,team-u12-doubleUnder-speed-doubleUnderRelay-Naelia & Robin,J1,Martin Angst,speed
+Team SM 2026,20,F1,team-u12-doubleUnder-speed-doubleUnderRelay,Naelia & Robin,505,Dragon Jumpers Kriens,team-u12-doubleUnder-speed-doubleUnderRelay-Naelia & Robin,J2,Tessa Rubli,speed
+Team SM 2026,20,F1,team-u12-doubleUnder-speed-doubleUnderRelay,Naelia & Robin,505,Dragon Jumpers Kriens,team-u12-doubleUnder-speed-doubleUnderRelay-Naelia & Robin,J3,Larissa Birrer,speed
+Team SM 2026,20,F2,team-u12-doubleUnder-speed-doubleUnderRelay,Amélie & Juliette,506,Dragon Jumpers Kriens,team-u12-doubleUnder-speed-doubleUnderRelay-Amélie & Juliette,J4,Anouk Presotto,speed
+Team SM 2026,20,F2,team-u12-doubleUnder-speed-doubleUnderRelay,Amélie & Juliette,506,Dragon Jumpers Kriens,team-u12-doubleUnder-speed-doubleUnderRelay-Amélie & Juliette,J5,Lena Rindlisbacher,speed
+Team SM 2026,20,F2,team-u12-doubleUnder-speed-doubleUnderRelay,Amélie & Juliette,506,Dragon Jumpers Kriens,team-u12-doubleUnder-speed-doubleUnderRelay-Amélie & Juliette,J6,Rahel Weber,speed
+Team SM 2026,20,F3,team-u12-doubleUnder-speed-doubleUnderRelay,Amina & Vladimir,507,Dragon Jumpers Kriens,team-u12-doubleUnder-speed-doubleUnderRelay-Amina & Vladimir,J7,Amanda Lipps,speed
+Team SM 2026,20,F3,team-u12-doubleUnder-speed-doubleUnderRelay,Amina & Vladimir,507,Dragon Jumpers Kriens,team-u12-doubleUnder-speed-doubleUnderRelay-Amina & Vladimir,J8,Marion Bigler,speed
+Team SM 2026,20,F3,team-u12-doubleUnder-speed-doubleUnderRelay,Amina & Vladimir,507,Dragon Jumpers Kriens,team-u12-doubleUnder-speed-doubleUnderRelay-Amina & Vladimir,J9,Florian Trautweiler,speed
+Team SM 2026,20,F4,team-u12-doubleUnder-speed-doubleUnderRelay,Steffisburg K,508,Jump Rope Steffisburg,team-u12-doubleUnder-speed-doubleUnderRelay-Steffisburg K,J10,Adrian Wenger,speed
+Team SM 2026,20,F4,team-u12-doubleUnder-speed-doubleUnderRelay,Steffisburg K,508,Jump Rope Steffisburg,team-u12-doubleUnder-speed-doubleUnderRelay-Steffisburg K,J11,Luana Betschart,speed
+Team SM 2026,20,F4,team-u12-doubleUnder-speed-doubleUnderRelay,Steffisburg K,508,Jump Rope Steffisburg,team-u12-doubleUnder-speed-doubleUnderRelay-Steffisburg K,J12,Silja Neck,speed
+Team SM 2026,21,F1,team-u12-doubleUnder-speed-doubleUnderRelay,Dachs Jumpers,509,SATUS Dachsen,team-u12-doubleUnder-speed-doubleUnderRelay-Dachs Jumpers,J1,Martin Angst,speed
+Team SM 2026,21,F1,team-u12-doubleUnder-speed-doubleUnderRelay,Dachs Jumpers,509,SATUS Dachsen,team-u12-doubleUnder-speed-doubleUnderRelay-Dachs Jumpers,J2,Tessa Rubli,speed
+Team SM 2026,21,F1,team-u12-doubleUnder-speed-doubleUnderRelay,Dachs Jumpers,509,SATUS Dachsen,team-u12-doubleUnder-speed-doubleUnderRelay-Dachs Jumpers,J3,Larissa Birrer,speed
+Team SM 2026,21,F2,team-u12-doubleUnder-speed-doubleUnderRelay,Sunflowers,510,SATUS Dachsen,team-u12-doubleUnder-speed-doubleUnderRelay-Sunflowers,J4,Anouk Presotto,speed
+Team SM 2026,21,F2,team-u12-doubleUnder-speed-doubleUnderRelay,Sunflowers,510,SATUS Dachsen,team-u12-doubleUnder-speed-doubleUnderRelay-Sunflowers,J5,Lena Rindlisbacher,speed
+Team SM 2026,21,F2,team-u12-doubleUnder-speed-doubleUnderRelay,Sunflowers,510,SATUS Dachsen,team-u12-doubleUnder-speed-doubleUnderRelay-Sunflowers,J6,Rahel Weber,speed
+Team SM 2026,21,F3,team-u12-doubleUnder-speed-doubleUnderRelay,supianders,511,Rynach Skippers,team-u12-doubleUnder-speed-doubleUnderRelay-supianders,J7,Amanda Lipps,speed
+Team SM 2026,21,F3,team-u12-doubleUnder-speed-doubleUnderRelay,supianders,511,Rynach Skippers,team-u12-doubleUnder-speed-doubleUnderRelay-supianders,J8,Marion Bigler,speed
+Team SM 2026,21,F3,team-u12-doubleUnder-speed-doubleUnderRelay,supianders,511,Rynach Skippers,team-u12-doubleUnder-speed-doubleUnderRelay-supianders,J9,Florian Trautweiler,speed
+Team SM 2026,21,F4,team-u12-doubleUnder-speed-doubleUnderRelay,Team Livia & Julia,512,TV Baar,team-u12-doubleUnder-speed-doubleUnderRelay-Team Livia & Julia,J10,Adrian Wenger,speed
+Team SM 2026,21,F4,team-u12-doubleUnder-speed-doubleUnderRelay,Team Livia & Julia,512,TV Baar,team-u12-doubleUnder-speed-doubleUnderRelay-Team Livia & Julia,J11,Luana Betschart,speed
+Team SM 2026,21,F4,team-u12-doubleUnder-speed-doubleUnderRelay,Team Livia & Julia,512,TV Baar,team-u12-doubleUnder-speed-doubleUnderRelay-Team Livia & Julia,J12,Silja Neck,speed
+Team SM 2026,22,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Jan & Sasha,513,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Jan & Sasha,J1,Martin Angst,speed
+Team SM 2026,22,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Jan & Sasha,513,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Jan & Sasha,J2,Tessa Rubli,speed
+Team SM 2026,22,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Jan & Sasha,513,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Jan & Sasha,J3,Larissa Birrer,speed
+Team SM 2026,22,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Luisa & Sophia,514,Dragon Jumpers Kriens,team-u15-doubleUnder-speed-doubleUnderRelay-Luisa & Sophia,J4,Anouk Presotto,speed
+Team SM 2026,22,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Luisa & Sophia,514,Dragon Jumpers Kriens,team-u15-doubleUnder-speed-doubleUnderRelay-Luisa & Sophia,J5,Lena Rindlisbacher,speed
+Team SM 2026,22,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Luisa & Sophia,514,Dragon Jumpers Kriens,team-u15-doubleUnder-speed-doubleUnderRelay-Luisa & Sophia,J6,Rahel Weber,speed
+Team SM 2026,22,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg J,515,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg J,J7,Amanda Lipps,speed
+Team SM 2026,22,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg J,515,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg J,J8,Marion Bigler,speed
+Team SM 2026,22,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg J,515,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg J,J9,Florian Trautweiler,speed
+Team SM 2026,22,F4,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg H,516,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg H,J10,Adrian Wenger,speed
+Team SM 2026,22,F4,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg H,516,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg H,J11,Luana Betschart,speed
+Team SM 2026,22,F4,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg H,516,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg H,J12,Silja Neck,speed
+Team SM 2026,23,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Team Ana & Noelia,517,TV Baar,team-u15-doubleUnder-speed-doubleUnderRelay-Team Ana & Noelia,J1,Martin Angst,speed
+Team SM 2026,23,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Team Ana & Noelia,517,TV Baar,team-u15-doubleUnder-speed-doubleUnderRelay-Team Ana & Noelia,J2,Tessa Rubli,speed
+Team SM 2026,23,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Team Ana & Noelia,517,TV Baar,team-u15-doubleUnder-speed-doubleUnderRelay-Team Ana & Noelia,J3,Larissa Birrer,speed
+Team SM 2026,23,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Jumping Girls,518,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Jumping Girls,J4,Anouk Presotto,speed
+Team SM 2026,23,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Jumping Girls,518,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Jumping Girls,J5,Lena Rindlisbacher,speed
+Team SM 2026,23,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Jumping Girls,518,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Jumping Girls,J6,Rahel Weber,speed
+Team SM 2026,23,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg I,519,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg I,J7,Amanda Lipps,speed
+Team SM 2026,23,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg I,519,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg I,J8,Marion Bigler,speed
+Team SM 2026,23,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg I,519,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg I,J9,Florian Trautweiler,speed
+Team SM 2026,23,F4,team-u15-doubleUnder-speed-doubleUnderRelay,Emelie & Julia,520,Fides Niedergösgen,team-u15-doubleUnder-speed-doubleUnderRelay-Emelie & Julia,J10,Adrian Wenger,speed
+Team SM 2026,23,F4,team-u15-doubleUnder-speed-doubleUnderRelay,Emelie & Julia,520,Fides Niedergösgen,team-u15-doubleUnder-speed-doubleUnderRelay-Emelie & Julia,J11,Luana Betschart,speed
+Team SM 2026,23,F4,team-u15-doubleUnder-speed-doubleUnderRelay,Emelie & Julia,520,Fides Niedergösgen,team-u15-doubleUnder-speed-doubleUnderRelay-Emelie & Julia,J12,Silja Neck,speed
+Team SM 2026,24,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Nora & Ryan,521,Dragon Jumpers Kriens,team-u15-doubleUnder-speed-doubleUnderRelay-Nora & Ryan,J1,Martin Angst,speed
+Team SM 2026,24,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Nora & Ryan,521,Dragon Jumpers Kriens,team-u15-doubleUnder-speed-doubleUnderRelay-Nora & Ryan,J2,Tessa Rubli,speed
+Team SM 2026,24,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Nora & Ryan,521,Dragon Jumpers Kriens,team-u15-doubleUnder-speed-doubleUnderRelay-Nora & Ryan,J3,Larissa Birrer,speed
+Team SM 2026,24,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Liva & Sveja,522,Dragon Jumpers Kriens,team-u15-doubleUnder-speed-doubleUnderRelay-Liva & Sveja,J4,Anouk Presotto,speed
+Team SM 2026,24,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Liva & Sveja,522,Dragon Jumpers Kriens,team-u15-doubleUnder-speed-doubleUnderRelay-Liva & Sveja,J5,Lena Rindlisbacher,speed
+Team SM 2026,24,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Liva & Sveja,522,Dragon Jumpers Kriens,team-u15-doubleUnder-speed-doubleUnderRelay-Liva & Sveja,J6,Rahel Weber,speed
+Team SM 2026,24,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Liah & Maren,523,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Liah & Maren,J7,Amanda Lipps,speed
+Team SM 2026,24,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Liah & Maren,523,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Liah & Maren,J8,Marion Bigler,speed
+Team SM 2026,24,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Liah & Maren,523,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Liah & Maren,J9,Florian Trautweiler,speed
+Team SM 2026,24,F4,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg G,524,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg G,J10,Adrian Wenger,speed
+Team SM 2026,24,F4,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg G,524,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg G,J11,Luana Betschart,speed
+Team SM 2026,24,F4,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg G,524,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg G,J12,Silja Neck,speed
+Team SM 2026,25,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Good Time,525,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Good Time,J1,Martin Angst,speed
+Team SM 2026,25,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Good Time,525,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Good Time,J2,Tessa Rubli,speed
+Team SM 2026,25,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Good Time,525,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Good Time,J3,Larissa Birrer,speed
+Team SM 2026,25,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Leonie & Valentina,526,Fides Niedergösgen,team-u15-doubleUnder-speed-doubleUnderRelay-Leonie & Valentina,J4,Anouk Presotto,speed
+Team SM 2026,25,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Leonie & Valentina,526,Fides Niedergösgen,team-u15-doubleUnder-speed-doubleUnderRelay-Leonie & Valentina,J5,Lena Rindlisbacher,speed
+Team SM 2026,25,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Leonie & Valentina,526,Fides Niedergösgen,team-u15-doubleUnder-speed-doubleUnderRelay-Leonie & Valentina,J6,Rahel Weber,speed
+Team SM 2026,25,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg E,527,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg E,J7,Amanda Lipps,speed
+Team SM 2026,25,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg E,527,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg E,J8,Marion Bigler,speed
+Team SM 2026,25,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Steffisburg E,527,Jump Rope Steffisburg,team-u15-doubleUnder-speed-doubleUnderRelay-Steffisburg E,J9,Florian Trautweiler,speed
+Team SM 2026,25,F4,team-u15-doubleUnder-speed-doubleUnderRelay,Jumpsweeties,528,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Jumpsweeties,J10,Adrian Wenger,speed
+Team SM 2026,25,F4,team-u15-doubleUnder-speed-doubleUnderRelay,Jumpsweeties,528,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Jumpsweeties,J11,Luana Betschart,speed
+Team SM 2026,25,F4,team-u15-doubleUnder-speed-doubleUnderRelay,Jumpsweeties,528,SATUS Dachsen,team-u15-doubleUnder-speed-doubleUnderRelay-Jumpsweeties,J12,Silja Neck,speed
+Team SM 2026,26,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Team Emelie & Laila,529,TV Baar,team-u15-doubleUnder-speed-doubleUnderRelay-Team Emelie & Laila,J1,Martin Angst,speed
+Team SM 2026,26,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Team Emelie & Laila,529,TV Baar,team-u15-doubleUnder-speed-doubleUnderRelay-Team Emelie & Laila,J2,Tessa Rubli,speed
+Team SM 2026,26,F1,team-u15-doubleUnder-speed-doubleUnderRelay,Team Emelie & Laila,529,TV Baar,team-u15-doubleUnder-speed-doubleUnderRelay-Team Emelie & Laila,J3,Larissa Birrer,speed
+Team SM 2026,26,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Team Noelle & Justine,530,TV Baar,team-u15-doubleUnder-speed-doubleUnderRelay-Team Noelle & Justine,J4,Anouk Presotto,speed
+Team SM 2026,26,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Team Noelle & Justine,530,TV Baar,team-u15-doubleUnder-speed-doubleUnderRelay-Team Noelle & Justine,J5,Lena Rindlisbacher,speed
+Team SM 2026,26,F2,team-u15-doubleUnder-speed-doubleUnderRelay,Team Noelle & Justine,530,TV Baar,team-u15-doubleUnder-speed-doubleUnderRelay-Team Noelle & Justine,J6,Rahel Weber,speed
+Team SM 2026,26,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Lana & Leila,531,Fides Niedergösgen,team-u15-doubleUnder-speed-doubleUnderRelay-Lana & Leila,J7,Amanda Lipps,speed
+Team SM 2026,26,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Lana & Leila,531,Fides Niedergösgen,team-u15-doubleUnder-speed-doubleUnderRelay-Lana & Leila,J8,Marion Bigler,speed
+Team SM 2026,26,F3,team-u15-doubleUnder-speed-doubleUnderRelay,Lana & Leila,531,Fides Niedergösgen,team-u15-doubleUnder-speed-doubleUnderRelay-Lana & Leila,J9,Florian Trautweiler,speed
+Team SM 2026,27,F1,team-u21-doubleUnder-speed-doubleUnderRelay,Zürijumpers 2,532,Zürijumpers (SATUS Oerlikon),team-u21-doubleUnder-speed-doubleUnderRelay-Zürijumpers 2,J1,Martin Angst,speed
+Team SM 2026,27,F1,team-u21-doubleUnder-speed-doubleUnderRelay,Zürijumpers 2,532,Zürijumpers (SATUS Oerlikon),team-u21-doubleUnder-speed-doubleUnderRelay-Zürijumpers 2,J2,Tessa Rubli,speed
+Team SM 2026,27,F1,team-u21-doubleUnder-speed-doubleUnderRelay,Zürijumpers 2,532,Zürijumpers (SATUS Oerlikon),team-u21-doubleUnder-speed-doubleUnderRelay-Zürijumpers 2,J3,Larissa Birrer,speed
+Team SM 2026,27,F2,team-u21-doubleUnder-speed-doubleUnderRelay,unstoppable,533,SATUS Dachsen,team-u21-doubleUnder-speed-doubleUnderRelay-unstoppable,J4,Anouk Presotto,speed
+Team SM 2026,27,F2,team-u21-doubleUnder-speed-doubleUnderRelay,unstoppable,533,SATUS Dachsen,team-u21-doubleUnder-speed-doubleUnderRelay-unstoppable,J5,Lena Rindlisbacher,speed
+Team SM 2026,27,F2,team-u21-doubleUnder-speed-doubleUnderRelay,unstoppable,533,SATUS Dachsen,team-u21-doubleUnder-speed-doubleUnderRelay-unstoppable,J6,Rahel Weber,speed
+Team SM 2026,27,F3,team-u21-doubleUnder-speed-doubleUnderRelay,Steffisburg D,534,Jump Rope Steffisburg,team-u21-doubleUnder-speed-doubleUnderRelay-Steffisburg D,J7,Amanda Lipps,speed
+Team SM 2026,27,F3,team-u21-doubleUnder-speed-doubleUnderRelay,Steffisburg D,534,Jump Rope Steffisburg,team-u21-doubleUnder-speed-doubleUnderRelay-Steffisburg D,J8,Marion Bigler,speed
+Team SM 2026,27,F3,team-u21-doubleUnder-speed-doubleUnderRelay,Steffisburg D,534,Jump Rope Steffisburg,team-u21-doubleUnder-speed-doubleUnderRelay-Steffisburg D,J9,Florian Trautweiler,speed
+Team SM 2026,27,F4,team-u21-doubleUnder-speed-doubleUnderRelay,Steffisburg F,535,Jump Rope Steffisburg,team-u21-doubleUnder-speed-doubleUnderRelay-Steffisburg F,J10,Adrian Wenger,speed
+Team SM 2026,27,F4,team-u21-doubleUnder-speed-doubleUnderRelay,Steffisburg F,535,Jump Rope Steffisburg,team-u21-doubleUnder-speed-doubleUnderRelay-Steffisburg F,J11,Luana Betschart,speed
+Team SM 2026,27,F4,team-u21-doubleUnder-speed-doubleUnderRelay,Steffisburg F,535,Jump Rope Steffisburg,team-u21-doubleUnder-speed-doubleUnderRelay-Steffisburg F,J12,Silja Neck,speed
+Team SM 2026,28,F1,team-u21-doubleUnder-speed-doubleUnderRelay,Team Milena & Lina,536,TV Baar,team-u21-doubleUnder-speed-doubleUnderRelay-Team Milena & Lina,J1,Martin Angst,speed
+Team SM 2026,28,F1,team-u21-doubleUnder-speed-doubleUnderRelay,Team Milena & Lina,536,TV Baar,team-u21-doubleUnder-speed-doubleUnderRelay-Team Milena & Lina,J2,Tessa Rubli,speed
+Team SM 2026,28,F1,team-u21-doubleUnder-speed-doubleUnderRelay,Team Milena & Lina,536,TV Baar,team-u21-doubleUnder-speed-doubleUnderRelay-Team Milena & Lina,J3,Larissa Birrer,speed
+Team SM 2026,28,F2,team-u21-doubleUnder-speed-doubleUnderRelay,TSV Bubendorf 2,537,TSV Bubendorf,team-u21-doubleUnder-speed-doubleUnderRelay-TSV Bubendorf 2,J4,Anouk Presotto,speed
+Team SM 2026,28,F2,team-u21-doubleUnder-speed-doubleUnderRelay,TSV Bubendorf 2,537,TSV Bubendorf,team-u21-doubleUnder-speed-doubleUnderRelay-TSV Bubendorf 2,J5,Lena Rindlisbacher,speed
+Team SM 2026,28,F2,team-u21-doubleUnder-speed-doubleUnderRelay,TSV Bubendorf 2,537,TSV Bubendorf,team-u21-doubleUnder-speed-doubleUnderRelay-TSV Bubendorf 2,J6,Rahel Weber,speed
+Team SM 2026,28,F3,team-u21-doubleUnder-speed-doubleUnderRelay,Team Talina & Nina,538,TV Baar,team-u21-doubleUnder-speed-doubleUnderRelay-Team Talina & Nina,J7,Amanda Lipps,speed
+Team SM 2026,28,F3,team-u21-doubleUnder-speed-doubleUnderRelay,Team Talina & Nina,538,TV Baar,team-u21-doubleUnder-speed-doubleUnderRelay-Team Talina & Nina,J8,Marion Bigler,speed
+Team SM 2026,28,F3,team-u21-doubleUnder-speed-doubleUnderRelay,Team Talina & Nina,538,TV Baar,team-u21-doubleUnder-speed-doubleUnderRelay-Team Talina & Nina,J9,Florian Trautweiler,speed
+Team SM 2026,28,F4,team-u21-doubleUnder-speed-doubleUnderRelay,Steffisburg C,539,Jump Rope Steffisburg,team-u21-doubleUnder-speed-doubleUnderRelay-Steffisburg C,J10,Adrian Wenger,speed
+Team SM 2026,28,F4,team-u21-doubleUnder-speed-doubleUnderRelay,Steffisburg C,539,Jump Rope Steffisburg,team-u21-doubleUnder-speed-doubleUnderRelay-Steffisburg C,J11,Luana Betschart,speed
+Team SM 2026,28,F4,team-u21-doubleUnder-speed-doubleUnderRelay,Steffisburg C,539,Jump Rope Steffisburg,team-u21-doubleUnder-speed-doubleUnderRelay-Steffisburg C,J12,Silja Neck,speed
+Team SM 2026,29,F1,team-u21-doubleUnder-speed-doubleUnderRelay,Gizzle & Lenny,540,Rynach Skippers,team-u21-doubleUnder-speed-doubleUnderRelay-Gizzle & Lenny,J1,Martin Angst,speed
+Team SM 2026,29,F1,team-u21-doubleUnder-speed-doubleUnderRelay,Gizzle & Lenny,540,Rynach Skippers,team-u21-doubleUnder-speed-doubleUnderRelay-Gizzle & Lenny,J2,Tessa Rubli,speed
+Team SM 2026,29,F1,team-u21-doubleUnder-speed-doubleUnderRelay,Gizzle & Lenny,540,Rynach Skippers,team-u21-doubleUnder-speed-doubleUnderRelay-Gizzle & Lenny,J3,Larissa Birrer,speed
+Team SM 2026,29,F2,team-u21-doubleUnder-speed-doubleUnderRelay,Steffisburg B,541,Jump Rope Steffisburg,team-u21-doubleUnder-speed-doubleUnderRelay-Steffisburg B,J4,Anouk Presotto,speed
+Team SM 2026,29,F2,team-u21-doubleUnder-speed-doubleUnderRelay,Steffisburg B,541,Jump Rope Steffisburg,team-u21-doubleUnder-speed-doubleUnderRelay-Steffisburg B,J5,Lena Rindlisbacher,speed
+Team SM 2026,29,F2,team-u21-doubleUnder-speed-doubleUnderRelay,Steffisburg B,541,Jump Rope Steffisburg,team-u21-doubleUnder-speed-doubleUnderRelay-Steffisburg B,J6,Rahel Weber,speed
+Team SM 2026,29,F3,team-u21-doubleUnder-speed-doubleUnderRelay,Kajlin,542,Rynach Skippers,team-u21-doubleUnder-speed-doubleUnderRelay-Kajlin,J7,Amanda Lipps,speed
+Team SM 2026,29,F3,team-u21-doubleUnder-speed-doubleUnderRelay,Kajlin,542,Rynach Skippers,team-u21-doubleUnder-speed-doubleUnderRelay-Kajlin,J8,Marion Bigler,speed
+Team SM 2026,29,F3,team-u21-doubleUnder-speed-doubleUnderRelay,Kajlin,542,Rynach Skippers,team-u21-doubleUnder-speed-doubleUnderRelay-Kajlin,J9,Florian Trautweiler,speed
+Team SM 2026,29,F4,team-u21-doubleUnder-speed-doubleUnderRelay,Team Kinshell & Mira,543,TV Baar,team-u21-doubleUnder-speed-doubleUnderRelay-Team Kinshell & Mira,J10,Adrian Wenger,speed
+Team SM 2026,29,F4,team-u21-doubleUnder-speed-doubleUnderRelay,Team Kinshell & Mira,543,TV Baar,team-u21-doubleUnder-speed-doubleUnderRelay-Team Kinshell & Mira,J11,Luana Betschart,speed
+Team SM 2026,29,F4,team-u21-doubleUnder-speed-doubleUnderRelay,Team Kinshell & Mira,543,TV Baar,team-u21-doubleUnder-speed-doubleUnderRelay-Team Kinshell & Mira,J12,Silja Neck,speed
+Team SM 2026,30,F1,team-ü21-doubleUnder-speed-doubleUnderRelay,mal luege,544,SATUS Dachsen,team-ü21-doubleUnder-speed-doubleUnderRelay-mal luege,J1,Martin Angst,speed
+Team SM 2026,30,F1,team-ü21-doubleUnder-speed-doubleUnderRelay,mal luege,544,SATUS Dachsen,team-ü21-doubleUnder-speed-doubleUnderRelay-mal luege,J2,Tessa Rubli,speed
+Team SM 2026,30,F1,team-ü21-doubleUnder-speed-doubleUnderRelay,mal luege,544,SATUS Dachsen,team-ü21-doubleUnder-speed-doubleUnderRelay-mal luege,J3,Larissa Birrer,speed
+Team SM 2026,30,F2,team-ü21-doubleUnder-speed-doubleUnderRelay,Carmela & Simea,545,Fides Niedergösgen,team-ü21-doubleUnder-speed-doubleUnderRelay-Carmela & Simea,J4,Anouk Presotto,speed
+Team SM 2026,30,F2,team-ü21-doubleUnder-speed-doubleUnderRelay,Carmela & Simea,545,Fides Niedergösgen,team-ü21-doubleUnder-speed-doubleUnderRelay-Carmela & Simea,J5,Lena Rindlisbacher,speed
+Team SM 2026,30,F2,team-ü21-doubleUnder-speed-doubleUnderRelay,Carmela & Simea,545,Fides Niedergösgen,team-ü21-doubleUnder-speed-doubleUnderRelay-Carmela & Simea,J6,Rahel Weber,speed
+Team SM 2026,30,F3,team-ü21-doubleUnder-speed-doubleUnderRelay,Team Sheryl & Leonie,546,TV Baar,team-ü21-doubleUnder-speed-doubleUnderRelay-Team Sheryl & Leonie,J7,Amanda Lipps,speed
+Team SM 2026,30,F3,team-ü21-doubleUnder-speed-doubleUnderRelay,Team Sheryl & Leonie,546,TV Baar,team-ü21-doubleUnder-speed-doubleUnderRelay-Team Sheryl & Leonie,J8,Marion Bigler,speed
+Team SM 2026,30,F3,team-ü21-doubleUnder-speed-doubleUnderRelay,Team Sheryl & Leonie,546,TV Baar,team-ü21-doubleUnder-speed-doubleUnderRelay-Team Sheryl & Leonie,J9,Florian Trautweiler,speed
+Team SM 2026,30,F4,team-ü21-doubleUnder-speed-doubleUnderRelay,Steffisburg A,547,Jump Rope Steffisburg,team-ü21-doubleUnder-speed-doubleUnderRelay-Steffisburg A,J10,Adrian Wenger,speed
+Team SM 2026,30,F4,team-ü21-doubleUnder-speed-doubleUnderRelay,Steffisburg A,547,Jump Rope Steffisburg,team-ü21-doubleUnder-speed-doubleUnderRelay-Steffisburg A,J11,Luana Betschart,speed
+Team SM 2026,30,F4,team-ü21-doubleUnder-speed-doubleUnderRelay,Steffisburg A,547,Jump Rope Steffisburg,team-ü21-doubleUnder-speed-doubleUnderRelay-Steffisburg A,J12,Silja Neck,speed
+Team SM 2026,31,F1,team-ü21-doubleUnder-speed-doubleUnderRelay,Lena & Soraya,548,Dragon Jumpers Kriens,team-ü21-doubleUnder-speed-doubleUnderRelay-Lena & Soraya,J1,Martin Angst,speed
+Team SM 2026,31,F1,team-ü21-doubleUnder-speed-doubleUnderRelay,Lena & Soraya,548,Dragon Jumpers Kriens,team-ü21-doubleUnder-speed-doubleUnderRelay-Lena & Soraya,J2,Tessa Rubli,speed
+Team SM 2026,31,F1,team-ü21-doubleUnder-speed-doubleUnderRelay,Lena & Soraya,548,Dragon Jumpers Kriens,team-ü21-doubleUnder-speed-doubleUnderRelay-Lena & Soraya,J3,Larissa Birrer,speed
+Team SM 2026,31,F2,team-ü21-doubleUnder-speed-doubleUnderRelay,TSV Bubendorf 3,549,TSV Bubendorf,team-ü21-doubleUnder-speed-doubleUnderRelay-TSV Bubendorf 3,J4,Anouk Presotto,speed
+Team SM 2026,31,F2,team-ü21-doubleUnder-speed-doubleUnderRelay,TSV Bubendorf 3,549,TSV Bubendorf,team-ü21-doubleUnder-speed-doubleUnderRelay-TSV Bubendorf 3,J5,Lena Rindlisbacher,speed
+Team SM 2026,31,F2,team-ü21-doubleUnder-speed-doubleUnderRelay,TSV Bubendorf 3,549,TSV Bubendorf,team-ü21-doubleUnder-speed-doubleUnderRelay-TSV Bubendorf 3,J6,Rahel Weber,speed
+Team SM 2026,31,F3,team-ü21-doubleUnder-speed-doubleUnderRelay,Team Nadia & Nadine,550,TV Baar,team-ü21-doubleUnder-speed-doubleUnderRelay-Team Nadia & Nadine,J7,Amanda Lipps,speed
+Team SM 2026,31,F3,team-ü21-doubleUnder-speed-doubleUnderRelay,Team Nadia & Nadine,550,TV Baar,team-ü21-doubleUnder-speed-doubleUnderRelay-Team Nadia & Nadine,J8,Marion Bigler,speed
+Team SM 2026,31,F3,team-ü21-doubleUnder-speed-doubleUnderRelay,Team Nadia & Nadine,550,TV Baar,team-ü21-doubleUnder-speed-doubleUnderRelay-Team Nadia & Nadine,J9,Florian Trautweiler,speed
+Team SM 2026,31,F4,team-ü21-doubleUnder-speed-doubleUnderRelay,Lara & Selina,551,Dragon Jumpers Kriens,team-ü21-doubleUnder-speed-doubleUnderRelay-Lara & Selina,J10,Adrian Wenger,speed
+Team SM 2026,31,F4,team-ü21-doubleUnder-speed-doubleUnderRelay,Lara & Selina,551,Dragon Jumpers Kriens,team-ü21-doubleUnder-speed-doubleUnderRelay-Lara & Selina,J11,Luana Betschart,speed
+Team SM 2026,31,F4,team-ü21-doubleUnder-speed-doubleUnderRelay,Lara & Selina,551,Dragon Jumpers Kriens,team-ü21-doubleUnder-speed-doubleUnderRelay-Lara & Selina,J12,Silja Neck,speed
+Team SM 2026,32,F1,team-open-erso-freestyle-doubleDutchSingle,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-doubleDutchSingle-Zürijumpers,J1,Luana Betschart,difficulty
+Team SM 2026,32,F1,team-open-erso-freestyle-doubleDutchSingle,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-doubleDutchSingle-Zürijumpers,J2,Oriana Fröhlich,difficulty
+Team SM 2026,32,F1,team-open-erso-freestyle-doubleDutchSingle,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-doubleDutchSingle-Zürijumpers,J3,Selina Lüchinger,difficulty
+Team SM 2026,32,F1,team-open-erso-freestyle-doubleDutchSingle,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-doubleDutchSingle-Zürijumpers,J4,Nadja Bühlmann,presentation
+Team SM 2026,32,F1,team-open-erso-freestyle-doubleDutchSingle,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-doubleDutchSingle-Zürijumpers,J5,Stefanie Schneider,presentation
+Team SM 2026,32,F1,team-open-erso-freestyle-doubleDutchSingle,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-doubleDutchSingle-Zürijumpers,J6,Martin Angst,presentation
+Team SM 2026,32,F1,team-open-erso-freestyle-doubleDutchSingle,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-doubleDutchSingle-Zürijumpers,J7,Rahel Weber,variation
+Team SM 2026,32,F1,team-open-erso-freestyle-doubleDutchSingle,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-doubleDutchSingle-Zürijumpers,J8,Mila Wanner,variation
+Team SM 2026,32,F1,team-open-erso-freestyle-doubleDutchSingle,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-doubleDutchSingle-Zürijumpers,J9,Sara Schneider,variation
+Team SM 2026,32,F1,team-open-erso-freestyle-doubleDutchSingle,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-doubleDutchSingle-Zürijumpers,J10,Livia Wagner,deductions
+Team SM 2026,32,F1,team-open-erso-freestyle-doubleDutchSingle,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-doubleDutchSingle-Zürijumpers,J11,Manuel Schneider,deductions
+Team SM 2026,32,F1,team-open-erso-freestyle-doubleDutchSingle,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-doubleDutchSingle-Zürijumpers,J12,Marion Bigler,deductions
+Team SM 2026,33,F1,team-open-erso-freestyle-doubleDutchSingle,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-doubleDutchSingle-Gösge 0,J1,Luana Betschart,difficulty
+Team SM 2026,33,F1,team-open-erso-freestyle-doubleDutchSingle,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-doubleDutchSingle-Gösge 0,J2,Oriana Fröhlich,difficulty
+Team SM 2026,33,F1,team-open-erso-freestyle-doubleDutchSingle,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-doubleDutchSingle-Gösge 0,J3,Selina Lüchinger,difficulty
+Team SM 2026,33,F1,team-open-erso-freestyle-doubleDutchSingle,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-doubleDutchSingle-Gösge 0,J4,Nadja Bühlmann,presentation
+Team SM 2026,33,F1,team-open-erso-freestyle-doubleDutchSingle,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-doubleDutchSingle-Gösge 0,J5,Stefanie Schneider,presentation
+Team SM 2026,33,F1,team-open-erso-freestyle-doubleDutchSingle,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-doubleDutchSingle-Gösge 0,J6,Martin Angst,presentation
+Team SM 2026,33,F1,team-open-erso-freestyle-doubleDutchSingle,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-doubleDutchSingle-Gösge 0,J7,Rahel Weber,variation
+Team SM 2026,33,F1,team-open-erso-freestyle-doubleDutchSingle,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-doubleDutchSingle-Gösge 0,J8,Mila Wanner,variation
+Team SM 2026,33,F1,team-open-erso-freestyle-doubleDutchSingle,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-doubleDutchSingle-Gösge 0,J9,Sara Schneider,variation
+Team SM 2026,33,F1,team-open-erso-freestyle-doubleDutchSingle,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-doubleDutchSingle-Gösge 0,J10,Livia Wagner,deductions
+Team SM 2026,33,F1,team-open-erso-freestyle-doubleDutchSingle,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-doubleDutchSingle-Gösge 0,J11,Manuel Schneider,deductions
+Team SM 2026,33,F1,team-open-erso-freestyle-doubleDutchSingle,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-doubleDutchSingle-Gösge 0,J12,Marion Bigler,deductions
+Team SM 2026,34,F1,team-open-erso-freestyle-doubleDutchSingle,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-doubleDutchSingle-Rynach 1,J1,Luana Betschart,difficulty
+Team SM 2026,34,F1,team-open-erso-freestyle-doubleDutchSingle,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-doubleDutchSingle-Rynach 1,J2,Oriana Fröhlich,difficulty
+Team SM 2026,34,F1,team-open-erso-freestyle-doubleDutchSingle,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-doubleDutchSingle-Rynach 1,J3,Selina Lüchinger,difficulty
+Team SM 2026,34,F1,team-open-erso-freestyle-doubleDutchSingle,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-doubleDutchSingle-Rynach 1,J4,Nadja Bühlmann,presentation
+Team SM 2026,34,F1,team-open-erso-freestyle-doubleDutchSingle,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-doubleDutchSingle-Rynach 1,J5,Stefanie Schneider,presentation
+Team SM 2026,34,F1,team-open-erso-freestyle-doubleDutchSingle,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-doubleDutchSingle-Rynach 1,J6,Martin Angst,presentation
+Team SM 2026,34,F1,team-open-erso-freestyle-doubleDutchSingle,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-doubleDutchSingle-Rynach 1,J7,Rahel Weber,variation
+Team SM 2026,34,F1,team-open-erso-freestyle-doubleDutchSingle,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-doubleDutchSingle-Rynach 1,J8,Mila Wanner,variation
+Team SM 2026,34,F1,team-open-erso-freestyle-doubleDutchSingle,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-doubleDutchSingle-Rynach 1,J9,Sara Schneider,variation
+Team SM 2026,34,F1,team-open-erso-freestyle-doubleDutchSingle,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-doubleDutchSingle-Rynach 1,J10,Livia Wagner,deductions
+Team SM 2026,34,F1,team-open-erso-freestyle-doubleDutchSingle,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-doubleDutchSingle-Rynach 1,J11,Manuel Schneider,deductions
+Team SM 2026,34,F1,team-open-erso-freestyle-doubleDutchSingle,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-doubleDutchSingle-Rynach 1,J12,Marion Bigler,deductions
+Team SM 2026,35,F1,team-open-erso-freestyle-doubleDutchSingle,Baar 2,4,TV Baar,team-open-erso-freestyle-doubleDutchSingle-Baar 2,J1,Luana Betschart,difficulty
+Team SM 2026,35,F1,team-open-erso-freestyle-doubleDutchSingle,Baar 2,4,TV Baar,team-open-erso-freestyle-doubleDutchSingle-Baar 2,J2,Oriana Fröhlich,difficulty
+Team SM 2026,35,F1,team-open-erso-freestyle-doubleDutchSingle,Baar 2,4,TV Baar,team-open-erso-freestyle-doubleDutchSingle-Baar 2,J3,Selina Lüchinger,difficulty
+Team SM 2026,35,F1,team-open-erso-freestyle-doubleDutchSingle,Baar 2,4,TV Baar,team-open-erso-freestyle-doubleDutchSingle-Baar 2,J4,Nadja Bühlmann,presentation
+Team SM 2026,35,F1,team-open-erso-freestyle-doubleDutchSingle,Baar 2,4,TV Baar,team-open-erso-freestyle-doubleDutchSingle-Baar 2,J5,Stefanie Schneider,presentation
+Team SM 2026,35,F1,team-open-erso-freestyle-doubleDutchSingle,Baar 2,4,TV Baar,team-open-erso-freestyle-doubleDutchSingle-Baar 2,J6,Martin Angst,presentation
+Team SM 2026,35,F1,team-open-erso-freestyle-doubleDutchSingle,Baar 2,4,TV Baar,team-open-erso-freestyle-doubleDutchSingle-Baar 2,J7,Rahel Weber,variation
+Team SM 2026,35,F1,team-open-erso-freestyle-doubleDutchSingle,Baar 2,4,TV Baar,team-open-erso-freestyle-doubleDutchSingle-Baar 2,J8,Mila Wanner,variation
+Team SM 2026,35,F1,team-open-erso-freestyle-doubleDutchSingle,Baar 2,4,TV Baar,team-open-erso-freestyle-doubleDutchSingle-Baar 2,J9,Sara Schneider,variation
+Team SM 2026,35,F1,team-open-erso-freestyle-doubleDutchSingle,Baar 2,4,TV Baar,team-open-erso-freestyle-doubleDutchSingle-Baar 2,J10,Livia Wagner,deductions
+Team SM 2026,35,F1,team-open-erso-freestyle-doubleDutchSingle,Baar 2,4,TV Baar,team-open-erso-freestyle-doubleDutchSingle-Baar 2,J11,Manuel Schneider,deductions
+Team SM 2026,35,F1,team-open-erso-freestyle-doubleDutchSingle,Baar 2,4,TV Baar,team-open-erso-freestyle-doubleDutchSingle-Baar 2,J12,Marion Bigler,deductions
+Team SM 2026,36,F1,team-open-erso-freestyle-doubleDutchSingle,Kriens,5,Dragon Jumpers Kriens,team-open-erso-freestyle-doubleDutchSingle-Kriens,J1,Luana Betschart,difficulty
+Team SM 2026,36,F1,team-open-erso-freestyle-doubleDutchSingle,Kriens,5,Dragon Jumpers Kriens,team-open-erso-freestyle-doubleDutchSingle-Kriens,J2,Oriana Fröhlich,difficulty
+Team SM 2026,36,F1,team-open-erso-freestyle-doubleDutchSingle,Kriens,5,Dragon Jumpers Kriens,team-open-erso-freestyle-doubleDutchSingle-Kriens,J3,Selina Lüchinger,difficulty
+Team SM 2026,36,F1,team-open-erso-freestyle-doubleDutchSingle,Kriens,5,Dragon Jumpers Kriens,team-open-erso-freestyle-doubleDutchSingle-Kriens,J4,Nadja Bühlmann,presentation
+Team SM 2026,36,F1,team-open-erso-freestyle-doubleDutchSingle,Kriens,5,Dragon Jumpers Kriens,team-open-erso-freestyle-doubleDutchSingle-Kriens,J5,Stefanie Schneider,presentation
+Team SM 2026,36,F1,team-open-erso-freestyle-doubleDutchSingle,Kriens,5,Dragon Jumpers Kriens,team-open-erso-freestyle-doubleDutchSingle-Kriens,J6,Martin Angst,presentation
+Team SM 2026,36,F1,team-open-erso-freestyle-doubleDutchSingle,Kriens,5,Dragon Jumpers Kriens,team-open-erso-freestyle-doubleDutchSingle-Kriens,J7,Rahel Weber,variation
+Team SM 2026,36,F1,team-open-erso-freestyle-doubleDutchSingle,Kriens,5,Dragon Jumpers Kriens,team-open-erso-freestyle-doubleDutchSingle-Kriens,J8,Mila Wanner,variation
+Team SM 2026,36,F1,team-open-erso-freestyle-doubleDutchSingle,Kriens,5,Dragon Jumpers Kriens,team-open-erso-freestyle-doubleDutchSingle-Kriens,J9,Sara Schneider,variation
+Team SM 2026,36,F1,team-open-erso-freestyle-doubleDutchSingle,Kriens,5,Dragon Jumpers Kriens,team-open-erso-freestyle-doubleDutchSingle-Kriens,J10,Livia Wagner,deductions
+Team SM 2026,36,F1,team-open-erso-freestyle-doubleDutchSingle,Kriens,5,Dragon Jumpers Kriens,team-open-erso-freestyle-doubleDutchSingle-Kriens,J11,Manuel Schneider,deductions
+Team SM 2026,36,F1,team-open-erso-freestyle-doubleDutchSingle,Kriens,5,Dragon Jumpers Kriens,team-open-erso-freestyle-doubleDutchSingle-Kriens,J12,Marion Bigler,deductions
+Team SM 2026,37,F1,team-open-erso-freestyle-singleRopeTeam,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopeTeam-Zürijumpers,J1,Luana Betschart,difficulty
+Team SM 2026,37,F1,team-open-erso-freestyle-singleRopeTeam,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopeTeam-Zürijumpers,J2,Oriana Fröhlich,difficulty
+Team SM 2026,37,F1,team-open-erso-freestyle-singleRopeTeam,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopeTeam-Zürijumpers,J3,Selina Lüchinger,difficulty
+Team SM 2026,37,F1,team-open-erso-freestyle-singleRopeTeam,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopeTeam-Zürijumpers,J4,Nadja Bühlmann,presentation
+Team SM 2026,37,F1,team-open-erso-freestyle-singleRopeTeam,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopeTeam-Zürijumpers,J5,Stefanie Schneider,presentation
+Team SM 2026,37,F1,team-open-erso-freestyle-singleRopeTeam,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopeTeam-Zürijumpers,J6,Martin Angst,presentation
+Team SM 2026,37,F1,team-open-erso-freestyle-singleRopeTeam,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopeTeam-Zürijumpers,J7,Rahel Weber,variation
+Team SM 2026,37,F1,team-open-erso-freestyle-singleRopeTeam,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopeTeam-Zürijumpers,J8,Mila Wanner,variation
+Team SM 2026,37,F1,team-open-erso-freestyle-singleRopeTeam,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopeTeam-Zürijumpers,J9,Sara Schneider,variation
+Team SM 2026,37,F1,team-open-erso-freestyle-singleRopeTeam,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopeTeam-Zürijumpers,J10,Livia Wagner,deductions
+Team SM 2026,37,F1,team-open-erso-freestyle-singleRopeTeam,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopeTeam-Zürijumpers,J11,Manuel Schneider,deductions
+Team SM 2026,37,F1,team-open-erso-freestyle-singleRopeTeam,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopeTeam-Zürijumpers,J12,Marion Bigler,deductions
+Team SM 2026,38,F1,team-open-erso-freestyle-singleRopeTeam,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopeTeam-Gösge 0,J1,Luana Betschart,difficulty
+Team SM 2026,38,F1,team-open-erso-freestyle-singleRopeTeam,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopeTeam-Gösge 0,J2,Oriana Fröhlich,difficulty
+Team SM 2026,38,F1,team-open-erso-freestyle-singleRopeTeam,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopeTeam-Gösge 0,J3,Selina Lüchinger,difficulty
+Team SM 2026,38,F1,team-open-erso-freestyle-singleRopeTeam,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopeTeam-Gösge 0,J4,Nadja Bühlmann,presentation
+Team SM 2026,38,F1,team-open-erso-freestyle-singleRopeTeam,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopeTeam-Gösge 0,J5,Stefanie Schneider,presentation
+Team SM 2026,38,F1,team-open-erso-freestyle-singleRopeTeam,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopeTeam-Gösge 0,J6,Martin Angst,presentation
+Team SM 2026,38,F1,team-open-erso-freestyle-singleRopeTeam,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopeTeam-Gösge 0,J7,Rahel Weber,variation
+Team SM 2026,38,F1,team-open-erso-freestyle-singleRopeTeam,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopeTeam-Gösge 0,J8,Mila Wanner,variation
+Team SM 2026,38,F1,team-open-erso-freestyle-singleRopeTeam,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopeTeam-Gösge 0,J9,Sara Schneider,variation
+Team SM 2026,38,F1,team-open-erso-freestyle-singleRopeTeam,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopeTeam-Gösge 0,J10,Livia Wagner,deductions
+Team SM 2026,38,F1,team-open-erso-freestyle-singleRopeTeam,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopeTeam-Gösge 0,J11,Manuel Schneider,deductions
+Team SM 2026,38,F1,team-open-erso-freestyle-singleRopeTeam,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopeTeam-Gösge 0,J12,Marion Bigler,deductions
+Team SM 2026,39,F1,team-open-erso-freestyle-singleRopeTeam,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopeTeam-Rynach 1,J1,Luana Betschart,difficulty
+Team SM 2026,39,F1,team-open-erso-freestyle-singleRopeTeam,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopeTeam-Rynach 1,J2,Oriana Fröhlich,difficulty
+Team SM 2026,39,F1,team-open-erso-freestyle-singleRopeTeam,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopeTeam-Rynach 1,J3,Selina Lüchinger,difficulty
+Team SM 2026,39,F1,team-open-erso-freestyle-singleRopeTeam,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopeTeam-Rynach 1,J4,Nadja Bühlmann,presentation
+Team SM 2026,39,F1,team-open-erso-freestyle-singleRopeTeam,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopeTeam-Rynach 1,J5,Stefanie Schneider,presentation
+Team SM 2026,39,F1,team-open-erso-freestyle-singleRopeTeam,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopeTeam-Rynach 1,J6,Martin Angst,presentation
+Team SM 2026,39,F1,team-open-erso-freestyle-singleRopeTeam,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopeTeam-Rynach 1,J7,Rahel Weber,variation
+Team SM 2026,39,F1,team-open-erso-freestyle-singleRopeTeam,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopeTeam-Rynach 1,J8,Mila Wanner,variation
+Team SM 2026,39,F1,team-open-erso-freestyle-singleRopeTeam,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopeTeam-Rynach 1,J9,Sara Schneider,variation
+Team SM 2026,39,F1,team-open-erso-freestyle-singleRopeTeam,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopeTeam-Rynach 1,J10,Livia Wagner,deductions
+Team SM 2026,39,F1,team-open-erso-freestyle-singleRopeTeam,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopeTeam-Rynach 1,J11,Manuel Schneider,deductions
+Team SM 2026,39,F1,team-open-erso-freestyle-singleRopeTeam,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopeTeam-Rynach 1,J12,Marion Bigler,deductions
+Team SM 2026,40,F1,team-open-erso-freestyle-singleRopeTeam,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopeTeam-Baar 2,J1,Luana Betschart,difficulty
+Team SM 2026,40,F1,team-open-erso-freestyle-singleRopeTeam,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopeTeam-Baar 2,J2,Oriana Fröhlich,difficulty
+Team SM 2026,40,F1,team-open-erso-freestyle-singleRopeTeam,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopeTeam-Baar 2,J3,Selina Lüchinger,difficulty
+Team SM 2026,40,F1,team-open-erso-freestyle-singleRopeTeam,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopeTeam-Baar 2,J4,Nadja Bühlmann,presentation
+Team SM 2026,40,F1,team-open-erso-freestyle-singleRopeTeam,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopeTeam-Baar 2,J5,Stefanie Schneider,presentation
+Team SM 2026,40,F1,team-open-erso-freestyle-singleRopeTeam,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopeTeam-Baar 2,J6,Martin Angst,presentation
+Team SM 2026,40,F1,team-open-erso-freestyle-singleRopeTeam,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopeTeam-Baar 2,J7,Rahel Weber,variation
+Team SM 2026,40,F1,team-open-erso-freestyle-singleRopeTeam,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopeTeam-Baar 2,J8,Mila Wanner,variation
+Team SM 2026,40,F1,team-open-erso-freestyle-singleRopeTeam,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopeTeam-Baar 2,J9,Sara Schneider,variation
+Team SM 2026,40,F1,team-open-erso-freestyle-singleRopeTeam,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopeTeam-Baar 2,J10,Livia Wagner,deductions
+Team SM 2026,40,F1,team-open-erso-freestyle-singleRopeTeam,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopeTeam-Baar 2,J11,Manuel Schneider,deductions
+Team SM 2026,40,F1,team-open-erso-freestyle-singleRopeTeam,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopeTeam-Baar 2,J12,Marion Bigler,deductions
+Team SM 2026,41,F1,team-open-erso-freestyle-singleRopePair,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopePair-Zürijumpers,J1,Luana Betschart,difficulty
+Team SM 2026,41,F1,team-open-erso-freestyle-singleRopePair,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopePair-Zürijumpers,J2,Oriana Fröhlich,difficulty
+Team SM 2026,41,F1,team-open-erso-freestyle-singleRopePair,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopePair-Zürijumpers,J3,Selina Lüchinger,difficulty
+Team SM 2026,41,F1,team-open-erso-freestyle-singleRopePair,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopePair-Zürijumpers,J4,Nadja Bühlmann,presentation
+Team SM 2026,41,F1,team-open-erso-freestyle-singleRopePair,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopePair-Zürijumpers,J5,Stefanie Schneider,presentation
+Team SM 2026,41,F1,team-open-erso-freestyle-singleRopePair,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopePair-Zürijumpers,J6,Martin Angst,presentation
+Team SM 2026,41,F1,team-open-erso-freestyle-singleRopePair,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopePair-Zürijumpers,J7,Rahel Weber,variation
+Team SM 2026,41,F1,team-open-erso-freestyle-singleRopePair,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopePair-Zürijumpers,J8,Mila Wanner,variation
+Team SM 2026,41,F1,team-open-erso-freestyle-singleRopePair,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopePair-Zürijumpers,J9,Sara Schneider,variation
+Team SM 2026,41,F1,team-open-erso-freestyle-singleRopePair,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopePair-Zürijumpers,J10,Livia Wagner,deductions
+Team SM 2026,41,F1,team-open-erso-freestyle-singleRopePair,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopePair-Zürijumpers,J11,Manuel Schneider,deductions
+Team SM 2026,41,F1,team-open-erso-freestyle-singleRopePair,Zürijumpers,1, Zürijumpers (SATUS Oerlikon),team-open-erso-freestyle-singleRopePair-Zürijumpers,J12,Marion Bigler,deductions
+Team SM 2026,42,F1,team-open-erso-freestyle-singleRopePair,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopePair-Gösge 0,J1,Luana Betschart,difficulty
+Team SM 2026,42,F1,team-open-erso-freestyle-singleRopePair,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopePair-Gösge 0,J2,Oriana Fröhlich,difficulty
+Team SM 2026,42,F1,team-open-erso-freestyle-singleRopePair,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopePair-Gösge 0,J3,Selina Lüchinger,difficulty
+Team SM 2026,42,F1,team-open-erso-freestyle-singleRopePair,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopePair-Gösge 0,J4,Nadja Bühlmann,presentation
+Team SM 2026,42,F1,team-open-erso-freestyle-singleRopePair,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopePair-Gösge 0,J5,Stefanie Schneider,presentation
+Team SM 2026,42,F1,team-open-erso-freestyle-singleRopePair,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopePair-Gösge 0,J6,Martin Angst,presentation
+Team SM 2026,42,F1,team-open-erso-freestyle-singleRopePair,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopePair-Gösge 0,J7,Rahel Weber,variation
+Team SM 2026,42,F1,team-open-erso-freestyle-singleRopePair,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopePair-Gösge 0,J8,Mila Wanner,variation
+Team SM 2026,42,F1,team-open-erso-freestyle-singleRopePair,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopePair-Gösge 0,J9,Sara Schneider,variation
+Team SM 2026,42,F1,team-open-erso-freestyle-singleRopePair,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopePair-Gösge 0,J10,Livia Wagner,deductions
+Team SM 2026,42,F1,team-open-erso-freestyle-singleRopePair,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopePair-Gösge 0,J11,Manuel Schneider,deductions
+Team SM 2026,42,F1,team-open-erso-freestyle-singleRopePair,Gösge 0,2,Fides Niedergösgen,team-open-erso-freestyle-singleRopePair-Gösge 0,J12,Marion Bigler,deductions
+Team SM 2026,43,F1,team-open-erso-freestyle-singleRopePair,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopePair-Rynach 1,J1,Luana Betschart,difficulty
+Team SM 2026,43,F1,team-open-erso-freestyle-singleRopePair,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopePair-Rynach 1,J2,Oriana Fröhlich,difficulty
+Team SM 2026,43,F1,team-open-erso-freestyle-singleRopePair,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopePair-Rynach 1,J3,Selina Lüchinger,difficulty
+Team SM 2026,43,F1,team-open-erso-freestyle-singleRopePair,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopePair-Rynach 1,J4,Nadja Bühlmann,presentation
+Team SM 2026,43,F1,team-open-erso-freestyle-singleRopePair,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopePair-Rynach 1,J5,Stefanie Schneider,presentation
+Team SM 2026,43,F1,team-open-erso-freestyle-singleRopePair,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopePair-Rynach 1,J6,Martin Angst,presentation
+Team SM 2026,43,F1,team-open-erso-freestyle-singleRopePair,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopePair-Rynach 1,J7,Rahel Weber,variation
+Team SM 2026,43,F1,team-open-erso-freestyle-singleRopePair,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopePair-Rynach 1,J8,Mila Wanner,variation
+Team SM 2026,43,F1,team-open-erso-freestyle-singleRopePair,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopePair-Rynach 1,J9,Sara Schneider,variation
+Team SM 2026,43,F1,team-open-erso-freestyle-singleRopePair,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopePair-Rynach 1,J10,Livia Wagner,deductions
+Team SM 2026,43,F1,team-open-erso-freestyle-singleRopePair,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopePair-Rynach 1,J11,Manuel Schneider,deductions
+Team SM 2026,43,F1,team-open-erso-freestyle-singleRopePair,Rynach 1,3,Rynach Skippers,team-open-erso-freestyle-singleRopePair-Rynach 1,J12,Marion Bigler,deductions
+Team SM 2026,44,F1,team-open-erso-freestyle-singleRopePair,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopePair-Baar 2,J1,Luana Betschart,difficulty
+Team SM 2026,44,F1,team-open-erso-freestyle-singleRopePair,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopePair-Baar 2,J2,Oriana Fröhlich,difficulty
+Team SM 2026,44,F1,team-open-erso-freestyle-singleRopePair,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopePair-Baar 2,J3,Selina Lüchinger,difficulty
+Team SM 2026,44,F1,team-open-erso-freestyle-singleRopePair,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopePair-Baar 2,J4,Nadja Bühlmann,presentation
+Team SM 2026,44,F1,team-open-erso-freestyle-singleRopePair,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopePair-Baar 2,J5,Stefanie Schneider,presentation
+Team SM 2026,44,F1,team-open-erso-freestyle-singleRopePair,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopePair-Baar 2,J6,Martin Angst,presentation
+Team SM 2026,44,F1,team-open-erso-freestyle-singleRopePair,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopePair-Baar 2,J7,Rahel Weber,variation
+Team SM 2026,44,F1,team-open-erso-freestyle-singleRopePair,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopePair-Baar 2,J8,Mila Wanner,variation
+Team SM 2026,44,F1,team-open-erso-freestyle-singleRopePair,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopePair-Baar 2,J9,Sara Schneider,variation
+Team SM 2026,44,F1,team-open-erso-freestyle-singleRopePair,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopePair-Baar 2,J10,Livia Wagner,deductions
+Team SM 2026,44,F1,team-open-erso-freestyle-singleRopePair,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopePair-Baar 2,J11,Manuel Schneider,deductions
+Team SM 2026,44,F1,team-open-erso-freestyle-singleRopePair,Baar 2,4,TV Baar,team-open-erso-freestyle-singleRopePair-Baar 2,J12,Marion Bigler,deductions
+Team SM 2026,45,F1,team-open-erso-freestyle-singleRopePair,M&M's,6,Jump Rope Steffisburg,team-open-erso-freestyle-singleRopePair-M&M's,J1,Luana Betschart,difficulty
+Team SM 2026,45,F1,team-open-erso-freestyle-singleRopePair,M&M's,6,Jump Rope Steffisburg,team-open-erso-freestyle-singleRopePair-M&M's,J2,Oriana Fröhlich,difficulty
+Team SM 2026,45,F1,team-open-erso-freestyle-singleRopePair,M&M's,6,Jump Rope Steffisburg,team-open-erso-freestyle-singleRopePair-M&M's,J3,Selina Lüchinger,difficulty
+Team SM 2026,45,F1,team-open-erso-freestyle-singleRopePair,M&M's,6,Jump Rope Steffisburg,team-open-erso-freestyle-singleRopePair-M&M's,J4,Nadja Bühlmann,presentation
+Team SM 2026,45,F1,team-open-erso-freestyle-singleRopePair,M&M's,6,Jump Rope Steffisburg,team-open-erso-freestyle-singleRopePair-M&M's,J5,Stefanie Schneider,presentation
+Team SM 2026,45,F1,team-open-erso-freestyle-singleRopePair,M&M's,6,Jump Rope Steffisburg,team-open-erso-freestyle-singleRopePair-M&M's,J6,Martin Angst,presentation
+Team SM 2026,45,F1,team-open-erso-freestyle-singleRopePair,M&M's,6,Jump Rope Steffisburg,team-open-erso-freestyle-singleRopePair-M&M's,J7,Rahel Weber,variation
+Team SM 2026,45,F1,team-open-erso-freestyle-singleRopePair,M&M's,6,Jump Rope Steffisburg,team-open-erso-freestyle-singleRopePair-M&M's,J8,Mila Wanner,variation
+Team SM 2026,45,F1,team-open-erso-freestyle-singleRopePair,M&M's,6,Jump Rope Steffisburg,team-open-erso-freestyle-singleRopePair-M&M's,J9,Sara Schneider,variation
+Team SM 2026,45,F1,team-open-erso-freestyle-singleRopePair,M&M's,6,Jump Rope Steffisburg,team-open-erso-freestyle-singleRopePair-M&M's,J10,Livia Wagner,deductions
+Team SM 2026,45,F1,team-open-erso-freestyle-singleRopePair,M&M's,6,Jump Rope Steffisburg,team-open-erso-freestyle-singleRopePair-M&M's,J11,Manuel Schneider,deductions
+Team SM 2026,45,F1,team-open-erso-freestyle-singleRopePair,M&M's,6,Jump Rope Steffisburg,team-open-erso-freestyle-singleRopePair-M&M's,J12,Marion Bigler,deductions
+Team SM 2026,46,F1,team-open-erso-freestyle-singleRopePair,Lara & Selina,7,Dragon Jumpers Kriens,team-open-erso-freestyle-singleRopePair-Lara & Selina,J1,Luana Betschart,difficulty
+Team SM 2026,46,F1,team-open-erso-freestyle-singleRopePair,Lara & Selina,7,Dragon Jumpers Kriens,team-open-erso-freestyle-singleRopePair-Lara & Selina,J2,Oriana Fröhlich,difficulty
+Team SM 2026,46,F1,team-open-erso-freestyle-singleRopePair,Lara & Selina,7,Dragon Jumpers Kriens,team-open-erso-freestyle-singleRopePair-Lara & Selina,J3,Selina Lüchinger,difficulty
+Team SM 2026,46,F1,team-open-erso-freestyle-singleRopePair,Lara & Selina,7,Dragon Jumpers Kriens,team-open-erso-freestyle-singleRopePair-Lara & Selina,J4,Nadja Bühlmann,presentation
+Team SM 2026,46,F1,team-open-erso-freestyle-singleRopePair,Lara & Selina,7,Dragon Jumpers Kriens,team-open-erso-freestyle-singleRopePair-Lara & Selina,J5,Stefanie Schneider,presentation
+Team SM 2026,46,F1,team-open-erso-freestyle-singleRopePair,Lara & Selina,7,Dragon Jumpers Kriens,team-open-erso-freestyle-singleRopePair-Lara & Selina,J6,Martin Angst,presentation
+Team SM 2026,46,F1,team-open-erso-freestyle-singleRopePair,Lara & Selina,7,Dragon Jumpers Kriens,team-open-erso-freestyle-singleRopePair-Lara & Selina,J7,Rahel Weber,variation
+Team SM 2026,46,F1,team-open-erso-freestyle-singleRopePair,Lara & Selina,7,Dragon Jumpers Kriens,team-open-erso-freestyle-singleRopePair-Lara & Selina,J8,Mila Wanner,variation
+Team SM 2026,46,F1,team-open-erso-freestyle-singleRopePair,Lara & Selina,7,Dragon Jumpers Kriens,team-open-erso-freestyle-singleRopePair-Lara & Selina,J9,Sara Schneider,variation
+Team SM 2026,46,F1,team-open-erso-freestyle-singleRopePair,Lara & Selina,7,Dragon Jumpers Kriens,team-open-erso-freestyle-singleRopePair-Lara & Selina,J10,Livia Wagner,deductions
+Team SM 2026,46,F1,team-open-erso-freestyle-singleRopePair,Lara & Selina,7,Dragon Jumpers Kriens,team-open-erso-freestyle-singleRopePair-Lara & Selina,J11,Manuel Schneider,deductions
+Team SM 2026,46,F1,team-open-erso-freestyle-singleRopePair,Lara & Selina,7,Dragon Jumpers Kriens,team-open-erso-freestyle-singleRopePair-Lara & Selina,J12,Marion Bigler,deductions
+Team SM 2026,47,F1,team-u12-teamShow-teamShow-teamShow,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Happy Dragons,J1,Selina Smania,difficulty
+Team SM 2026,47,F1,team-u12-teamShow-teamShow-teamShow,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Happy Dragons,J2,Oriana Fröhlich,difficulty
+Team SM 2026,47,F1,team-u12-teamShow-teamShow-teamShow,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Happy Dragons,J3,Selina Lüchinger,difficulty
+Team SM 2026,47,F1,team-u12-teamShow-teamShow-teamShow,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Happy Dragons,J4,Anna Lutz,presentationMusic
+Team SM 2026,47,F1,team-u12-teamShow-teamShow-teamShow,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Happy Dragons,J5,Chiara Wanner,presentationMusic
+Team SM 2026,47,F1,team-u12-teamShow-teamShow-teamShow,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Happy Dragons,J6,Lara Zedi,presentationMusic
+Team SM 2026,47,F1,team-u12-teamShow-teamShow-teamShow,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Happy Dragons,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,47,F1,team-u12-teamShow-teamShow-teamShow,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Happy Dragons,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,47,F1,team-u12-teamShow-teamShow-teamShow,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Happy Dragons,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,47,F1,team-u12-teamShow-teamShow-teamShow,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Happy Dragons,J10,Anouk Presotto,deductions
+Team SM 2026,47,F1,team-u12-teamShow-teamShow-teamShow,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Happy Dragons,J11,Larissa Birrer,deductions
+Team SM 2026,47,F1,team-u12-teamShow-teamShow-teamShow,Happy Dragons,401,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Happy Dragons,J12,Mila Wanner,deductions
+Team SM 2026,48,F1,team-u12-teamShow-teamShow-teamShow,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-Goofe Party,J1,Selina Smania,difficulty
+Team SM 2026,48,F1,team-u12-teamShow-teamShow-teamShow,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-Goofe Party,J2,Oriana Fröhlich,difficulty
+Team SM 2026,48,F1,team-u12-teamShow-teamShow-teamShow,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-Goofe Party,J3,Selina Lüchinger,difficulty
+Team SM 2026,48,F1,team-u12-teamShow-teamShow-teamShow,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-Goofe Party,J4,Anna Lutz,presentationMusic
+Team SM 2026,48,F1,team-u12-teamShow-teamShow-teamShow,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-Goofe Party,J5,Chiara Wanner,presentationMusic
+Team SM 2026,48,F1,team-u12-teamShow-teamShow-teamShow,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-Goofe Party,J6,Lara Zedi,presentationMusic
+Team SM 2026,48,F1,team-u12-teamShow-teamShow-teamShow,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-Goofe Party,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,48,F1,team-u12-teamShow-teamShow-teamShow,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-Goofe Party,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,48,F1,team-u12-teamShow-teamShow-teamShow,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-Goofe Party,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,48,F1,team-u12-teamShow-teamShow-teamShow,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-Goofe Party,J10,Anouk Presotto,deductions
+Team SM 2026,48,F1,team-u12-teamShow-teamShow-teamShow,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-Goofe Party,J11,Larissa Birrer,deductions
+Team SM 2026,48,F1,team-u12-teamShow-teamShow-teamShow,Goofe Party,402,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-Goofe Party,J12,Mila Wanner,deductions
+Team SM 2026,49,F1,team-u12-teamShow-teamShow-teamShow,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-teamShow-teamShow-Madames de Paris,J1,Selina Smania,difficulty
+Team SM 2026,49,F1,team-u12-teamShow-teamShow-teamShow,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-teamShow-teamShow-Madames de Paris,J2,Oriana Fröhlich,difficulty
+Team SM 2026,49,F1,team-u12-teamShow-teamShow-teamShow,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-teamShow-teamShow-Madames de Paris,J3,Selina Lüchinger,difficulty
+Team SM 2026,49,F1,team-u12-teamShow-teamShow-teamShow,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-teamShow-teamShow-Madames de Paris,J4,Anna Lutz,presentationMusic
+Team SM 2026,49,F1,team-u12-teamShow-teamShow-teamShow,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-teamShow-teamShow-Madames de Paris,J5,Chiara Wanner,presentationMusic
+Team SM 2026,49,F1,team-u12-teamShow-teamShow-teamShow,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-teamShow-teamShow-Madames de Paris,J6,Lara Zedi,presentationMusic
+Team SM 2026,49,F1,team-u12-teamShow-teamShow-teamShow,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-teamShow-teamShow-Madames de Paris,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,49,F1,team-u12-teamShow-teamShow-teamShow,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-teamShow-teamShow-Madames de Paris,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,49,F1,team-u12-teamShow-teamShow-teamShow,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-teamShow-teamShow-Madames de Paris,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,49,F1,team-u12-teamShow-teamShow-teamShow,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-teamShow-teamShow-Madames de Paris,J10,Anouk Presotto,deductions
+Team SM 2026,49,F1,team-u12-teamShow-teamShow-teamShow,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-teamShow-teamShow-Madames de Paris,J11,Larissa Birrer,deductions
+Team SM 2026,49,F1,team-u12-teamShow-teamShow-teamShow,Madames de Paris,403,Rynach Skippers,team-u12-teamShow-teamShow-teamShow-Madames de Paris,J12,Mila Wanner,deductions
+Team SM 2026,50,F1,team-u12-teamShow-teamShow-teamShow,DachsAir,404,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-DachsAir,J1,Selina Smania,difficulty
+Team SM 2026,50,F1,team-u12-teamShow-teamShow-teamShow,DachsAir,404,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-DachsAir,J2,Oriana Fröhlich,difficulty
+Team SM 2026,50,F1,team-u12-teamShow-teamShow-teamShow,DachsAir,404,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-DachsAir,J3,Selina Lüchinger,difficulty
+Team SM 2026,50,F1,team-u12-teamShow-teamShow-teamShow,DachsAir,404,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-DachsAir,J4,Anna Lutz,presentationMusic
+Team SM 2026,50,F1,team-u12-teamShow-teamShow-teamShow,DachsAir,404,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-DachsAir,J5,Chiara Wanner,presentationMusic
+Team SM 2026,50,F1,team-u12-teamShow-teamShow-teamShow,DachsAir,404,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-DachsAir,J6,Lara Zedi,presentationMusic
+Team SM 2026,50,F1,team-u12-teamShow-teamShow-teamShow,DachsAir,404,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-DachsAir,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,50,F1,team-u12-teamShow-teamShow-teamShow,DachsAir,404,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-DachsAir,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,50,F1,team-u12-teamShow-teamShow-teamShow,DachsAir,404,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-DachsAir,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,50,F1,team-u12-teamShow-teamShow-teamShow,DachsAir,404,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-DachsAir,J10,Anouk Presotto,deductions
+Team SM 2026,50,F1,team-u12-teamShow-teamShow-teamShow,DachsAir,404,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-DachsAir,J11,Larissa Birrer,deductions
+Team SM 2026,50,F1,team-u12-teamShow-teamShow-teamShow,DachsAir,404,SATUS Dachsen,team-u12-teamShow-teamShow-teamShow-DachsAir,J12,Mila Wanner,deductions
+Team SM 2026,51,F1,team-u12-teamShow-teamShow-teamShow,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Rainbow Jumpers,J1,Selina Smania,difficulty
+Team SM 2026,51,F1,team-u12-teamShow-teamShow-teamShow,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Rainbow Jumpers,J2,Oriana Fröhlich,difficulty
+Team SM 2026,51,F1,team-u12-teamShow-teamShow-teamShow,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Rainbow Jumpers,J3,Selina Lüchinger,difficulty
+Team SM 2026,51,F1,team-u12-teamShow-teamShow-teamShow,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Rainbow Jumpers,J4,Anna Lutz,presentationMusic
+Team SM 2026,51,F1,team-u12-teamShow-teamShow-teamShow,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Rainbow Jumpers,J5,Chiara Wanner,presentationMusic
+Team SM 2026,51,F1,team-u12-teamShow-teamShow-teamShow,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Rainbow Jumpers,J6,Lara Zedi,presentationMusic
+Team SM 2026,51,F1,team-u12-teamShow-teamShow-teamShow,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Rainbow Jumpers,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,51,F1,team-u12-teamShow-teamShow-teamShow,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Rainbow Jumpers,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,51,F1,team-u12-teamShow-teamShow-teamShow,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Rainbow Jumpers,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,51,F1,team-u12-teamShow-teamShow-teamShow,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Rainbow Jumpers,J10,Anouk Presotto,deductions
+Team SM 2026,51,F1,team-u12-teamShow-teamShow-teamShow,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Rainbow Jumpers,J11,Larissa Birrer,deductions
+Team SM 2026,51,F1,team-u12-teamShow-teamShow-teamShow,Rainbow Jumpers,405,Dragon Jumpers Kriens,team-u12-teamShow-teamShow-teamShow-Rainbow Jumpers,J12,Mila Wanner,deductions
+Team SM 2026,52,F1,team-u12-teamShow-teamShow-teamShow,Coco,406,Fides Niedergösgen,team-u12-teamShow-teamShow-teamShow-Coco,J1,Selina Smania,difficulty
+Team SM 2026,52,F1,team-u12-teamShow-teamShow-teamShow,Coco,406,Fides Niedergösgen,team-u12-teamShow-teamShow-teamShow-Coco,J2,Oriana Fröhlich,difficulty
+Team SM 2026,52,F1,team-u12-teamShow-teamShow-teamShow,Coco,406,Fides Niedergösgen,team-u12-teamShow-teamShow-teamShow-Coco,J3,Selina Lüchinger,difficulty
+Team SM 2026,52,F1,team-u12-teamShow-teamShow-teamShow,Coco,406,Fides Niedergösgen,team-u12-teamShow-teamShow-teamShow-Coco,J4,Anna Lutz,presentationMusic
+Team SM 2026,52,F1,team-u12-teamShow-teamShow-teamShow,Coco,406,Fides Niedergösgen,team-u12-teamShow-teamShow-teamShow-Coco,J5,Chiara Wanner,presentationMusic
+Team SM 2026,52,F1,team-u12-teamShow-teamShow-teamShow,Coco,406,Fides Niedergösgen,team-u12-teamShow-teamShow-teamShow-Coco,J6,Lara Zedi,presentationMusic
+Team SM 2026,52,F1,team-u12-teamShow-teamShow-teamShow,Coco,406,Fides Niedergösgen,team-u12-teamShow-teamShow-teamShow-Coco,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,52,F1,team-u12-teamShow-teamShow-teamShow,Coco,406,Fides Niedergösgen,team-u12-teamShow-teamShow-teamShow-Coco,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,52,F1,team-u12-teamShow-teamShow-teamShow,Coco,406,Fides Niedergösgen,team-u12-teamShow-teamShow-teamShow-Coco,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,52,F1,team-u12-teamShow-teamShow-teamShow,Coco,406,Fides Niedergösgen,team-u12-teamShow-teamShow-teamShow-Coco,J10,Anouk Presotto,deductions
+Team SM 2026,52,F1,team-u12-teamShow-teamShow-teamShow,Coco,406,Fides Niedergösgen,team-u12-teamShow-teamShow-teamShow-Coco,J11,Larissa Birrer,deductions
+Team SM 2026,52,F1,team-u12-teamShow-teamShow-teamShow,Coco,406,Fides Niedergösgen,team-u12-teamShow-teamShow-teamShow-Coco,J12,Mila Wanner,deductions
+Team SM 2026,53,F1,team-u15-teamShow-teamShow-teamShow,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-teamShow-teamShow-Team Olympics,J1,Selina Smania,difficulty
+Team SM 2026,53,F1,team-u15-teamShow-teamShow-teamShow,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-teamShow-teamShow-Team Olympics,J2,Oriana Fröhlich,difficulty
+Team SM 2026,53,F1,team-u15-teamShow-teamShow-teamShow,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-teamShow-teamShow-Team Olympics,J3,Selina Lüchinger,difficulty
+Team SM 2026,53,F1,team-u15-teamShow-teamShow-teamShow,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-teamShow-teamShow-Team Olympics,J4,Anna Lutz,presentationMusic
+Team SM 2026,53,F1,team-u15-teamShow-teamShow-teamShow,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-teamShow-teamShow-Team Olympics,J5,Chiara Wanner,presentationMusic
+Team SM 2026,53,F1,team-u15-teamShow-teamShow-teamShow,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-teamShow-teamShow-Team Olympics,J6,Lara Zedi,presentationMusic
+Team SM 2026,53,F1,team-u15-teamShow-teamShow-teamShow,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-teamShow-teamShow-Team Olympics,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,53,F1,team-u15-teamShow-teamShow-teamShow,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-teamShow-teamShow-Team Olympics,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,53,F1,team-u15-teamShow-teamShow-teamShow,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-teamShow-teamShow-Team Olympics,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,53,F1,team-u15-teamShow-teamShow-teamShow,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-teamShow-teamShow-Team Olympics,J10,Anouk Presotto,deductions
+Team SM 2026,53,F1,team-u15-teamShow-teamShow-teamShow,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-teamShow-teamShow-Team Olympics,J11,Larissa Birrer,deductions
+Team SM 2026,53,F1,team-u15-teamShow-teamShow-teamShow,Team Olympics,301,Dragon Jumpers Kriens,team-u15-teamShow-teamShow-teamShow-Team Olympics,J12,Mila Wanner,deductions
+Team SM 2026,54,F1,team-u15-teamShow-teamShow-teamShow,Baar 7,302,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 7,J1,Selina Smania,difficulty
+Team SM 2026,54,F1,team-u15-teamShow-teamShow-teamShow,Baar 7,302,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 7,J2,Oriana Fröhlich,difficulty
+Team SM 2026,54,F1,team-u15-teamShow-teamShow-teamShow,Baar 7,302,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 7,J3,Selina Lüchinger,difficulty
+Team SM 2026,54,F1,team-u15-teamShow-teamShow-teamShow,Baar 7,302,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 7,J4,Anna Lutz,presentationMusic
+Team SM 2026,54,F1,team-u15-teamShow-teamShow-teamShow,Baar 7,302,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 7,J5,Chiara Wanner,presentationMusic
+Team SM 2026,54,F1,team-u15-teamShow-teamShow-teamShow,Baar 7,302,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 7,J6,Lara Zedi,presentationMusic
+Team SM 2026,54,F1,team-u15-teamShow-teamShow-teamShow,Baar 7,302,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 7,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,54,F1,team-u15-teamShow-teamShow-teamShow,Baar 7,302,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 7,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,54,F1,team-u15-teamShow-teamShow-teamShow,Baar 7,302,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 7,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,54,F1,team-u15-teamShow-teamShow-teamShow,Baar 7,302,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 7,J10,Anouk Presotto,deductions
+Team SM 2026,54,F1,team-u15-teamShow-teamShow-teamShow,Baar 7,302,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 7,J11,Larissa Birrer,deductions
+Team SM 2026,54,F1,team-u15-teamShow-teamShow-teamShow,Baar 7,302,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 7,J12,Mila Wanner,deductions
+Team SM 2026,55,F1,team-u15-teamShow-teamShow-teamShow,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Dancing Stars,J1,Selina Smania,difficulty
+Team SM 2026,55,F1,team-u15-teamShow-teamShow-teamShow,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Dancing Stars,J2,Oriana Fröhlich,difficulty
+Team SM 2026,55,F1,team-u15-teamShow-teamShow-teamShow,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Dancing Stars,J3,Selina Lüchinger,difficulty
+Team SM 2026,55,F1,team-u15-teamShow-teamShow-teamShow,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Dancing Stars,J4,Anna Lutz,presentationMusic
+Team SM 2026,55,F1,team-u15-teamShow-teamShow-teamShow,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Dancing Stars,J5,Chiara Wanner,presentationMusic
+Team SM 2026,55,F1,team-u15-teamShow-teamShow-teamShow,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Dancing Stars,J6,Lara Zedi,presentationMusic
+Team SM 2026,55,F1,team-u15-teamShow-teamShow-teamShow,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Dancing Stars,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,55,F1,team-u15-teamShow-teamShow-teamShow,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Dancing Stars,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,55,F1,team-u15-teamShow-teamShow-teamShow,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Dancing Stars,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,55,F1,team-u15-teamShow-teamShow-teamShow,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Dancing Stars,J10,Anouk Presotto,deductions
+Team SM 2026,55,F1,team-u15-teamShow-teamShow-teamShow,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Dancing Stars,J11,Larissa Birrer,deductions
+Team SM 2026,55,F1,team-u15-teamShow-teamShow-teamShow,Dancing Stars,303,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Dancing Stars,J12,Mila Wanner,deductions
+Team SM 2026,56,F1,team-u15-teamShow-teamShow-teamShow,Baar 5,304,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 5,J1,Selina Smania,difficulty
+Team SM 2026,56,F1,team-u15-teamShow-teamShow-teamShow,Baar 5,304,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 5,J2,Oriana Fröhlich,difficulty
+Team SM 2026,56,F1,team-u15-teamShow-teamShow-teamShow,Baar 5,304,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 5,J3,Selina Lüchinger,difficulty
+Team SM 2026,56,F1,team-u15-teamShow-teamShow-teamShow,Baar 5,304,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 5,J4,Anna Lutz,presentationMusic
+Team SM 2026,56,F1,team-u15-teamShow-teamShow-teamShow,Baar 5,304,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 5,J5,Chiara Wanner,presentationMusic
+Team SM 2026,56,F1,team-u15-teamShow-teamShow-teamShow,Baar 5,304,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 5,J6,Lara Zedi,presentationMusic
+Team SM 2026,56,F1,team-u15-teamShow-teamShow-teamShow,Baar 5,304,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 5,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,56,F1,team-u15-teamShow-teamShow-teamShow,Baar 5,304,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 5,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,56,F1,team-u15-teamShow-teamShow-teamShow,Baar 5,304,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 5,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,56,F1,team-u15-teamShow-teamShow-teamShow,Baar 5,304,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 5,J10,Anouk Presotto,deductions
+Team SM 2026,56,F1,team-u15-teamShow-teamShow-teamShow,Baar 5,304,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 5,J11,Larissa Birrer,deductions
+Team SM 2026,56,F1,team-u15-teamShow-teamShow-teamShow,Baar 5,304,TV Baar,team-u15-teamShow-teamShow-teamShow-Baar 5,J12,Mila Wanner,deductions
+Team SM 2026,57,F1,team-u15-teamShow-teamShow-teamShow,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Frög-Frosch,J1,Selina Smania,difficulty
+Team SM 2026,57,F1,team-u15-teamShow-teamShow-teamShow,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Frög-Frosch,J2,Oriana Fröhlich,difficulty
+Team SM 2026,57,F1,team-u15-teamShow-teamShow-teamShow,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Frög-Frosch,J3,Selina Lüchinger,difficulty
+Team SM 2026,57,F1,team-u15-teamShow-teamShow-teamShow,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Frög-Frosch,J4,Anna Lutz,presentationMusic
+Team SM 2026,57,F1,team-u15-teamShow-teamShow-teamShow,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Frög-Frosch,J5,Chiara Wanner,presentationMusic
+Team SM 2026,57,F1,team-u15-teamShow-teamShow-teamShow,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Frög-Frosch,J6,Lara Zedi,presentationMusic
+Team SM 2026,57,F1,team-u15-teamShow-teamShow-teamShow,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Frög-Frosch,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,57,F1,team-u15-teamShow-teamShow-teamShow,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Frög-Frosch,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,57,F1,team-u15-teamShow-teamShow-teamShow,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Frög-Frosch,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,57,F1,team-u15-teamShow-teamShow-teamShow,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Frög-Frosch,J10,Anouk Presotto,deductions
+Team SM 2026,57,F1,team-u15-teamShow-teamShow-teamShow,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Frög-Frosch,J11,Larissa Birrer,deductions
+Team SM 2026,57,F1,team-u15-teamShow-teamShow-teamShow,Frög-Frosch,305,Jump Rope Steffisburg,team-u15-teamShow-teamShow-teamShow-Frög-Frosch,J12,Mila Wanner,deductions
+Team SM 2026,58,F1,team-u15-teamShow-teamShow-teamShow,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-nice to meet ya!,J1,Selina Smania,difficulty
+Team SM 2026,58,F1,team-u15-teamShow-teamShow-teamShow,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-nice to meet ya!,J2,Oriana Fröhlich,difficulty
+Team SM 2026,58,F1,team-u15-teamShow-teamShow-teamShow,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-nice to meet ya!,J3,Selina Lüchinger,difficulty
+Team SM 2026,58,F1,team-u15-teamShow-teamShow-teamShow,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-nice to meet ya!,J4,Anna Lutz,presentationMusic
+Team SM 2026,58,F1,team-u15-teamShow-teamShow-teamShow,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-nice to meet ya!,J5,Chiara Wanner,presentationMusic
+Team SM 2026,58,F1,team-u15-teamShow-teamShow-teamShow,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-nice to meet ya!,J6,Lara Zedi,presentationMusic
+Team SM 2026,58,F1,team-u15-teamShow-teamShow-teamShow,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-nice to meet ya!,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,58,F1,team-u15-teamShow-teamShow-teamShow,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-nice to meet ya!,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,58,F1,team-u15-teamShow-teamShow-teamShow,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-nice to meet ya!,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,58,F1,team-u15-teamShow-teamShow-teamShow,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-nice to meet ya!,J10,Anouk Presotto,deductions
+Team SM 2026,58,F1,team-u15-teamShow-teamShow-teamShow,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-nice to meet ya!,J11,Larissa Birrer,deductions
+Team SM 2026,58,F1,team-u15-teamShow-teamShow-teamShow,nice to meet ya!,306,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-nice to meet ya!,J12,Mila Wanner,deductions
+Team SM 2026,59,F1,team-u15-teamShow-teamShow-teamShow,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-FIFA Jumpers,J1,Selina Smania,difficulty
+Team SM 2026,59,F1,team-u15-teamShow-teamShow-teamShow,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-FIFA Jumpers,J2,Oriana Fröhlich,difficulty
+Team SM 2026,59,F1,team-u15-teamShow-teamShow-teamShow,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-FIFA Jumpers,J3,Selina Lüchinger,difficulty
+Team SM 2026,59,F1,team-u15-teamShow-teamShow-teamShow,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-FIFA Jumpers,J4,Anna Lutz,presentationMusic
+Team SM 2026,59,F1,team-u15-teamShow-teamShow-teamShow,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-FIFA Jumpers,J5,Chiara Wanner,presentationMusic
+Team SM 2026,59,F1,team-u15-teamShow-teamShow-teamShow,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-FIFA Jumpers,J6,Lara Zedi,presentationMusic
+Team SM 2026,59,F1,team-u15-teamShow-teamShow-teamShow,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-FIFA Jumpers,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,59,F1,team-u15-teamShow-teamShow-teamShow,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-FIFA Jumpers,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,59,F1,team-u15-teamShow-teamShow-teamShow,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-FIFA Jumpers,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,59,F1,team-u15-teamShow-teamShow-teamShow,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-FIFA Jumpers,J10,Anouk Presotto,deductions
+Team SM 2026,59,F1,team-u15-teamShow-teamShow-teamShow,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-FIFA Jumpers,J11,Larissa Birrer,deductions
+Team SM 2026,59,F1,team-u15-teamShow-teamShow-teamShow,FIFA Jumpers,307,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-FIFA Jumpers,J12,Mila Wanner,deductions
+Team SM 2026,60,F1,team-u15-teamShow-teamShow-teamShow,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-PENTAcolo,J1,Selina Smania,difficulty
+Team SM 2026,60,F1,team-u15-teamShow-teamShow-teamShow,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-PENTAcolo,J2,Oriana Fröhlich,difficulty
+Team SM 2026,60,F1,team-u15-teamShow-teamShow-teamShow,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-PENTAcolo,J3,Selina Lüchinger,difficulty
+Team SM 2026,60,F1,team-u15-teamShow-teamShow-teamShow,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-PENTAcolo,J4,Anna Lutz,presentationMusic
+Team SM 2026,60,F1,team-u15-teamShow-teamShow-teamShow,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-PENTAcolo,J5,Chiara Wanner,presentationMusic
+Team SM 2026,60,F1,team-u15-teamShow-teamShow-teamShow,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-PENTAcolo,J6,Lara Zedi,presentationMusic
+Team SM 2026,60,F1,team-u15-teamShow-teamShow-teamShow,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-PENTAcolo,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,60,F1,team-u15-teamShow-teamShow-teamShow,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-PENTAcolo,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,60,F1,team-u15-teamShow-teamShow-teamShow,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-PENTAcolo,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,60,F1,team-u15-teamShow-teamShow-teamShow,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-PENTAcolo,J10,Anouk Presotto,deductions
+Team SM 2026,60,F1,team-u15-teamShow-teamShow-teamShow,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-PENTAcolo,J11,Larissa Birrer,deductions
+Team SM 2026,60,F1,team-u15-teamShow-teamShow-teamShow,PENTAcolo,308,SATUS Dachsen,team-u15-teamShow-teamShow-teamShow-PENTAcolo,J12,Mila Wanner,deductions
+Team SM 2026,61,F1,team-u15-teamShow-teamShow-teamShow,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Löwis,J1,Selina Smania,difficulty
+Team SM 2026,61,F1,team-u15-teamShow-teamShow-teamShow,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Löwis,J2,Oriana Fröhlich,difficulty
+Team SM 2026,61,F1,team-u15-teamShow-teamShow-teamShow,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Löwis,J3,Selina Lüchinger,difficulty
+Team SM 2026,61,F1,team-u15-teamShow-teamShow-teamShow,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Löwis,J4,Anna Lutz,presentationMusic
+Team SM 2026,61,F1,team-u15-teamShow-teamShow-teamShow,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Löwis,J5,Chiara Wanner,presentationMusic
+Team SM 2026,61,F1,team-u15-teamShow-teamShow-teamShow,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Löwis,J6,Lara Zedi,presentationMusic
+Team SM 2026,61,F1,team-u15-teamShow-teamShow-teamShow,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Löwis,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,61,F1,team-u15-teamShow-teamShow-teamShow,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Löwis,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,61,F1,team-u15-teamShow-teamShow-teamShow,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Löwis,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,61,F1,team-u15-teamShow-teamShow-teamShow,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Löwis,J10,Anouk Presotto,deductions
+Team SM 2026,61,F1,team-u15-teamShow-teamShow-teamShow,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Löwis,J11,Larissa Birrer,deductions
+Team SM 2026,61,F1,team-u15-teamShow-teamShow-teamShow,MöWi Löwis,309,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Löwis,J12,Mila Wanner,deductions
+Team SM 2026,62,F1,team-u15-teamShow-teamShow-teamShow,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-teamShow-teamShow-Züri on danse,J1,Selina Smania,difficulty
+Team SM 2026,62,F1,team-u15-teamShow-teamShow-teamShow,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-teamShow-teamShow-Züri on danse,J2,Oriana Fröhlich,difficulty
+Team SM 2026,62,F1,team-u15-teamShow-teamShow-teamShow,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-teamShow-teamShow-Züri on danse,J3,Selina Lüchinger,difficulty
+Team SM 2026,62,F1,team-u15-teamShow-teamShow-teamShow,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-teamShow-teamShow-Züri on danse,J4,Anna Lutz,presentationMusic
+Team SM 2026,62,F1,team-u15-teamShow-teamShow-teamShow,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-teamShow-teamShow-Züri on danse,J5,Chiara Wanner,presentationMusic
+Team SM 2026,62,F1,team-u15-teamShow-teamShow-teamShow,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-teamShow-teamShow-Züri on danse,J6,Lara Zedi,presentationMusic
+Team SM 2026,62,F1,team-u15-teamShow-teamShow-teamShow,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-teamShow-teamShow-Züri on danse,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,62,F1,team-u15-teamShow-teamShow-teamShow,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-teamShow-teamShow-Züri on danse,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,62,F1,team-u15-teamShow-teamShow-teamShow,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-teamShow-teamShow-Züri on danse,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,62,F1,team-u15-teamShow-teamShow-teamShow,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-teamShow-teamShow-Züri on danse,J10,Anouk Presotto,deductions
+Team SM 2026,62,F1,team-u15-teamShow-teamShow-teamShow,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-teamShow-teamShow-Züri on danse,J11,Larissa Birrer,deductions
+Team SM 2026,62,F1,team-u15-teamShow-teamShow-teamShow,Züri on danse,310,Zürijumpers (SATUS Oerlikon),team-u15-teamShow-teamShow-teamShow-Züri on danse,J12,Mila Wanner,deductions
+Team SM 2026,63,F1,team-u15-teamShow-teamShow-teamShow,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Jumpers,J1,Selina Smania,difficulty
+Team SM 2026,63,F1,team-u15-teamShow-teamShow-teamShow,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Jumpers,J2,Oriana Fröhlich,difficulty
+Team SM 2026,63,F1,team-u15-teamShow-teamShow-teamShow,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Jumpers,J3,Selina Lüchinger,difficulty
+Team SM 2026,63,F1,team-u15-teamShow-teamShow-teamShow,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Jumpers,J4,Anna Lutz,presentationMusic
+Team SM 2026,63,F1,team-u15-teamShow-teamShow-teamShow,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Jumpers,J5,Chiara Wanner,presentationMusic
+Team SM 2026,63,F1,team-u15-teamShow-teamShow-teamShow,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Jumpers,J6,Lara Zedi,presentationMusic
+Team SM 2026,63,F1,team-u15-teamShow-teamShow-teamShow,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Jumpers,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,63,F1,team-u15-teamShow-teamShow-teamShow,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Jumpers,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,63,F1,team-u15-teamShow-teamShow-teamShow,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Jumpers,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,63,F1,team-u15-teamShow-teamShow-teamShow,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Jumpers,J10,Anouk Presotto,deductions
+Team SM 2026,63,F1,team-u15-teamShow-teamShow-teamShow,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Jumpers,J11,Larissa Birrer,deductions
+Team SM 2026,63,F1,team-u15-teamShow-teamShow-teamShow,MöWi Jumpers,311,TV Möriken-Wildegg,team-u15-teamShow-teamShow-teamShow-MöWi Jumpers,J12,Mila Wanner,deductions
+Team SM 2026,64,F1,team-u15-teamShow-teamShow-teamShow,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-Cowgirls,J1,Selina Smania,difficulty
+Team SM 2026,64,F1,team-u15-teamShow-teamShow-teamShow,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-Cowgirls,J2,Oriana Fröhlich,difficulty
+Team SM 2026,64,F1,team-u15-teamShow-teamShow-teamShow,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-Cowgirls,J3,Selina Lüchinger,difficulty
+Team SM 2026,64,F1,team-u15-teamShow-teamShow-teamShow,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-Cowgirls,J4,Anna Lutz,presentationMusic
+Team SM 2026,64,F1,team-u15-teamShow-teamShow-teamShow,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-Cowgirls,J5,Chiara Wanner,presentationMusic
+Team SM 2026,64,F1,team-u15-teamShow-teamShow-teamShow,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-Cowgirls,J6,Lara Zedi,presentationMusic
+Team SM 2026,64,F1,team-u15-teamShow-teamShow-teamShow,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-Cowgirls,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,64,F1,team-u15-teamShow-teamShow-teamShow,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-Cowgirls,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,64,F1,team-u15-teamShow-teamShow-teamShow,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-Cowgirls,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,64,F1,team-u15-teamShow-teamShow-teamShow,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-Cowgirls,J10,Anouk Presotto,deductions
+Team SM 2026,64,F1,team-u15-teamShow-teamShow-teamShow,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-Cowgirls,J11,Larissa Birrer,deductions
+Team SM 2026,64,F1,team-u15-teamShow-teamShow-teamShow,Cowgirls,312,Fides Niedergösgen,team-u15-teamShow-teamShow-teamShow-Cowgirls,J12,Mila Wanner,deductions
+Team SM 2026,65,F1,team-u21-teamShow-teamShow-teamShow,Baar 6,201,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 6,J1,Selina Smania,difficulty
+Team SM 2026,65,F1,team-u21-teamShow-teamShow-teamShow,Baar 6,201,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 6,J2,Oriana Fröhlich,difficulty
+Team SM 2026,65,F1,team-u21-teamShow-teamShow-teamShow,Baar 6,201,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 6,J3,Selina Lüchinger,difficulty
+Team SM 2026,65,F1,team-u21-teamShow-teamShow-teamShow,Baar 6,201,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 6,J4,Anna Lutz,presentationMusic
+Team SM 2026,65,F1,team-u21-teamShow-teamShow-teamShow,Baar 6,201,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 6,J5,Chiara Wanner,presentationMusic
+Team SM 2026,65,F1,team-u21-teamShow-teamShow-teamShow,Baar 6,201,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 6,J6,Lara Zedi,presentationMusic
+Team SM 2026,65,F1,team-u21-teamShow-teamShow-teamShow,Baar 6,201,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 6,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,65,F1,team-u21-teamShow-teamShow-teamShow,Baar 6,201,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 6,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,65,F1,team-u21-teamShow-teamShow-teamShow,Baar 6,201,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 6,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,65,F1,team-u21-teamShow-teamShow-teamShow,Baar 6,201,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 6,J10,Anouk Presotto,deductions
+Team SM 2026,65,F1,team-u21-teamShow-teamShow-teamShow,Baar 6,201,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 6,J11,Larissa Birrer,deductions
+Team SM 2026,65,F1,team-u21-teamShow-teamShow-teamShow,Baar 6,201,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 6,J12,Mila Wanner,deductions
+Team SM 2026,66,F1,team-u21-teamShow-teamShow-teamShow,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Bünzlis,J1,Selina Smania,difficulty
+Team SM 2026,66,F1,team-u21-teamShow-teamShow-teamShow,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Bünzlis,J2,Oriana Fröhlich,difficulty
+Team SM 2026,66,F1,team-u21-teamShow-teamShow-teamShow,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Bünzlis,J3,Selina Lüchinger,difficulty
+Team SM 2026,66,F1,team-u21-teamShow-teamShow-teamShow,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Bünzlis,J4,Anna Lutz,presentationMusic
+Team SM 2026,66,F1,team-u21-teamShow-teamShow-teamShow,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Bünzlis,J5,Chiara Wanner,presentationMusic
+Team SM 2026,66,F1,team-u21-teamShow-teamShow-teamShow,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Bünzlis,J6,Lara Zedi,presentationMusic
+Team SM 2026,66,F1,team-u21-teamShow-teamShow-teamShow,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Bünzlis,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,66,F1,team-u21-teamShow-teamShow-teamShow,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Bünzlis,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,66,F1,team-u21-teamShow-teamShow-teamShow,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Bünzlis,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,66,F1,team-u21-teamShow-teamShow-teamShow,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Bünzlis,J10,Anouk Presotto,deductions
+Team SM 2026,66,F1,team-u21-teamShow-teamShow-teamShow,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Bünzlis,J11,Larissa Birrer,deductions
+Team SM 2026,66,F1,team-u21-teamShow-teamShow-teamShow,Bünzlis,202,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Bünzlis,J12,Mila Wanner,deductions
+Team SM 2026,67,F1,team-u21-teamShow-teamShow-teamShow,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Jackson Jumpers,J1,Selina Smania,difficulty
+Team SM 2026,67,F1,team-u21-teamShow-teamShow-teamShow,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Jackson Jumpers,J2,Oriana Fröhlich,difficulty
+Team SM 2026,67,F1,team-u21-teamShow-teamShow-teamShow,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Jackson Jumpers,J3,Selina Lüchinger,difficulty
+Team SM 2026,67,F1,team-u21-teamShow-teamShow-teamShow,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Jackson Jumpers,J4,Anna Lutz,presentationMusic
+Team SM 2026,67,F1,team-u21-teamShow-teamShow-teamShow,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Jackson Jumpers,J5,Chiara Wanner,presentationMusic
+Team SM 2026,67,F1,team-u21-teamShow-teamShow-teamShow,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Jackson Jumpers,J6,Lara Zedi,presentationMusic
+Team SM 2026,67,F1,team-u21-teamShow-teamShow-teamShow,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Jackson Jumpers,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,67,F1,team-u21-teamShow-teamShow-teamShow,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Jackson Jumpers,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,67,F1,team-u21-teamShow-teamShow-teamShow,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Jackson Jumpers,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,67,F1,team-u21-teamShow-teamShow-teamShow,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Jackson Jumpers,J10,Anouk Presotto,deductions
+Team SM 2026,67,F1,team-u21-teamShow-teamShow-teamShow,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Jackson Jumpers,J11,Larissa Birrer,deductions
+Team SM 2026,67,F1,team-u21-teamShow-teamShow-teamShow,Jackson Jumpers,203,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Jackson Jumpers,J12,Mila Wanner,deductions
+Team SM 2026,68,F1,team-u21-teamShow-teamShow-teamShow,Baar 4,204,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 4,J1,Selina Smania,difficulty
+Team SM 2026,68,F1,team-u21-teamShow-teamShow-teamShow,Baar 4,204,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 4,J2,Oriana Fröhlich,difficulty
+Team SM 2026,68,F1,team-u21-teamShow-teamShow-teamShow,Baar 4,204,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 4,J3,Selina Lüchinger,difficulty
+Team SM 2026,68,F1,team-u21-teamShow-teamShow-teamShow,Baar 4,204,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 4,J4,Anna Lutz,presentationMusic
+Team SM 2026,68,F1,team-u21-teamShow-teamShow-teamShow,Baar 4,204,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 4,J5,Chiara Wanner,presentationMusic
+Team SM 2026,68,F1,team-u21-teamShow-teamShow-teamShow,Baar 4,204,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 4,J6,Lara Zedi,presentationMusic
+Team SM 2026,68,F1,team-u21-teamShow-teamShow-teamShow,Baar 4,204,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 4,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,68,F1,team-u21-teamShow-teamShow-teamShow,Baar 4,204,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 4,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,68,F1,team-u21-teamShow-teamShow-teamShow,Baar 4,204,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 4,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,68,F1,team-u21-teamShow-teamShow-teamShow,Baar 4,204,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 4,J10,Anouk Presotto,deductions
+Team SM 2026,68,F1,team-u21-teamShow-teamShow-teamShow,Baar 4,204,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 4,J11,Larissa Birrer,deductions
+Team SM 2026,68,F1,team-u21-teamShow-teamShow-teamShow,Baar 4,204,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 4,J12,Mila Wanner,deductions
+Team SM 2026,69,F1,team-u21-teamShow-teamShow-teamShow,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Justiiiinnnn,J1,Selina Smania,difficulty
+Team SM 2026,69,F1,team-u21-teamShow-teamShow-teamShow,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Justiiiinnnn,J2,Oriana Fröhlich,difficulty
+Team SM 2026,69,F1,team-u21-teamShow-teamShow-teamShow,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Justiiiinnnn,J3,Selina Lüchinger,difficulty
+Team SM 2026,69,F1,team-u21-teamShow-teamShow-teamShow,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Justiiiinnnn,J4,Anna Lutz,presentationMusic
+Team SM 2026,69,F1,team-u21-teamShow-teamShow-teamShow,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Justiiiinnnn,J5,Chiara Wanner,presentationMusic
+Team SM 2026,69,F1,team-u21-teamShow-teamShow-teamShow,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Justiiiinnnn,J6,Lara Zedi,presentationMusic
+Team SM 2026,69,F1,team-u21-teamShow-teamShow-teamShow,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Justiiiinnnn,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,69,F1,team-u21-teamShow-teamShow-teamShow,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Justiiiinnnn,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,69,F1,team-u21-teamShow-teamShow-teamShow,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Justiiiinnnn,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,69,F1,team-u21-teamShow-teamShow-teamShow,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Justiiiinnnn,J10,Anouk Presotto,deductions
+Team SM 2026,69,F1,team-u21-teamShow-teamShow-teamShow,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Justiiiinnnn,J11,Larissa Birrer,deductions
+Team SM 2026,69,F1,team-u21-teamShow-teamShow-teamShow,Justiiiinnnn,205,Rynach Skippers,team-u21-teamShow-teamShow-teamShow-Justiiiinnnn,J12,Mila Wanner,deductions
+Team SM 2026,70,F1,team-u21-teamShow-teamShow-teamShow,Baar 3,206,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 3,J1,Selina Smania,difficulty
+Team SM 2026,70,F1,team-u21-teamShow-teamShow-teamShow,Baar 3,206,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 3,J2,Oriana Fröhlich,difficulty
+Team SM 2026,70,F1,team-u21-teamShow-teamShow-teamShow,Baar 3,206,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 3,J3,Selina Lüchinger,difficulty
+Team SM 2026,70,F1,team-u21-teamShow-teamShow-teamShow,Baar 3,206,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 3,J4,Anna Lutz,presentationMusic
+Team SM 2026,70,F1,team-u21-teamShow-teamShow-teamShow,Baar 3,206,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 3,J5,Chiara Wanner,presentationMusic
+Team SM 2026,70,F1,team-u21-teamShow-teamShow-teamShow,Baar 3,206,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 3,J6,Lara Zedi,presentationMusic
+Team SM 2026,70,F1,team-u21-teamShow-teamShow-teamShow,Baar 3,206,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 3,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,70,F1,team-u21-teamShow-teamShow-teamShow,Baar 3,206,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 3,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,70,F1,team-u21-teamShow-teamShow-teamShow,Baar 3,206,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 3,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,70,F1,team-u21-teamShow-teamShow-teamShow,Baar 3,206,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 3,J10,Anouk Presotto,deductions
+Team SM 2026,70,F1,team-u21-teamShow-teamShow-teamShow,Baar 3,206,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 3,J11,Larissa Birrer,deductions
+Team SM 2026,70,F1,team-u21-teamShow-teamShow-teamShow,Baar 3,206,TV Baar,team-u21-teamShow-teamShow-teamShow-Baar 3,J12,Mila Wanner,deductions
+Team SM 2026,71,F1,team-u21-teamShow-teamShow-teamShow,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Hibedihopp,J1,Selina Smania,difficulty
+Team SM 2026,71,F1,team-u21-teamShow-teamShow-teamShow,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Hibedihopp,J2,Oriana Fröhlich,difficulty
+Team SM 2026,71,F1,team-u21-teamShow-teamShow-teamShow,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Hibedihopp,J3,Selina Lüchinger,difficulty
+Team SM 2026,71,F1,team-u21-teamShow-teamShow-teamShow,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Hibedihopp,J4,Anna Lutz,presentationMusic
+Team SM 2026,71,F1,team-u21-teamShow-teamShow-teamShow,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Hibedihopp,J5,Chiara Wanner,presentationMusic
+Team SM 2026,71,F1,team-u21-teamShow-teamShow-teamShow,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Hibedihopp,J6,Lara Zedi,presentationMusic
+Team SM 2026,71,F1,team-u21-teamShow-teamShow-teamShow,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Hibedihopp,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,71,F1,team-u21-teamShow-teamShow-teamShow,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Hibedihopp,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,71,F1,team-u21-teamShow-teamShow-teamShow,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Hibedihopp,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,71,F1,team-u21-teamShow-teamShow-teamShow,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Hibedihopp,J10,Anouk Presotto,deductions
+Team SM 2026,71,F1,team-u21-teamShow-teamShow-teamShow,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Hibedihopp,J11,Larissa Birrer,deductions
+Team SM 2026,71,F1,team-u21-teamShow-teamShow-teamShow,Hibedihopp,207,Jump Rope Steffisburg,team-u21-teamShow-teamShow-teamShow-Hibedihopp,J12,Mila Wanner,deductions
+Team SM 2026,72,F1,team-ü21-teamShow-teamShow-teamShow,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-teamShow-teamShow-TSV Bubendorf,J1,Selina Smania,difficulty
+Team SM 2026,72,F1,team-ü21-teamShow-teamShow-teamShow,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-teamShow-teamShow-TSV Bubendorf,J2,Oriana Fröhlich,difficulty
+Team SM 2026,72,F1,team-ü21-teamShow-teamShow-teamShow,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-teamShow-teamShow-TSV Bubendorf,J3,Selina Lüchinger,difficulty
+Team SM 2026,72,F1,team-ü21-teamShow-teamShow-teamShow,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-teamShow-teamShow-TSV Bubendorf,J4,Anna Lutz,presentationMusic
+Team SM 2026,72,F1,team-ü21-teamShow-teamShow-teamShow,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-teamShow-teamShow-TSV Bubendorf,J5,Chiara Wanner,presentationMusic
+Team SM 2026,72,F1,team-ü21-teamShow-teamShow-teamShow,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-teamShow-teamShow-TSV Bubendorf,J6,Lara Zedi,presentationMusic
+Team SM 2026,72,F1,team-ü21-teamShow-teamShow-teamShow,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-teamShow-teamShow-TSV Bubendorf,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,72,F1,team-ü21-teamShow-teamShow-teamShow,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-teamShow-teamShow-TSV Bubendorf,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,72,F1,team-ü21-teamShow-teamShow-teamShow,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-teamShow-teamShow-TSV Bubendorf,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,72,F1,team-ü21-teamShow-teamShow-teamShow,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-teamShow-teamShow-TSV Bubendorf,J10,Anouk Presotto,deductions
+Team SM 2026,72,F1,team-ü21-teamShow-teamShow-teamShow,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-teamShow-teamShow-TSV Bubendorf,J11,Larissa Birrer,deductions
+Team SM 2026,72,F1,team-ü21-teamShow-teamShow-teamShow,TSV Bubendorf,101,TSV Bubendorf,team-ü21-teamShow-teamShow-teamShow-TSV Bubendorf,J12,Mila Wanner,deductions
+Team SM 2026,73,F1,team-ü21-teamShow-teamShow-teamShow,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-teamShow-teamShow-Also ich freu mich!,J1,Selina Smania,difficulty
+Team SM 2026,73,F1,team-ü21-teamShow-teamShow-teamShow,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-teamShow-teamShow-Also ich freu mich!,J2,Oriana Fröhlich,difficulty
+Team SM 2026,73,F1,team-ü21-teamShow-teamShow-teamShow,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-teamShow-teamShow-Also ich freu mich!,J3,Selina Lüchinger,difficulty
+Team SM 2026,73,F1,team-ü21-teamShow-teamShow-teamShow,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-teamShow-teamShow-Also ich freu mich!,J4,Anna Lutz,presentationMusic
+Team SM 2026,73,F1,team-ü21-teamShow-teamShow-teamShow,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-teamShow-teamShow-Also ich freu mich!,J5,Chiara Wanner,presentationMusic
+Team SM 2026,73,F1,team-ü21-teamShow-teamShow-teamShow,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-teamShow-teamShow-Also ich freu mich!,J6,Lara Zedi,presentationMusic
+Team SM 2026,73,F1,team-ü21-teamShow-teamShow-teamShow,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-teamShow-teamShow-Also ich freu mich!,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,73,F1,team-ü21-teamShow-teamShow-teamShow,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-teamShow-teamShow-Also ich freu mich!,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,73,F1,team-ü21-teamShow-teamShow-teamShow,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-teamShow-teamShow-Also ich freu mich!,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,73,F1,team-ü21-teamShow-teamShow-teamShow,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-teamShow-teamShow-Also ich freu mich!,J10,Anouk Presotto,deductions
+Team SM 2026,73,F1,team-ü21-teamShow-teamShow-teamShow,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-teamShow-teamShow-Also ich freu mich!,J11,Larissa Birrer,deductions
+Team SM 2026,73,F1,team-ü21-teamShow-teamShow-teamShow,Also ich freu mich!,102,SATUS Dachsen,team-ü21-teamShow-teamShow-teamShow-Also ich freu mich!,J12,Mila Wanner,deductions
+Team SM 2026,74,F1,team-ü21-teamShow-teamShow-teamShow,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-teamShow-teamShow-Mission Possible,J1,Selina Smania,difficulty
+Team SM 2026,74,F1,team-ü21-teamShow-teamShow-teamShow,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-teamShow-teamShow-Mission Possible,J2,Oriana Fröhlich,difficulty
+Team SM 2026,74,F1,team-ü21-teamShow-teamShow-teamShow,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-teamShow-teamShow-Mission Possible,J3,Selina Lüchinger,difficulty
+Team SM 2026,74,F1,team-ü21-teamShow-teamShow-teamShow,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-teamShow-teamShow-Mission Possible,J4,Anna Lutz,presentationMusic
+Team SM 2026,74,F1,team-ü21-teamShow-teamShow-teamShow,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-teamShow-teamShow-Mission Possible,J5,Chiara Wanner,presentationMusic
+Team SM 2026,74,F1,team-ü21-teamShow-teamShow-teamShow,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-teamShow-teamShow-Mission Possible,J6,Lara Zedi,presentationMusic
+Team SM 2026,74,F1,team-ü21-teamShow-teamShow-teamShow,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-teamShow-teamShow-Mission Possible,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,74,F1,team-ü21-teamShow-teamShow-teamShow,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-teamShow-teamShow-Mission Possible,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,74,F1,team-ü21-teamShow-teamShow-teamShow,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-teamShow-teamShow-Mission Possible,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,74,F1,team-ü21-teamShow-teamShow-teamShow,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-teamShow-teamShow-Mission Possible,J10,Anouk Presotto,deductions
+Team SM 2026,74,F1,team-ü21-teamShow-teamShow-teamShow,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-teamShow-teamShow-Mission Possible,J11,Larissa Birrer,deductions
+Team SM 2026,74,F1,team-ü21-teamShow-teamShow-teamShow,Mission Possible,103,Jump Rope Steffisburg,team-ü21-teamShow-teamShow-teamShow-Mission Possible,J12,Mila Wanner,deductions
+Team SM 2026,75,F1,team-ü21-teamShow-teamShow-teamShow,Queens,104,Rynach Skippers,team-ü21-teamShow-teamShow-teamShow-Queens,J1,Selina Smania,difficulty
+Team SM 2026,75,F1,team-ü21-teamShow-teamShow-teamShow,Queens,104,Rynach Skippers,team-ü21-teamShow-teamShow-teamShow-Queens,J2,Oriana Fröhlich,difficulty
+Team SM 2026,75,F1,team-ü21-teamShow-teamShow-teamShow,Queens,104,Rynach Skippers,team-ü21-teamShow-teamShow-teamShow-Queens,J3,Selina Lüchinger,difficulty
+Team SM 2026,75,F1,team-ü21-teamShow-teamShow-teamShow,Queens,104,Rynach Skippers,team-ü21-teamShow-teamShow-teamShow-Queens,J4,Anna Lutz,presentationMusic
+Team SM 2026,75,F1,team-ü21-teamShow-teamShow-teamShow,Queens,104,Rynach Skippers,team-ü21-teamShow-teamShow-teamShow-Queens,J5,Chiara Wanner,presentationMusic
+Team SM 2026,75,F1,team-ü21-teamShow-teamShow-teamShow,Queens,104,Rynach Skippers,team-ü21-teamShow-teamShow-teamShow-Queens,J6,Lara Zedi,presentationMusic
+Team SM 2026,75,F1,team-ü21-teamShow-teamShow-teamShow,Queens,104,Rynach Skippers,team-ü21-teamShow-teamShow-teamShow-Queens,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,75,F1,team-ü21-teamShow-teamShow-teamShow,Queens,104,Rynach Skippers,team-ü21-teamShow-teamShow-teamShow-Queens,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,75,F1,team-ü21-teamShow-teamShow-teamShow,Queens,104,Rynach Skippers,team-ü21-teamShow-teamShow-teamShow-Queens,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,75,F1,team-ü21-teamShow-teamShow-teamShow,Queens,104,Rynach Skippers,team-ü21-teamShow-teamShow-teamShow-Queens,J10,Anouk Presotto,deductions
+Team SM 2026,75,F1,team-ü21-teamShow-teamShow-teamShow,Queens,104,Rynach Skippers,team-ü21-teamShow-teamShow-teamShow-Queens,J11,Larissa Birrer,deductions
+Team SM 2026,75,F1,team-ü21-teamShow-teamShow-teamShow,Queens,104,Rynach Skippers,team-ü21-teamShow-teamShow-teamShow-Queens,J12,Mila Wanner,deductions
+Team SM 2026,76,F1,team-ü21-teamShow-teamShow-teamShow,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-teamShow-teamShow-Züri Sisters,J1,Selina Smania,difficulty
+Team SM 2026,76,F1,team-ü21-teamShow-teamShow-teamShow,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-teamShow-teamShow-Züri Sisters,J2,Oriana Fröhlich,difficulty
+Team SM 2026,76,F1,team-ü21-teamShow-teamShow-teamShow,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-teamShow-teamShow-Züri Sisters,J3,Selina Lüchinger,difficulty
+Team SM 2026,76,F1,team-ü21-teamShow-teamShow-teamShow,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-teamShow-teamShow-Züri Sisters,J4,Anna Lutz,presentationMusic
+Team SM 2026,76,F1,team-ü21-teamShow-teamShow-teamShow,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-teamShow-teamShow-Züri Sisters,J5,Chiara Wanner,presentationMusic
+Team SM 2026,76,F1,team-ü21-teamShow-teamShow-teamShow,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-teamShow-teamShow-Züri Sisters,J6,Lara Zedi,presentationMusic
+Team SM 2026,76,F1,team-ü21-teamShow-teamShow-teamShow,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-teamShow-teamShow-Züri Sisters,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,76,F1,team-ü21-teamShow-teamShow-teamShow,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-teamShow-teamShow-Züri Sisters,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,76,F1,team-ü21-teamShow-teamShow-teamShow,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-teamShow-teamShow-Züri Sisters,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,76,F1,team-ü21-teamShow-teamShow-teamShow,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-teamShow-teamShow-Züri Sisters,J10,Anouk Presotto,deductions
+Team SM 2026,76,F1,team-ü21-teamShow-teamShow-teamShow,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-teamShow-teamShow-Züri Sisters,J11,Larissa Birrer,deductions
+Team SM 2026,76,F1,team-ü21-teamShow-teamShow-teamShow,Züri Sisters,105,Zürijumpers (SATUS Oerlikon),team-ü21-teamShow-teamShow-teamShow-Züri Sisters,J12,Mila Wanner,deductions
+Team SM 2026,77,F1,team-ü21-teamShow-teamShow-teamShow,Baar 1,106,TV Baar,team-ü21-teamShow-teamShow-teamShow-Baar 1,J1,Selina Smania,difficulty
+Team SM 2026,77,F1,team-ü21-teamShow-teamShow-teamShow,Baar 1,106,TV Baar,team-ü21-teamShow-teamShow-teamShow-Baar 1,J2,Oriana Fröhlich,difficulty
+Team SM 2026,77,F1,team-ü21-teamShow-teamShow-teamShow,Baar 1,106,TV Baar,team-ü21-teamShow-teamShow-teamShow-Baar 1,J3,Selina Lüchinger,difficulty
+Team SM 2026,77,F1,team-ü21-teamShow-teamShow-teamShow,Baar 1,106,TV Baar,team-ü21-teamShow-teamShow-teamShow-Baar 1,J4,Anna Lutz,presentationMusic
+Team SM 2026,77,F1,team-ü21-teamShow-teamShow-teamShow,Baar 1,106,TV Baar,team-ü21-teamShow-teamShow-teamShow-Baar 1,J5,Chiara Wanner,presentationMusic
+Team SM 2026,77,F1,team-ü21-teamShow-teamShow-teamShow,Baar 1,106,TV Baar,team-ü21-teamShow-teamShow-teamShow-Baar 1,J6,Lara Zedi,presentationMusic
+Team SM 2026,77,F1,team-ü21-teamShow-teamShow-teamShow,Baar 1,106,TV Baar,team-ü21-teamShow-teamShow-teamShow-Baar 1,J7,Nadja Bühlmann,presentationCreativity
+Team SM 2026,77,F1,team-ü21-teamShow-teamShow-teamShow,Baar 1,106,TV Baar,team-ü21-teamShow-teamShow-teamShow-Baar 1,J8,Sarina Tedaldi,presentationCreativity
+Team SM 2026,77,F1,team-ü21-teamShow-teamShow-teamShow,Baar 1,106,TV Baar,team-ü21-teamShow-teamShow-teamShow-Baar 1,J9,Lena Emmenegger,presentationCreativity
+Team SM 2026,77,F1,team-ü21-teamShow-teamShow-teamShow,Baar 1,106,TV Baar,team-ü21-teamShow-teamShow-teamShow-Baar 1,J10,Anouk Presotto,deductions
+Team SM 2026,77,F1,team-ü21-teamShow-teamShow-teamShow,Baar 1,106,TV Baar,team-ü21-teamShow-teamShow-teamShow-Baar 1,J11,Larissa Birrer,deductions
+Team SM 2026,77,F1,team-ü21-teamShow-teamShow-teamShow,Baar 1,106,TV Baar,team-ü21-teamShow-teamShow-teamShow-Baar 1,J12,Mila Wanner,deductions
+Team SM 2026,100,F1,team-u12-teamShow-speed-singleRopeRelay,Team 1,100,TV Test,team-u12-teamShow-speed-singleRopeRelay-Team 1,J1,Judge 1,speed
+Team SM 2026,100,F1,team-u12-teamShow-speed-singleRopeRelay,Team 1,100,TV Test,team-u12-teamShow-speed-singleRopeRelay-Team 1,J2,Judge 2,speed
+Team SM 2026,100,F1,team-u12-teamShow-speed-singleRopeRelay,Team 1,100,TV Test,team-u12-teamShow-speed-singleRopeRelay-Team 1,J3,Judge 3,speed
+Team SM 2026,100,F2,team-u12-teamShow-speed-singleRopeRelay,Team 1,100,TV Test,team-u12-teamShow-speed-singleRopeRelay-Team 1,J4,Judge 4,speed
+Team SM 2026,100,F2,team-u12-teamShow-speed-singleRopeRelay,Team 1,100,TV Test,team-u12-teamShow-speed-singleRopeRelay-Team 1,J5,Judge 5,speed
+Team SM 2026,100,F2,team-u12-teamShow-speed-singleRopeRelay,Team 1,100,TV Test,team-u12-teamShow-speed-singleRopeRelay-Team 1,J6,Judge 6,speed
+Team SM 2026,100,F3,team-u12-teamShow-speed-singleRopeRelay,Team 1,100,TV Test,team-u12-teamShow-speed-singleRopeRelay-Team 1,J7,Judge 7,speed
+Team SM 2026,100,F3,team-u12-teamShow-speed-singleRopeRelay,Team 1,100,TV Test,team-u12-teamShow-speed-singleRopeRelay-Team 1,J8,Judge 8,speed
+Team SM 2026,100,F3,team-u12-teamShow-speed-singleRopeRelay,Team 1,100,TV Test,team-u12-teamShow-speed-singleRopeRelay-Team 1,J9,Judge 9,speed
+Team SM 2026,100,F4,team-u12-teamShow-speed-singleRopeRelay,Team 1,100,TV Test,team-u12-teamShow-speed-singleRopeRelay-Team 1,J10,Judge 10,speed
+Team SM 2026,100,F4,team-u12-teamShow-speed-singleRopeRelay,Team 1,100,TV Test,team-u12-teamShow-speed-singleRopeRelay-Team 1,J11,Judge 11,speed
+Team SM 2026,100,F4,team-u12-teamShow-speed-singleRopeRelay,Team 1,100,TV Test,team-u12-teamShow-speed-singleRopeRelay-Team 1,J12,Judge 12,speed
+Team SM 2026,101,F1,team-open-erso-freestyle-doubleDutchSingle,Team 1,100,TV Test,team-open-erso-freestyle-doubleDutchSingle-Team 1,J1,Judge 1,difficulty
+Team SM 2026,101,F1,team-open-erso-freestyle-doubleDutchSingle,Team 1,100,TV Test,team-open-erso-freestyle-doubleDutchSingle-Team 1,J2,Judge 2,difficulty
+Team SM 2026,101,F1,team-open-erso-freestyle-doubleDutchSingle,Team 1,100,TV Test,team-open-erso-freestyle-doubleDutchSingle-Team 1,J3,Judge 3,difficulty
+Team SM 2026,101,F1,team-open-erso-freestyle-doubleDutchSingle,Team 1,100,TV Test,team-open-erso-freestyle-doubleDutchSingle-Team 1,J4,Judge 4,presentation
+Team SM 2026,101,F1,team-open-erso-freestyle-doubleDutchSingle,Team 1,100,TV Test,team-open-erso-freestyle-doubleDutchSingle-Team 1,J5,Judge 5,presentation
+Team SM 2026,101,F1,team-open-erso-freestyle-doubleDutchSingle,Team 1,100,TV Test,team-open-erso-freestyle-doubleDutchSingle-Team 1,J6,Judge 6,presentation
+Team SM 2026,101,F1,team-open-erso-freestyle-doubleDutchSingle,Team 1,100,TV Test,team-open-erso-freestyle-doubleDutchSingle-Team 1,J7,Judge 7,variation
+Team SM 2026,101,F1,team-open-erso-freestyle-doubleDutchSingle,Team 1,100,TV Test,team-open-erso-freestyle-doubleDutchSingle-Team 1,J8,Judge 8,variation
+Team SM 2026,101,F1,team-open-erso-freestyle-doubleDutchSingle,Team 1,100,TV Test,team-open-erso-freestyle-doubleDutchSingle-Team 1,J9,Judge 9,variation
+Team SM 2026,101,F1,team-open-erso-freestyle-doubleDutchSingle,Team 1,100,TV Test,team-open-erso-freestyle-doubleDutchSingle-Team 1,J10,Judge 10,deductions
+Team SM 2026,101,F1,team-open-erso-freestyle-doubleDutchSingle,Team 1,100,TV Test,team-open-erso-freestyle-doubleDutchSingle-Team 1,J11,Judge 11,deductions
+Team SM 2026,101,F1,team-open-erso-freestyle-doubleDutchSingle,Team 1,100,TV Test,team-open-erso-freestyle-doubleDutchSingle-Team 1,J12,Judge 12,deductions
+Team SM 2026,102,F1,team-open-erso-freestyle-singleRopeTeam,Team 1,100,TV Test,team-open-erso-freestyle-singleRopeTeam-Team 1,J1,Judge 1,difficulty
+Team SM 2026,102,F1,team-open-erso-freestyle-singleRopeTeam,Team 1,100,TV Test,team-open-erso-freestyle-singleRopeTeam-Team 1,J2,Judge 2,difficulty
+Team SM 2026,102,F1,team-open-erso-freestyle-singleRopeTeam,Team 1,100,TV Test,team-open-erso-freestyle-singleRopeTeam-Team 1,J3,Judge 3,difficulty
+Team SM 2026,102,F1,team-open-erso-freestyle-singleRopeTeam,Team 1,100,TV Test,team-open-erso-freestyle-singleRopeTeam-Team 1,J4,Judge 4,presentation
+Team SM 2026,102,F1,team-open-erso-freestyle-singleRopeTeam,Team 1,100,TV Test,team-open-erso-freestyle-singleRopeTeam-Team 1,J5,Judge 5,presentation
+Team SM 2026,102,F1,team-open-erso-freestyle-singleRopeTeam,Team 1,100,TV Test,team-open-erso-freestyle-singleRopeTeam-Team 1,J6,Judge 6,presentation
+Team SM 2026,102,F1,team-open-erso-freestyle-singleRopeTeam,Team 1,100,TV Test,team-open-erso-freestyle-singleRopeTeam-Team 1,J7,Judge 7,variation
+Team SM 2026,102,F1,team-open-erso-freestyle-singleRopeTeam,Team 1,100,TV Test,team-open-erso-freestyle-singleRopeTeam-Team 1,J8,Judge 8,variation
+Team SM 2026,102,F1,team-open-erso-freestyle-singleRopeTeam,Team 1,100,TV Test,team-open-erso-freestyle-singleRopeTeam-Team 1,J9,Judge 9,variation
+Team SM 2026,102,F1,team-open-erso-freestyle-singleRopeTeam,Team 1,100,TV Test,team-open-erso-freestyle-singleRopeTeam-Team 1,J10,Judge 10,deductions
+Team SM 2026,102,F1,team-open-erso-freestyle-singleRopeTeam,Team 1,100,TV Test,team-open-erso-freestyle-singleRopeTeam-Team 1,J11,Judge 11,deductions
+Team SM 2026,102,F1,team-open-erso-freestyle-singleRopeTeam,Team 1,100,TV Test,team-open-erso-freestyle-singleRopeTeam-Team 1,J12,Judge 12,deductions
+Team SM 2026,103,F1,team-ü21-teamShow-teamShow-teamShow,Team1,100,TV Test,team-ü21-teamShow-teamShow-teamShow-Team1,J1,Judge 1,difficulty
+Team SM 2026,103,F1,team-ü21-teamShow-teamShow-teamShow,Team1,100,TV Test,team-ü21-teamShow-teamShow-teamShow-Team1,J2,Judge 2,difficulty
+Team SM 2026,103,F1,team-ü21-teamShow-teamShow-teamShow,Team1,100,TV Test,team-ü21-teamShow-teamShow-teamShow-Team1,J3,Judge 3,difficulty
+Team SM 2026,103,F1,team-ü21-teamShow-teamShow-teamShow,Team1,100,TV Test,team-ü21-teamShow-teamShow-teamShow-Team1,J4,Judge 4,presentationMusic
+Team SM 2026,103,F1,team-ü21-teamShow-teamShow-teamShow,Team1,100,TV Test,team-ü21-teamShow-teamShow-teamShow-Team1,J5,Judge 5,presentationMusic
+Team SM 2026,103,F1,team-ü21-teamShow-teamShow-teamShow,Team1,100,TV Test,team-ü21-teamShow-teamShow-teamShow-Team1,J6,Judge 6,presentationMusic
+Team SM 2026,103,F1,team-ü21-teamShow-teamShow-teamShow,Team1,100,TV Test,team-ü21-teamShow-teamShow-teamShow-Team1,J7,Judge 7,presentationCreativity
+Team SM 2026,103,F1,team-ü21-teamShow-teamShow-teamShow,Team1,100,TV Test,team-ü21-teamShow-teamShow-teamShow-Team1,J8,Judge 8,presentationCreativity
+Team SM 2026,103,F1,team-ü21-teamShow-teamShow-teamShow,Team1,100,TV Test,team-ü21-teamShow-teamShow-teamShow-Team1,J9,Judge 9,presentationCreativity
+Team SM 2026,103,F1,team-ü21-teamShow-teamShow-teamShow,Team1,100,TV Test,team-ü21-teamShow-teamShow-teamShow-Team1,J10,Judge 10,deductions
+Team SM 2026,103,F1,team-ü21-teamShow-teamShow-teamShow,Team1,100,TV Test,team-ü21-teamShow-teamShow-teamShow-Team1,J11,Judge 11,deductions
+Team SM 2026,103,F1,team-ü21-teamShow-teamShow-teamShow,Team1,100,TV Test,team-ü21-teamShow-teamShow-teamShow-Team1,J12,Judge 12,deductions
