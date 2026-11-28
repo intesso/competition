@@ -1,0 +1,30 @@
+:root {
+  --bg: #0b0f14;
+  --panel: #131a23;
+  --panel-2: #1a2330;
+  --line: #2a3646;
+  --text: #f2f5f8;
+  --muted: #9aa8b8;
+  --accent: #4cc2ff;
+  --ok: #3ddc97;
+  --warn: #ffb547;
+  --bad: #ff6b5a;
+  --j1: #4cc2ff;
+  --j2: #ffb547;
+  --j3: #d59bff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+body { -webkit-font-smoothing: antialiased; }
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; border-radius: 12px; }
+button:disabled { opacity: .4; cursor: default; }
+a { color: var(--accent); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--bad); }
+.dot.on { background: var(--ok); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--panel-2); color: var(--muted); font-size: 14px; }
+.pill.warn { background: rgba(255,181,71,.15); color: var(--warn); }
+.pill.bad { background: rgba(255,107,90,.15); color: var(--bad); }
+.pill.ok { background: rgba(61,220,151,.14); color: var(--ok); }

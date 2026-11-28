@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "live-speed",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["prototype/live-speed/server.mjs"],
+      "port": 8090
+    }
+  ]
+}
