@@ -70,7 +70,8 @@ const {
   RawPoint,
   CategoryPoint,
   CategoryRank,
-  CombinationRank
+  CombinationRank,
+  CompetitionRecord
 } = tables<DatabaseSchema>({
   databaseSchema: require('../../lib/db/__generated__/schema.json')
 })
@@ -97,7 +98,8 @@ export {
   RawPoint,
   CategoryPoint,
   CategoryRank,
-  CombinationRank
+  CombinationRank,
+  CompetitionRecord
 }
 
 // Utility functions

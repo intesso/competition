@@ -4,11 +4,13 @@ import {
   Category,
   CategoryPointDetails,
   Club,
+  CompetitionRecord,
   Criteria,
   CurrentQueueUIResponse,
   CurrentTournament,
   JudgingRule,
   Location,
+  NewCompetitionRecord,
   Performance,
   Performer,
   RawPoint,
@@ -76,6 +78,11 @@ export interface Api {
   calculateAllCategoryRanks: (tournamentId: string) => Promise<void>
   calculateAllCombinationRanks: (tournamentId: string) => Promise<void>
   deleteAllCalculations: (tournamentId: string) => Promise<void>
+  // records (Schweizer-Rekorde)
+  listRecords: () => Promise<CompetitionRecord[]>
+  listNewRecords: (tournamentId: string) => Promise<NewCompetitionRecord[]>
+  confirmNewRecord: (tournamentId: string, performanceId: string, recordGroup: string) => Promise<CompetitionRecord | null>
+  removeRecord: (id: string) => Promise<boolean>
 }
 
 export function provideApiContext (): Api {
@@ -576,6 +583,47 @@ export function provideApiContext (): Api {
     ).data
   }
 
+  async function listRecords () {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/records`,
+        method: 'GET'
+      })
+    ).data as CompetitionRecord[]
+  }
+
+  async function listNewRecords (tournamentId: string) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/records/tournaments/${tournamentId}/new`,
+        method: 'GET'
+      })
+    ).data as NewCompetitionRecord[]
+  }
+
+  async function confirmNewRecord (tournamentId: string, performanceId: string, recordGroup: string) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/records/tournaments/${tournamentId}/confirm`,
+        method: 'POST',
+        data: { performanceId, recordGroup }
+      })
+    ).data as CompetitionRecord | null
+  }
+
+  async function removeRecord (id: string) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/records/${id}`,
+        method: 'DELETE'
+      })
+    ).data as boolean
+  }
+
   return {
     serverBaseUrl,
     addClub,
@@ -624,7 +672,11 @@ export function provideApiContext (): Api {
     calculateAllPoints,
     calculateAllCategoryRanks,
     calculateAllCombinationRanks,
-    deleteAllCalculations
+    deleteAllCalculations,
+    listRecords,
+    listNewRecords,
+    confirmNewRecord,
+    removeRecord
   }
 }
 

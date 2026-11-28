@@ -22,6 +22,7 @@ export const pages = {
   '/admin/category-points': 'Kategorie Punkte',
   '/admin/category-ranks': 'Kategorie Rangliste',
   '/admin/combination-ranks': 'Kombination Rangliste',
+  '/admin/records': 'Schweizer-Rekorde',
 
   '/admin/calculation': 'Kalkulation Admin',
 

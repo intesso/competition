@@ -29,6 +29,7 @@ import ArrowBackIosRounded from '@mui/icons-material/ArrowBackIosRounded'
 import ArrowForwardIosRounded from '@mui/icons-material/ArrowForwardIosRounded'
 import { sortBy } from 'lodash'
 import { TournamentPlanItems } from '../../components/TournamentPlanItems'
+import { NewRecordsPanel } from '../../components/NewRecordsPanel'
 import { Link, useSearchParams } from 'react-router-dom'
 
 export function TournamentQueueDashboard () {
@@ -248,6 +249,8 @@ export function TournamentQueueDashboard () {
             </Stack>
           </Box>
         }
+
+        {admin && tournamentId && <NewRecordsPanel tournamentId={tournamentId} />}
 
         <Box
           component="div"
