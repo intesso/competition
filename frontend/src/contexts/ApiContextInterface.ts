@@ -262,3 +262,52 @@ export interface ReportFormat {
 export interface ReportItemFormat {
   [key: string]: string | number
 }
+
+// Swiss records (Schweizer-Rekorde)
+export interface CompetitionRecord {
+  id: string
+  categoryId: string
+  categoryName?: string
+  recordName: string
+  recordGroup: string
+  recordCondition: string | null
+  recordValue: number
+  recordUnit: string
+  teamName: string | null
+  clubName: string | null
+  athletes: string | null
+  eventName: string
+  tournamentId: string | null
+  performanceId: string | null
+  current?: boolean
+}
+
+export interface RecordHolder {
+  value: number
+  teamName: string | null
+  clubName: string | null
+  eventName: string
+}
+
+export interface NewCompetitionRecord {
+  key: string
+  categoryId: string
+  categoryName: string
+  recordName: string
+  recordGroup: string
+  recordCondition: string | null
+  recordUnit: string
+  value: number
+  improvement: number
+  previous: RecordHolder
+  performanceId: string
+  performanceName: string
+  performerName: string
+  clubName: string
+  slotNumber: number | null
+  locationName: string
+  achievedAt: string
+  stillRecord: boolean
+  confirmed: boolean
+  confirmedRecordId: string | null
+}

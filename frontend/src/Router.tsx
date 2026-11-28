@@ -22,6 +22,7 @@ import { TournamentAdmin } from './pages/admin/TournamentAdmin'
 import { Reset } from './pages/judging/Reset'
 import { CategoryPoints } from './pages/admin/CategoryPoints'
 import { LatestPoints } from './pages/admin/LatestPoints'
+import { Records } from './pages/admin/Records'
 
 export const Router = () => (
   <Routes>
@@ -36,6 +37,7 @@ export const Router = () => (
         <Route path="category-points" element={<CategoryPoints />} />
         <Route path="category-ranks" element={<CategoryRanks />} />
         <Route path="combination-ranks" element={<CombinationRanks />} />
+        <Route path="records" element={<Records />} />
         <Route path="calculation" element={<CalculationAdmin />} />
         <Route path="tournament" element={<TournamentAdmin />} />
         <Route path="add-club" element={<AddClub />} />
