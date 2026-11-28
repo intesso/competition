@@ -36,7 +36,7 @@ npm run test:integration
 
 ## edit / test
 
-- node-red (engine) is running at: http://localhost:8082/red
+- the calculation engine runs in-process (src/calculation/engine.ts), see test/golden-master
 - backend at http://localhost:8080
 - frontend (see: frontend [README.md](../frontend/README.md) )
 - frontend in production modus: at http://localhost:8080/admin/overview

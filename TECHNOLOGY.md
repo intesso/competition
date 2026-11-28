@@ -18,7 +18,7 @@
 - node.js
 - Rest API / Web: koa
 - swagger API validation (not up to date)
-- CalculationRule Engine to calculate points/ranks: https://nodered.org/ 
+- CalculationRule Engine to calculate points/ranks: in-process TypeScript (`backend/src/calculation/engine.ts`), formerly Node-RED
 
 
 ## Reporting: 
