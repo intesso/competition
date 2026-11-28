@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speed live – Steuerung</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { overflow: auto; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } .wrap > div:last-child { order: -1; } }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 12px; }
+  .card { background: var(--panel); border-radius: 16px; padding: 18px; margin-bottom: 20px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  input, select { width: 100%; font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .names { display: grid; grid-template-columns: 44px 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .names input { padding: 6px 8px; font-size: 14px; }
+  .names span { align-self: center; color: var(--accent); font-weight: 700; }
+  .btn { padding: 12px 18px; font-weight: 600; background: var(--panel-2); }
+  .btn.primary { background: var(--ok); color: #0b0f14; }
+  .btn.start { background: var(--ok); color: #0b0f14; font-size: 22px; padding: 18px 28px; }
+  .btn.stop { background: rgba(255,107,90,.18); color: var(--bad); }
+  .seq { display: grid; gap: 10px; counter-reset: s; }
+  .seq li { list-style: none; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 12px; border-radius: 12px; background: var(--panel-2); }
+  .seq li::before { counter-increment: s; content: counter(s); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--line); font-weight: 700; }
+  .seq li.active { outline: 2px solid var(--ok); }
+  .seq li.active::before { background: var(--ok); color: #0b0f14; }
+  .seq li.done::before { content: "✓"; background: rgba(61,220,151,.2); color: var(--ok); }
+  .seq q { font-size: 20px; font-style: italic; }
+  .runbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 14px; }
+  .big { font-size: 44px; font-weight: 800; min-width: 120px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; }
+  td.j { white-space: nowrap; }
+  td.j .c { font-weight: 700; font-size: 18px; }
+  td.j .s { color: var(--muted); font-size: 12px; }
+  .chk { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; }
+  .chk input { width: auto; }
+  .links a { display: block; font-size: 13px; word-break: break-all; margin: 2px 0; }
+  .muted { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="card">
+      <h1>Speed live</h1>
+      <div class="muted">Prototyp · Steuerung für Kampfrichter / Music Master</div>
+    </div>
+    <div class="card">
+      <h2>Slot</h2>
+      <div class="row">
+        <div><label for="slotNumber">Slot</label><input id="slotNumber" type="number" min="1"></div>
+        <div><label for="nStations">Plätze</label><select id="nStations"></select></div>
+      </div>
+      <label for="title">Kategorie</label><input id="title">
+      <label for="track">Track</label><select id="track"></select>
+      <div class="names" id="names"></div>
+      <div style="margin-top:14px"><button class="btn primary" id="apply">Übernehmen</button></div>
+    </div>
+    <div class="card">
+      <h2>Optionen</h2>
+      <label for="latency">Ton-Verzögerung Lautsprecher (ms)</label><input id="latency" type="number" value="0" step="10">
+      <label class="chk"><input type="checkbox" id="sim"> Fehlende Zähler simulieren</label>
+      <label class="chk"><input type="checkbox" id="mute"> Ohne Ton (Demo, Start in 3 s)</label>
+    </div>
+    <div class="card links">
+      <h2>Geräte</h2>
+      <div class="muted">Beamer (HDMI, Vollbild):</div>
+      <div id="displayLinks"></div>
+      <div class="muted" style="margin-top:10px">Zähler (Tablet / eigenes Handy):</div>
+      <div id="counterLinks"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Start-Ablauf</h2>
+      <ol class="seq" id="seq">
+        <li id="s1"><div><q>Skippers ready? Judges ready? You may begin.</q><div class="muted">Kampfrichter ruft auf – erst wenn alle Zähler verbunden sind (Tabelle unten).</div></div></li>
+        <li id="s2"><div><b>Track starten</b><div class="muted" id="trackInfo"></div></div></li>
+        <li id="s3"><div><b>Lauf</b><div class="muted">Zählung offen ab Start-Beep bis End-Beep.</div></div></li>
+        <li id="s4"><div><b>Bestätigen</b><div class="muted">Zähler bestätigen ihre Zahl – dann offizielle Verrechnung.</div></div></li>
+      </ol>
+      <div class="runbar">
+        <button class="btn start" id="start">▶ Track starten</button>
+        <button class="btn stop" id="stop">Abbrechen</button>
+        <button class="btn" id="reset">Lauf wiederholen</button>
+        <button class="btn" id="next">Nächster Slot →</button>
+        <div class="big num" id="clock"></div>
+        <div id="phase"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Zähler</h2>
+      <table>
+        <thead><tr><th>Platz</th><th>Skipper</th><th>Zähler 1</th><th>Zähler 2</th><th>Zähler 3</th><th>Score</th></tr></thead>
+        <tbody id="status"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<audio id="audio" preload="auto"></audio>
+<script type="module">
+import { connect, serverNow, post, fmtTime, JUDGE_COLORS } from './common.js'
+import { speedScore, HINT_TEXT } from './engine.js'
+
+const $ = (id) => document.getElementById(id)
+let S = null
+let formDirty = false
+let info = { addresses: [], port: location.port }
+const audio = $('audio')
+
+fetch('/api/info').then(r => r.json()).then(i => { info = i; renderLinks() })
+for (let n = 1; n <= 8; n++) $('nStations').append(new Option(String(n), String(n)))
+for (const id of ['slotNumber', 'title', 'track', 'nStations']) $(id).addEventListener('input', () => { formDirty = true; if (id === 'nStations') renderNames() })
+
+connect((s) => {
+  const first = !S
+  S = s
+  if (first) {
+    $('track').replaceChildren(...Object.entries(s.tracks).map(([id, t]) => new Option(t.label, id)))
+    $('sim').checked = s.sim
+  }
+  if (!formDirty) fillForm()
+  if (audio.dataset.track !== s.heat.trackId) { audio.src = `/sounds/${s.heat.trackId}`; audio.dataset.track = s.heat.trackId }
+  render()
+})
+setInterval(renderClock, 100)
+
+function fillForm () {
+  $('slotNumber').value = S.heat.slotNumber
+  $('title').value = S.heat.title
+  $('track').value = S.heat.trackId
+  $('nStations').value = String(S.heat.stations.length)
+  renderNames()
+}
+function renderNames () {
+  const n = parseInt($('nStations').value)
+  const box = $('names')
+  const old = [...box.querySelectorAll('.nmrow')].map(r => ({ name: r.querySelector('.n').value, club: r.querySelector('.c').value }))
+  box.replaceChildren()
+  for (let i = 0; i < n; i++) {
+    const st = S.heat.stations[i] || { name: `Skipper ${i + 1}`, club: '' }
+    const v = old[i] && formDirty ? old[i] : st
+    const row = document.createElement('div'); row.className = 'nmrow'; row.style.display = 'contents'
+    row.innerHTML = `<span>F${i + 1}</span><input class="n" aria-label="Name F${i + 1}"><input class="c" aria-label="Verein F${i + 1}">`
+    row.querySelector('.n').value = v.name; row.querySelector('.c').value = v.club
+    row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => { formDirty = true }))
+    box.append(row)
+  }
+}
+$('apply').onclick = async () => {
+  const names = [...$('names').querySelectorAll('.nmrow')].map(r => ({ name: r.querySelector('.n').value, club: r.querySelector('.c').value }))
+  await post('/api/control', { action: 'setup', stations: $('nStations').value, trackId: $('track').value, title: $('title').value, slotNumber: $('slotNumber').value, names })
+  formDirty = false
+}
+$('sim').onchange = () => post('/api/control', { action: 'sim', on: $('sim').checked })
+
+$('start').onclick = async () => {
+  if ($('mute').checked) return post('/api/control', { action: 'start' })
+  audio.currentTime = 0
+  try {
+    await audio.play()
+  } catch (e) { alert('Ton konnte nicht abgespielt werden: ' + e.message); return }
+  // wait until the audio clock actually runs, then tell the server where the track started (server time)
+  const t0 = audio.currentTime
+  const wait = () => new Promise(r => requestAnimationFrame(r))
+  while (audio.currentTime === t0) await wait()
+  const latency = parseFloat($('latency').value) || 0
+  const trackStartedAt = Math.round(serverNow() - audio.currentTime * 1000 + latency)
+  post('/api/control', { action: 'start', trackStartedAt })
+}
+$('stop').onclick = () => { audio.pause(); post('/api/control', { action: 'stop' }) }
+$('reset').onclick = () => { audio.pause(); post('/api/control', { action: 'reset' }) }
+$('next').onclick = () => { audio.pause(); post('/api/control', { action: 'next' }) }
+
+function render () {
+  const t = S.tracks[S.heat.trackId]
+  $('trackInfo').textContent = `${t.label} · Start-Beep bei ${t.start.toFixed(1)} s, End-Beep bei ${t.end.toFixed(1)} s im Track`
+  const now = S.serverNow
+  $('status').replaceChildren(...S.heat.stations.map(st => {
+    const judges = [1, 2, 3].map(j => ({ judge: j, ...S.counts[st.id][j] }))
+    const res = speedScore(judges)
+    const tr = document.createElement('tr')
+    tr.innerHTML = `<td style="color:var(--accent);font-weight:700">${st.location}</td><td>${esc(st.name)}<div class="muted">${esc(st.club)}</div></td>` +
+      judges.map(j => {
+        const conn = now - j.seen < 4000
+        const sim = !conn && S.sim
+        return `<td class="j"><span class="dot ${conn ? 'on' : ''}" style="${sim ? 'background:var(--warn)' : ''}"></span> <span class="c num" style="color:${JUDGE_COLORS[j.judge - 1]}">${j.count}</span>${j.fs ? ` <span class="pill bad">FS ${j.fs}</span>` : ''}${j.confirmed ? ' <span class="pill ok">✓</span>' : ''}<div class="s">${conn ? 'verbunden' : sim ? 'simuliert' : 'nicht verbunden'}</div></td>`
+      }).join('') +
+      `<td><b class="num" style="font-size:20px">${S.run.phase === 'idle' ? '–' : (res.score ?? '–')}</b><div class="s muted">${S.run.phase === 'idle' ? '' : (HINT_TEXT[res.stats.hint] || '')}</div></td>`
+    return tr
+  }))
+  renderLinks()
+  renderClock()
+}
+
+function renderClock () {
+  if (!S) return
+  const r = S.run; const now = serverNow()
+  const allConfirmed = S.heat.stations.every(st => [1, 2, 3].every(j => S.counts[st.id][j].confirmed))
+  let clock = ''; let phase = ''
+  if (r.phase === 'idle') phase = '<span class="pill">bereit</span>'
+  if (r.phase === 'armed') { clock = now < r.startAt ? fmtTime(r.startAt - now) : ''; phase = '<span class="pill warn">Track läuft – warten auf Start-Beep</span>' }
+  if (r.phase === 'running') { clock = fmtTime(r.endAt - now); phase = '<span class="pill ok">Lauf</span>' }
+  if (r.phase === 'ended') { clock = ''; phase = allConfirmed ? '<span class="pill ok">alle bestätigt</span>' : '<span class="pill">warten auf Bestätigung</span>' }
+  $('clock').textContent = clock
+  $('phase').innerHTML = phase
+  const step = r.phase === 'idle' ? 1 : r.phase === 'armed' ? 2 : r.phase === 'running' ? 3 : allConfirmed ? 5 : 4
+  for (let i = 1; i <= 4; i++) $('s' + i).className = i < step ? 'done' : i === step ? 'active' : ''
+  $('start').disabled = r.phase === 'armed' || r.phase === 'running'
+  $('stop').disabled = !(r.phase === 'armed' || r.phase === 'running')
+}
+
+function renderLinks () {
+  if (!S) return
+  const base = `http://${info.addresses[0] ? `${info.addresses[0]}:${info.port}` : location.host}`
+  const n = S.heat.stations.length
+  const disp = [`${base}/display.html`]
+  if (n > 4) disp.push(`${base}/display.html?stations=1,2,3,4`, `${base}/display.html?stations=${Array.from({ length: n - 4 }, (_, i) => i + 5).join(',')}`)
+  $('displayLinks').innerHTML = disp.map(u => `<a href="${u}" target="_blank">${u}</a>`).join('')
+  $('counterLinks').innerHTML = `<a href="${base}/counter.html" target="_blank">${base}/counter.html</a><div class="muted">(Platz und Zähler-Nr. dort wählen)</div>`
+}
+
+function esc (s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) }
+</script>
+</body>
+</html>
