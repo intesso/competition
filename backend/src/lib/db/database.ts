@@ -53,7 +53,7 @@ const {
   Athlete,
   Judge,
   Person,
-  Club,
+  Organisation,
   Tournament,
   TournamentQueue,
   TournamentAthlete,
@@ -71,7 +71,9 @@ const {
   CategoryPoint,
   CategoryRank,
   CombinationRank,
-  CompetitionRecord
+  CompetitionRecord,
+  RecordList,
+  Ruleset
 } = tables<DatabaseSchema>({
   databaseSchema: require('../../lib/db/__generated__/schema.json')
 })
@@ -81,7 +83,7 @@ export {
   Athlete,
   Judge,
   Person,
-  Club,
+  Organisation,
   Tournament,
   TournamentQueue,
   TournamentAthlete,
@@ -99,7 +101,9 @@ export {
   CategoryPoint,
   CategoryRank,
   CombinationRank,
-  CompetitionRecord
+  CompetitionRecord,
+  RecordList,
+  Ruleset
 }
 
 // Utility functions

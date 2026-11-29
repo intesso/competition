@@ -29,6 +29,8 @@ npm run generate:dbddl
 # brings an existing database up to date without dropping it: new tables and columns, master data from
 # master-data/*.csv (updated by id, nothing deleted) and the record list named in RECORDS_FILE. Safe to run again.
 npm run db:update
+# creates a new version of the ruleset (new season) with ids of its own, see DATA_MANAGEMENT.md
+npm run ruleset:new-version -- <version>
 # creates typescript types generated from db schema
 npm run generate:dbtypes
 # inserts test data (postman collection)

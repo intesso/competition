@@ -46,6 +46,11 @@ export async function insertOrUpdateTournament (tournament: Omit<Tournament_Inse
   return await insertTournament(tournament)
 }
 
+export async function updateTournamentOrganisations (id: string, change: { organiserId?: string | null, hostId?: string | null, rulesetId?: string | null }) {
+  const [updated] = await Tournament(db).update({ id }, { ...change, updatedAt: new Date() })
+  return updated
+}
+
 export async function findAllTournaments () {
   return await await Tournament(db).find().all()
 }
@@ -350,9 +355,9 @@ export async function findTournamentPlan (tournamentId: string) {
       "Performance"."performanceName",
       "Performance"."performanceNumber",
       "Performance"."judges" as "judges",
-      "Club"."id" as "clubId",
-      "Club"."clubName",
-      "Club"."addressId" as "clubAddressId",
+      "Organisation"."id" as "clubId",
+      "Organisation"."organisationName" as "clubName",
+      "Organisation"."addressId" as "clubAddressId",
       "Location"."id" as "locationId",
       "Location"."locationName",
       "Slot"."slotNumber",
@@ -365,8 +370,8 @@ export async function findTournamentPlan (tournamentId: string) {
     from "Tournament" 
     left outer join "Performance" 
     on "Tournament"."id" = "Performance"."tournamentId" 
-    left outer join "Club" 
-    on "Performance"."clubId" = "Club"."id" 
+    left outer join "Organisation" 
+    on "Performance"."clubId" = "Organisation"."id" 
     left outer join "Location" 
     on "Performance"."locationId" = "Location"."id" 
     left outer join "Slot" 

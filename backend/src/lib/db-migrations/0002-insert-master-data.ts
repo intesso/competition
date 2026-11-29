@@ -34,7 +34,8 @@ async function insertCategory () {
     createdAt: new Date() as Date
   }))
   return await Category(db).bulkInsert({
-    columnsToInsert: ['createdAt'],
+    // the columns that may be empty have to be named
+    columnsToInsert: ['createdAt', 'competition', 'group', 'level', 'type', 'discipline'],
     records
   })
 }

@@ -10,6 +10,10 @@ import {
   CurrentTournament,
   JudgingRule,
   LiveDisplayConfig,
+  Organisation,
+  OrganisationKind,
+  RecordList,
+  Ruleset,
   LiveJudgeInput,
   LiveCelebration,
   LivePlayback,
@@ -72,7 +76,11 @@ export interface Api {
   removeLocation: (location: Location) => Promise<void>
 
   // judging
-  listCategories: () => Promise<Category[]>
+  // rulesetId: only the categories of that ruleset (the ruleset of a tournament)
+  listCategories: (rulesetId?: string | null) => Promise<Category[]>
+  listRulesets: () => Promise<Ruleset[]>
+  updateRuleset: (id: string, ruleset: { rulesetName?: string, rulesetVersion?: string, organiserId?: string | null }) => Promise<Ruleset | null>
+  setTournamentRuleset: (tournamentId: string, rulesetId: string) => Promise<Tournament | null>
   getCategory: (id: string) => Promise<Category | null>
   listCriteria: (categoryId: string) => Promise<Criteria[]>
   getCriteria: (id: string) => Promise<Criteria | null>
@@ -88,10 +96,16 @@ export interface Api {
   calculateAllCategoryRanks: (tournamentId: string) => Promise<void>
   calculateAllCombinationRanks: (tournamentId: string) => Promise<void>
   deleteAllCalculations: (tournamentId: string) => Promise<void>
-  // records (Schweizer-Rekorde)
+  // organisations (clubs, federations), organiser and host of a tournament
+  listOrganisations: () => Promise<Organisation[]>
+  addOrganisation: (organisationName: string, organisationKind: OrganisationKind) => Promise<Organisation>
+  setTournamentOrganisations: (tournamentId: string, organisations: { organiserId?: string | null, hostId?: string | null }) => Promise<Tournament | null>
+  // records and the lists they are kept in
   listRecords: () => Promise<CompetitionRecord[]>
+  listRecordLists: () => Promise<RecordList[]>
+  updateRecordList: (id: string, recordList: { recordListName?: string, recordLabel?: string, organiserId?: string | null }) => Promise<RecordList | null>
   listNewRecords: (tournamentId: string) => Promise<NewCompetitionRecord[]>
-  confirmNewRecord: (tournamentId: string, performanceId: string, recordGroup: string) => Promise<CompetitionRecord | null>
+  confirmNewRecord: (tournamentId: string, performanceId: string, recordGroup: string, recordListId?: string | null) => Promise<CompetitionRecord | null>
   removeRecord: (id: string) => Promise<boolean>
   // live (interim states of the judge devices)
   sendJudgeState: (tournamentId: string, input: LiveJudgeInput) => Promise<{ ok: boolean, rev?: string, error?: string }>
@@ -459,11 +473,11 @@ export function provideApiContext (): Api {
     ).data as Category | null
   }
 
-  async function listCategories () {
+  async function listCategories (rulesetId?: string | null) {
     return (
       await axios({
         headers,
-        url: `${serverBaseUrl}/api/judging/categories`,
+        url: `${serverBaseUrl}/api/judging/categories${rulesetId ? `?rulesetId=${rulesetId}` : ''}`,
         method: 'GET'
       })
     ).data as Category[]
@@ -642,15 +656,47 @@ export function provideApiContext (): Api {
     ).data as NewCompetitionRecord[]
   }
 
-  async function confirmNewRecord (tournamentId: string, performanceId: string, recordGroup: string) {
+  async function confirmNewRecord (tournamentId: string, performanceId: string, recordGroup: string, recordListId?: string | null) {
     return (
       await axios({
         headers,
         url: `${serverBaseUrl}/api/records/tournaments/${tournamentId}/confirm`,
         method: 'POST',
-        data: { performanceId, recordGroup }
+        data: { performanceId, recordGroup, recordListId }
       })
     ).data as CompetitionRecord | null
+  }
+
+  async function listRecordLists () {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/records/lists`, method: 'GET' })).data as RecordList[]
+  }
+
+  async function updateRecordList (id: string, recordList: { recordListName?: string, recordLabel?: string, organiserId?: string | null }) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/records/lists/${id}`, method: 'PUT', data: recordList })).data as RecordList | null
+  }
+
+  async function listRulesets () {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/judging/rulesets`, method: 'GET' })).data as Ruleset[]
+  }
+
+  async function updateRuleset (id: string, ruleset: { rulesetName?: string, rulesetVersion?: string, organiserId?: string | null }) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/judging/rulesets/${id}`, method: 'PUT', data: ruleset })).data as Ruleset | null
+  }
+
+  async function setTournamentRuleset (tournamentId: string, rulesetId: string) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/tournaments/${tournamentId}/ruleset`, method: 'PUT', data: { rulesetId } })).data as Tournament | null
+  }
+
+  async function listOrganisations () {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/people/organisations`, method: 'GET' })).data as Organisation[]
+  }
+
+  async function addOrganisation (organisationName: string, organisationKind: OrganisationKind) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/people/organisations`, method: 'POST', data: { organisationName, organisationKind } })).data as Organisation
+  }
+
+  async function setTournamentOrganisations (tournamentId: string, organisations: { organiserId?: string | null, hostId?: string | null }) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/tournaments/${tournamentId}/organisations`, method: 'PUT', data: organisations })).data as Tournament | null
   }
 
   async function removeRecord (id: string) {
@@ -944,6 +990,14 @@ export function provideApiContext (): Api {
     listRecords,
     listNewRecords,
     confirmNewRecord,
+    listRecordLists,
+    updateRecordList,
+    listOrganisations,
+    listRulesets,
+    updateRuleset,
+    setTournamentRuleset,
+    addOrganisation,
+    setTournamentOrganisations,
     removeRecord,
     sendJudgeState,
     listLiveDisplays,

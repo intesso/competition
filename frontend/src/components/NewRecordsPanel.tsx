@@ -24,7 +24,7 @@ export interface NewRecordsPanelProps {
 
 const DEMO_KEY = 'demo'
 
-// New Swiss records on the tournament queue dashboard. A record is found as soon as all planned judges of a
+// New records on the tournament queue dashboard. A record is found as soon as all planned judges of a
 // performance have submitted, so a slot can bring none or one per field. The speaker plays a record when the
 // moment is right: the deck plays the jingle (this device or the sound desk; the sound file of the event set under
 // /admin/music, else the built-in fanfare), the public displays show the record with confetti.
@@ -137,7 +137,7 @@ export function NewRecordsPanel ({ tournamentId, slotNumber, all, celebration, c
 
   async function confirm (r: NewCompetitionRecord) {
     try {
-      await confirmNewRecord(tournamentId, r.performanceId, r.recordGroup)
+      await confirmNewRecord(tournamentId, r.performanceId, r.recordGroup, r.recordListId)
       enqueueSnackbar(`Rekord bestätigt: ${r.performerName} ${r.value} ${r.recordUnit}`, { variant: 'success' })
       await load()
     } catch (err) {
@@ -183,7 +183,7 @@ export function NewRecordsPanel ({ tournamentId, slotNumber, all, celebration, c
   return (
     <Box component="div" sx={{ ...box, borderColor: listed.some(waiting) ? theme.palette.warning.main : 'grey' }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1}>
-        <h2 style={{ margin: 0 }}>Neue Schweizer-Rekorde</h2>
+        <h2 style={{ margin: 0 }}>Neue Rekorde</h2>
         {all && (
           <Stack direction="row" gap={1} alignItems="center">
             {playButton(DEMO_KEY, 'Test', false)}
@@ -211,7 +211,7 @@ export function NewRecordsPanel ({ tournamentId, slotNumber, all, celebration, c
                 {r.performerName} <span style={{ fontWeight: 400 }}>({r.clubName})</span>
               </Typography>
               <Typography variant="body2">
-                {r.recordName} · {r.recordGroup}
+                {r.recordLabel}: {r.recordName} · {r.recordGroup}
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 bisher {r.previous.value} – {r.previous.teamName}, {r.previous.eventName}

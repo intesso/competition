@@ -71,6 +71,14 @@ tournamentController
   .get('/:tournamentId', inputValidation.validate, (ctx) => {
     return respondWith(ctx, () => applicationContext.tournament.getTournament(ctx.params.tournamentId as string))
   })
+  // the ruleset the tournament is judged by: { rulesetId } (only while it has no performances)
+  .put('/:tournamentId/ruleset', (ctx) => {
+    return respondWith(ctx, () => applicationContext.tournament.setTournamentRuleset(ctx.params.tournamentId as string, String((ctx.request.body as { rulesetId?: string }).rulesetId || '')))
+  })
+  // organiser and host of the tournament: { organiserId, hostId } (ids of organisations, null: not set)
+  .put('/:tournamentId/organisations', (ctx) => {
+    return respondWith(ctx, () => applicationContext.tournament.setTournamentOrganisations(ctx.params.tournamentId as string, ctx.request.body as { organiserId?: string | null, hostId?: string | null }))
+  })
   .get('/:tournamentId/categories', inputValidation.validate, (ctx) => {
     return respondWith(ctx, () => applicationContext.tournament.listTournamentCategories(ctx.params.tournamentId as string))
   })

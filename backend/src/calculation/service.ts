@@ -2,6 +2,7 @@ import { keyBy, orderBy, sortBy } from 'lodash'
 import { runCalculationEngine } from './engine'
 import { IGetApplicationContext } from '../../applicationContext'
 import { equalFloat } from '../lib/common'
+import { rankingDirection } from './rules'
 import { combinationMixed, combinationPriority } from '../../build/reportDefinitions'
 import {
   CalculationPointsInput,
@@ -144,12 +145,13 @@ export class CalculationService implements ICalculationContext {
 
   async copyMixedCategoryPoints (tournamentId: string) {
     const mixedCategories = Object.values(combinationMixed)
+    const rulesetId = await this.getRulesetId(tournamentId)
     for (const mixedCategoryDefinition of mixedCategories) {
       for (const [mixedCategoryName, originalCategories] of Object.entries(mixedCategoryDefinition)) {
-        const mixedCategory = await this.getApplicationContext().judging.getCategoryByName(mixedCategoryName)
+        const mixedCategory = await this.getApplicationContext().judging.getCategoryByName(mixedCategoryName, rulesetId)
         if (mixedCategory) {
           for (const categoryName of originalCategories) {
-            const category = await this.getApplicationContext().judging.getCategoryByName(categoryName)
+            const category = await this.getApplicationContext().judging.getCategoryByName(categoryName, rulesetId)
             if (category) {
               const sortedCategoryPoints = await findCategoryPointByCategoryId(tournamentId, category.id)
               for (const existingCategoryPoint of sortedCategoryPoints) {
@@ -170,8 +172,14 @@ export class CalculationService implements ICalculationContext {
     }
   }
 
+  // the ruleset the tournament is judged by (null: a database without rulesets, all definitions count)
+  private async getRulesetId (tournamentId: string): Promise<string | null> {
+    const tournament = await this.getApplicationContext().tournament.getTournament(tournamentId)
+    return (tournament as { rulesetId?: string | null } | null)?.rulesetId ?? null
+  }
+
   async calculateAllCategoryRanks (tournamentId: string): Promise<boolean | null> {
-    const categories = await this.getApplicationContext().judging.listCategories()
+    const categories = await this.getApplicationContext().judging.listCategories(await this.getRulesetId(tournamentId))
     try {
       for (const category of categories || []) {
         await this.calculateCategoryRanks({ tournamentId, categoryId: category.id })
@@ -185,7 +193,7 @@ export class CalculationService implements ICalculationContext {
   async calculateCategoryRanks (input: CalculationCategoryRanksInput): Promise<CalculationCategoryRanksOutput> {
     // calculate category rank based on category points for the given category and tournament
     const categoryPoints = await findCategoryPointByCategoryId(input.tournamentId, input.categoryId)
-    const calculatedRanks = this.calculateCategoryRanksFromCategoryPoints(categoryPoints)
+    const calculatedRanks = this.calculateCategoryRanksFromCategoryPoints(categoryPoints, await this.getRankingDirection(input.categoryId))
     const categoryRanks = calculatedRanks.map(it => ({
       categoryId: it.categoryId,
       tournamentId: it.tournamentId,
@@ -203,11 +211,17 @@ export class CalculationService implements ICalculationContext {
     return categoryRanks
   }
 
-  calculateCategoryRanksFromCategoryPoints <T extends CategoryPoint> (categoryPoints: T[]): (T & {categoryRank: number})[] {
+  // 'desc': the higher result wins (points, counted jumps), 'asc': the lower one (times); what the category says
+  private async getRankingDirection (categoryId: string | undefined): Promise<'asc' | 'desc'> {
+    const category = categoryId ? await this.getApplicationContext().judging.getCategory(categoryId) : null
+    return rankingDirection(category)
+  }
+
+  calculateCategoryRanksFromCategoryPoints <T extends CategoryPoint> (categoryPoints: T[], direction: 'asc' | 'desc' = 'desc'): (T & {categoryRank: number})[] {
     let numberOfEqualPoints = 0
     let currentRank = 0
-    // make sure the categoryPoints are sorted
-    const sortedCategoryPoints = orderBy(categoryPoints, 'categoryPoint', 'desc')
+    // make sure the categoryPoints are sorted, the best first
+    const sortedCategoryPoints = orderBy(categoryPoints, 'categoryPoint', direction)
     // calculate the categoryRanks
     const categoryRanks = sortedCategoryPoints.map((categoryPoint: T, i: number) => {
       // if disqualified do nothing
@@ -231,7 +245,7 @@ export class CalculationService implements ICalculationContext {
   }
 
   async calculateAllCombinationRanks (tournamentId: string): Promise<boolean | null> {
-    const weightedCombinations = await this.getApplicationContext().judging.listWeightedCombinations()
+    const weightedCombinations = await this.getApplicationContext().judging.listWeightedCombinations(await this.getRulesetId(tournamentId))
     try {
       for (const combination of weightedCombinations || []) {
         await this.calculateCombinationRanks({ tournamentId, combinationId: combination.combinationId })
@@ -391,7 +405,7 @@ export class CalculationService implements ICalculationContext {
       })
 
       // recalculate categoryRank (after filtering out performers that did not compete in all categories)
-      const sortedFilteredRanks = this.calculateCategoryRanksFromCategoryPoints(filteredRanks)
+      const sortedFilteredRanks = this.calculateCategoryRanksFromCategoryPoints(filteredRanks, await this.getRankingDirection(filteredRanks[0]?.categoryId))
 
       for (const it of sortedFilteredRanks) {
         performerWeightedRank[it.performerId] = performerWeightedRank[it.performerId] || {

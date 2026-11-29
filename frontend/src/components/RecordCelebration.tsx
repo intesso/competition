@@ -20,7 +20,7 @@ export function RecordCelebration ({ celebration }: RecordCelebrationProps) {
   return (
     <Box
       role="dialog"
-      aria-label="Neuer Schweizer Rekord"
+      aria-label={`Neuer ${celebration.recordLabel || 'Rekord'}`}
       sx={{
         position: 'fixed',
         inset: 0,
@@ -46,7 +46,7 @@ export function RecordCelebration ({ celebration }: RecordCelebrationProps) {
         }}
       >
         <Typography sx={{ fontSize: '4.2vh', letterSpacing: '.3em', textTransform: 'uppercase', color: '#ffd166', fontWeight: 700 }}>
-          Neuer Schweizer Rekord
+          Neuer {celebration.recordLabel || 'Rekord'}
         </Typography>
         <Typography sx={{ fontSize: '4.4vh', fontWeight: 600, mt: '1vh' }}>{celebration.recordName}</Typography>
         <Typography sx={{ fontSize: '3.8vh', color: '#ffb3b8', fontWeight: 700 }}>{celebration.recordGroup}</Typography>

@@ -23,9 +23,9 @@
 
 The colors are the contexts the tables belong to:
 
-- **People Context**: persons, clubs, athletes and judges, independent of a tournament.
-- **Tournament Context**: a tournament with its plan (slots, locations, performances), its queue and its public live displays (`LiveDisplay`, `LiveScreen`).
-- **Judging Context (master data)**: the definition a tournament is judged by: judging rules, criteria, categories, combinations and the Swiss records per category (`CompetitionRecord`). It is loaded from the csv files in `backend/src/lib/db-migrations/master-data`; a record set during a tournament is added to `CompetitionRecord` with its tournament and performance.
+- **People Context**: persons, organisations (clubs, federations and other organisers), athletes and judges, independent of a tournament.
+- **Tournament Context**: a tournament with its organiser and its host (both an `Organisation`), its plan (slots, locations, performances), its queue and its public live displays (`LiveDisplay`, `LiveScreen`).
+- **Judging Context (master data)**: the definition a tournament is judged by, as a version of a ruleset (`Ruleset`): judging rules, criteria, categories, combinations and the records per category (`CompetitionRecord`), kept in record lists (`RecordList`, e.g. the Swiss records). The definitions are loaded from the csv files in `backend/src/lib/db-migrations/master-data`, the records from the file of the organiser; a record set during a tournament is added to `CompetitionRecord` with its tournament and performance.
 - **Raw Result Context**: what the judges enter (`RawPoint`), one row per performance, judge and criteria. Nothing in it is calculated.
 - **Rank Context (calculation)**: what is calculated from the raw results: category points, category ranks and combination ranks.
 
@@ -57,7 +57,7 @@ The colors are the contexts the tables belong to:
 **Organisations: organiser and host**
 
 - A competition has an **organiser** and a **host**. The organiser owns the competition, its ruleset and its record lists (a federation, a cup organisation). The host carries out one competition at its venue, typically a club.
-- Both are the same kind of entry, an **organisation**: a club is an organisation that takes part in one competition and hosts another. Today there is only the table `Club`; it becomes the organisation table, and a tournament names its organiser and its host.
+- Both are the same kind of entry, an **organisation**: a club is an organisation that takes part in one competition and hosts another. The table `Organisation` (the former `Club`) has a kind (club, federation, other), and a tournament names its organiser and its host (`/admin/organisations`). In the tournament plan and the rankings the organisation of a performance is still called the club (`clubId`, `clubName`).
 
 **A general model**
 
@@ -65,29 +65,29 @@ The system is meant for any sport that is judged, counted or measured (rope skip
 
 | What | Today | Needed |
 | --- | --- | --- |
-| direction of the ranking | the higher score always wins | the lower value wins for times |
+| direction of the ranking | per category (`rankingDirection`): the higher result wins, or the lower one (times); also for records | done |
 | equal results | share a rank | rules per category (e.g. the second best attempt) |
 | combining the judges | average, bandwidth | also: drop the highest and the lowest |
-| measured values | points | time, distance, height with a unit and a precision |
-| attributes of a category | five fixed columns (competition, group, level, type, discipline) | free attributes |
+| measured values | points; a category can name the unit of its result (`resultUnit`), it is not shown anywhere yet | time, distance, height with their own precision and format |
+| attributes of a category | free attributes (`attributes`); the five columns from rope skipping (competition, group, level, type, discipline) are optional | done |
 | rounds | none | heats and finals |
 | team results | weighted sum of categories | the best n of m |
 
-The direction of the ranking, units and free attributes are part of the data model and come with package 2. Rounds and team results wait until an organiser needs them. The rules of other sports have to be checked with someone from that sport before they are built.
+The direction of the ranking, the unit and free attributes are part of the data model since package 2. Rounds, team results, rules for equal results and more ways to combine judges wait until an organiser needs them. The rules of other sports have to be checked with someone from that sport before they are built.
 
 **Ruleset and records**
 
-- The ruleset gets a version, and a tournament is bound to the version it was judged by. Today the definitions are global and `npm run db:update` changes them in place, so an earlier tournament is recalculated with the current criteria weights and calculation rules (the weights of the sub criteria are stored with each raw point).
-- Records are kept in **record lists** with a name and an organiser (Swiss records, records of a cup). A tournament names the lists that apply to it. Today the table `CompetitionRecord` has no list and the frontend says "Schweizer Rekord".
+- The ruleset has versions (`Ruleset`), and a tournament is bound to the version it is judged by. A new version (`npm run ruleset:new-version`) is a copy with ids of its own; from then on the csv files are the new version and the old one stays as it was, so an earlier tournament is recalculated with the criteria weights and calculation rules that applied to it (the weights of the sub criteria are stored with each raw point anyway). Within a version `npm run db:update` still changes the definitions in place. Records follow their category through the versions by its name.
+- Records are kept in **record lists** with a name, the label of one record ("Schweizer Rekord", shown where a new record is announced) and an organiser (Swiss records, records of a cup). The lists of the organiser of a tournament apply to it, and the lists that belong to nobody; a tournament without an organiser is compared with every list. Built: `RecordList`, `/admin/records`.
 - The tests of a package are data: raw points per judge in, expected points and ranks out. They run against the calculation engine without a database and are the acceptance of a ruleset before the event.
 
 **Data model of package 2**
 
-- `Organisation` (from `Club`): name, kind (club, federation, other), address.
-- `Tournament`: organiser and host (both an organisation) and the version of the ruleset it is judged by.
-- `Ruleset`: belongs to an organiser, has a name and a version (season). Judging rules, categories and combinations belong to one ruleset; their names are unique within it. A change of the rules for a new season is a new version, the old one stays for the tournaments judged by it.
-- `RecordList`: belongs to an organiser, has a name and the label shown for a new record. A record belongs to one list; a tournament names the lists that apply.
-- `Category`: direction of the ranking, unit and precision of the result, free attributes.
+- `Organisation` (from `Club`): name, kind (club, federation, other), address. Built.
+- `Tournament`: organiser and host (both an organisation) and the version of the ruleset it is judged by. Built.
+- `Ruleset` (built): belongs to an organiser, has a name and a version (season). Judging rules, categories and combinations belong to one ruleset; their names are unique within it. A change of the rules for a new season is a new version, the old one stays for the tournaments judged by it.
+- `RecordList` (built): belongs to an organiser, has a name and the label shown for a new record. A record belongs to one list.
+- `Category` (built): direction of the ranking, unit of the result, free attributes.
 
 **Managing instead of importing**
 
@@ -120,7 +120,7 @@ The direction of the ranking, units and free attributes are part of the data mod
 | No | Package | State |
 | --- | --- | --- |
 | 1 | data of real competitions with names of persons out of the public repository and its history | done (November 2026) |
-| 2 | data model: organisations (organiser, host), ruleset with version, record lists, general category | next |
+| 2 | data model: organisations (organiser, host), ruleset with version, record lists, general category | done |
 | 3 | managing the tournament plan | |
 | 4 | managing the ruleset and the report definitions | |
 | 5 | event package: export, import, example event, tests per category | |

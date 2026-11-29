@@ -1,7 +1,7 @@
 import Router from 'koa-router'
 import { applicationContext } from '../../applicationContext'
 import { getBodyParser, respondWith } from '../lib/common'
-import { ConfirmRecordInput } from './interfaces'
+import { ConfirmRecordInput, RecordListInput } from './interfaces'
 
 export const recordController = new Router()
 
@@ -18,6 +18,13 @@ recordController
   // confirm a broken record: { performanceId, recordGroup }
   .post('/tournaments/:tournamentId/confirm', (ctx) => {
     return respondWith(ctx, () => applicationContext.records.confirmNewRecord(ctx.params.tournamentId, ctx.request.body as unknown as ConfirmRecordInput))
+  })
+  // record lists: name, label of one record ("Schweizer Rekord") and the organisation a list belongs to
+  .get('/lists', (ctx) => {
+    return respondWith(ctx, () => applicationContext.records.listRecordLists())
+  })
+  .put('/lists/:id', (ctx) => {
+    return respondWith(ctx, () => applicationContext.records.updateRecordList(ctx.params.id, ctx.request.body as unknown as RecordListInput))
   })
   .delete('/:id', (ctx) => {
     return respondWith(ctx, () => applicationContext.records.removeConfirmedRecord(ctx.params.id))

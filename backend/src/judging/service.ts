@@ -4,8 +4,8 @@ import { CalculationPointsInput, CalculationJudgeCriteriaGroup } from '../calcul
 import { criteriaRuleFields, withSubCriteriaRules } from '../calculation/rules'
 import { Id, isNotNull, newRecordAttributes } from '../lib/common'
 import { Category as CategoryDAO } from '../lib/db/__generated__'
-import { IJudgingRuleContext, Criteria, RawPoint, JudgingRule, Category, Combination, WeightedCategory } from './interfaces'
-import { listCategories, getCategoryByCategoryName, getCategoryById, findCriteriaByCategoryId, findJudgingRuleByCategoryId, findJudgingRuleById, findRawPoints, getCriteriaById, insertCategory, insertCategoryCombination, insertCombination, insertCriteria, insertJudgingRule, insertOrUpdateRawPoint, listCriteria, listCombinations, listCategoryCombinations, getCriteriaByCategoryIdAndName, deleteRawPointsForPerformance, deleteRawPoint, getRawPointById, backupRawPoint, getRawPoint } from './repository'
+import { IJudgingRuleContext, Criteria, RawPoint, JudgingRule, Category, Combination, RulesetInfo, RulesetInput, WeightedCategory } from './interfaces'
+import { listCategories, getCategoryByCategoryName, getCategoryById, findCriteriaByCategoryId, findJudgingRuleByCategoryId, findJudgingRuleById, findRawPoints, getCriteriaById, insertCategory, insertCategoryCombination, insertCombination, insertCriteria, insertJudgingRule, insertOrUpdateRawPoint, listCriteria, listCombinations, listCategoryCombinations, getCriteriaByCategoryIdAndName, deleteRawPointsForPerformance, deleteRawPoint, getRawPointById, backupRawPoint, getRawPoint, getCurrentRuleset, listRulesets, updateRuleset } from './repository'
 
 let _categoriesLookup: {[key: string]: (Category & Id)} | null = null
 let _criteriaLookup: {[key: string]: (Criteria & Id)} | null = null
@@ -20,18 +20,51 @@ export class JudgingRuleService implements IJudgingRuleContext {
     return await insertCategory(c)
   }
 
-  async listCategories (): Promise<(Category & Id)[] | null> {
-    if (_categoriesLookup) {
-      return Object.values(_categoriesLookup)
+  async listCategories (rulesetId?: string | null): Promise<(Category & Id)[] | null> {
+    if (!_categoriesLookup) {
+      const c = await listCategories()
+      if (c) {
+        _categoriesLookup = c.reduce((memo, it) => {
+          memo[it.id] = it
+          return memo
+        }, {} as {[key: string]: Category})
+      }
     }
-    const c = await listCategories()
-    if (c) {
-      _categoriesLookup = c.reduce((memo, it) => {
-        memo[it.id] = it
-        return memo
-      }, {} as {[key: string]: Category})
+    const all = Object.values(_categoriesLookup || {})
+    return rulesetId ? all.filter(c => (c as { rulesetId?: string | null }).rulesetId === rulesetId) : all
+  }
+
+  async listRulesets (): Promise<RulesetInfo[]> {
+    const current = await getCurrentRuleset()
+    return (await listRulesets()).map(r => ({ id: r.id, organiserId: r.organiserId, rulesetName: r.rulesetName, rulesetVersion: r.rulesetVersion, current: r.id === current?.id }))
+  }
+
+  async getCurrentRuleset (): Promise<RulesetInfo | null> {
+    return (await this.listRulesets()).find(r => r.current) ?? null
+  }
+
+  async updateRuleset (id: string, input: RulesetInput): Promise<RulesetInfo | null> {
+    const rulesets = await listRulesets()
+    const ruleset = rulesets.find(r => r.id === id)
+    if (!ruleset) return null
+    const change: RulesetInput = {}
+    if (input.rulesetName !== undefined) change.rulesetName = String(input.rulesetName).trim()
+    if (input.rulesetVersion !== undefined) change.rulesetVersion = String(input.rulesetVersion).trim()
+    if (change.rulesetName === '' || change.rulesetVersion === '') throw new Error('name and version of a ruleset must not be empty')
+    const name = change.rulesetName ?? ruleset.rulesetName
+    const version = change.rulesetVersion ?? ruleset.rulesetVersion
+    if (rulesets.some(r => r.id !== id && r.rulesetName === name && r.rulesetVersion === version)) throw new Error(`the ruleset "${name}" version "${version}" exists already`)
+    if (input.organiserId !== undefined) {
+      if (input.organiserId !== null && !(await this.getApplicationContext().people.getOrganisationById(input.organiserId))) throw new Error('unknown organisation')
+      change.organiserId = input.organiserId
     }
-    return Object.values(_categoriesLookup || {})
+    await updateRuleset(id, change)
+    return (await this.listRulesets()).find(r => r.id === id) ?? null
+  }
+
+  resetDefinitions () {
+    _categoriesLookup = null
+    _criteriaLookup = null
   }
 
   lookupCategory (id: string): Category & Id | null {
@@ -42,8 +75,8 @@ export class JudgingRuleService implements IJudgingRuleContext {
     return await getCategoryById(id)
   }
 
-  async getCategoryByName (categoryName: string): Promise<(Category & Id) | null> {
-    return await getCategoryByCategoryName(categoryName)
+  async getCategoryByName (categoryName: string, rulesetId?: string | null): Promise<(Category & Id) | null> {
+    return await getCategoryByCategoryName(categoryName, rulesetId)
   }
 
   async addCombination (combinationName: string, weightedCategories: WeightedCategory[]) : Promise<Combination & Id | null> {
@@ -79,11 +112,12 @@ export class JudgingRuleService implements IJudgingRuleContext {
     return groupedCombination
   }
 
-  async listWeightedCombinations () {
+  async listWeightedCombinations (rulesetId?: string | null) {
     const categories = keyBy(await listCategories(), 'id')
     const combinations = keyBy(await listCombinations(), 'id')
     const combinationGroups = groupBy(await listCategoryCombinations(), 'combinationId')
-    const groupedCombinations = Object.entries(combinationGroups).map(([combinationId, c]) => {
+    const ofRuleset = ([combinationId]: [string, unknown]) => !rulesetId || combinations[combinationId]?.rulesetId === rulesetId
+    const groupedCombinations = Object.entries(combinationGroups).filter(ofRuleset).map(([combinationId, c]) => {
       return {
         combinationId,
         combinationName: combinations[combinationId].combinationName,

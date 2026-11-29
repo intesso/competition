@@ -114,6 +114,36 @@ competition-ropeskipping-swiss/       <- data of the organiser (private)
 
 
 
+## rulesets and versions
+
+The definitions (judging rules, criteria, categories, combinations) are one version of a **ruleset**. A tournament is
+judged by the version it was created with; new tournaments get the current version. The csv files in `master-data`
+are one version, named in `backend/.env`:
+
+```sh
+RULESET_NAME=Rope Skipping Swiss   # default: Regelwerk
+RULESET_VERSION=2026               # default: 1
+```
+
+- An existing database gets its first ruleset with `npm run db:update`; all definitions and tournaments go into it.
+- Changes within a version (a weight, a new category) are made in the csv files and loaded with `npm run db:update`
+  as before. They apply to every tournament of that version.
+- New rules for a new season are a new version, so that the tournaments of the old season can still be calculated
+  with their rules:
+
+    ```sh
+    cd backend
+    npm run ruleset:new-version -- 2027
+    ```
+
+    This copies the current version in the database into a new one with ids of its own and writes these ids into the
+    csv files. Then set `RULESET_VERSION=2027` in `backend/.env`, restart the backend, change the csv files and run
+    `npm run db:update`. `db:update` refuses csv files whose ids belong to another version than the one in `.env`.
+- Name, version and organiser of a ruleset, and the ruleset of a tournament that has no performances yet, can be
+  changed under `/admin/organisations`.
+- Records follow their category through the versions by the name of the category.
+
+
 ## update master data
 
 Changes in the definitions (a new category or criteria, other weights, times, calculation building blocks) can be
@@ -152,6 +182,18 @@ A criteria with `bandwidth` is a counted discipline: the public display can show
 | `sectionSeconds` | relays: time per skipper (4 x 30 s: 30) |
 | `soundFile` | sound track of the discipline, path below the sounds folder |
 | `soundStartSeconds` | position of the start beep in the sound file |
+
+### ranking, unit and attributes (Category.csv)
+
+These columns are optional; a csv file without them works as before.
+
+| column | meaning | empty |
+| --- | --- | --- |
+| `rankingDirection` | `desc`: the higher result wins (points, counted jumps); `asc`: the lower result wins (times). It applies to the ranking of the category and to its records | `desc` |
+| `resultUnit` | what a result is counted or measured in, e.g. `Sprünge`, `s`, `m` (stored, not shown anywhere yet) | points |
+| `attributes` | free attributes of the category as a JSON object, e.g. `{"ageClass":"U16","gender":"f"}` | none |
+
+The columns `competition`, `group`, `level`, `type` and `discipline` come from rope skipping and may be empty.
 
 ### sounds folder
 
@@ -212,6 +254,25 @@ The records a new result is compared with (e.g. the Swiss records) are a csv fil
 
 Rows are updated by their id; records that were confirmed during a tournament stay. Without `RECORDS_FILE` no
 records are loaded and the ones in the database are left as they are.
+
+Records are kept in **record lists**. The records of `RECORDS_FILE` go into the list named in `backend/.env`:
+
+```sh
+RECORD_LIST_NAME=Schweizer Rekorde   # name of the list (default: Rekorde)
+RECORD_LABEL=Schweizer Rekord        # how one record is called: "Neuer Schweizer Rekord" (default: Rekord)
+```
+
+Records that have no list yet (a database from before there were lists) are put into that list by
+`npm run db:update`. Name, label and the organisation a list belongs to can also be changed under `/admin/records`.
+The lists of the organiser of a tournament apply to it, and the lists that belong to nobody; a tournament without
+an organiser is compared with every list.
+
+
+## organisations, organiser and host
+
+Clubs, federations and other organisers are organisations (table `Organisation`, the former `Club`;
+`npm run db:update` renames it). Under `/admin/organisations` you add a federation or another organiser and set the
+organiser and the host of each tournament. Clubs are still created with the tournament plan.
 
 
 ## import tournament data
