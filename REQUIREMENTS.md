@@ -11,6 +11,7 @@
 - Skippers
 - Speaker
 - Zuschauer
+- Veranstalter anderer Wettkämpfe mit eigenen Wertungsregeln (z. B. Jump Rope Cup)
 
 
 ## Probleme
@@ -42,6 +43,8 @@
 - Attraktivität für Helfer/Verantwortliche steigern
 - Anmeldeprozess vereinfachen
 - Vereinfachte Erstellung der Startlisten für Ropeskipping Swiss
+- Allgemein verwendbar: beliebige Wettkämpfe wertungstechnisch durchführen, fehlerfrei in der Übertragung und in der Ermittlung der Resultate und Rangfolgen
+- Andere Veranstalter (z. B. Cups, die heute mit Excel arbeiten) können das System für ihre Wettkämpfe verwenden
 
 
 ## Strategie
@@ -58,13 +61,28 @@
 - Die Geräte (Tablets) sollen die Daten auch nach übermittlung gespeichert halten, so dass bei übertragungsfehler die Daten erneut übermittelt werden können
 - Erneute Berechnungsläufe müssen zum korrekten Ergebnis führen
 - Es muss möglich sein, laufend Resultat Berechnungen durchzuführen
+- Die Wertung am Wettkampf muss offline auf einem Rechner vor Ort laufen können; alternativ soll das System in der Cloud betrieben werden können (Azure, im bestehenden Account von Rope Skipping Swiss)
+- Das System soll auf einem beliebigen Notebook oder Computer laufen (Linux, Mac, Windows)
+- Fällt der Wettkampf-Rechner aus, muss der Wettkampf auf einem Ersatzgerät weitergeführt werden können
+- Das System bleibt allgemein: Der Kern (dieses Repository) enthält keine Daten eines bestimmten Veranstalters oder Wettkampfs
+- Die Daten eines Wettkampfs (Regelwerk, Turnierplan, Rekorde, Tests, Ton, Resultate) sind pro Meisterschaft oder Cup zusammengefasst und vom Kern getrennt
+- Für die Kategorien und Disziplinen eines Wettkampfs können Tests aufgesetzt und vor dem Wettkampf durchgeführt werden
+- Ein früherer Wettkampf muss mit dem Regelwerk neu gerechnet werden können, das damals galt
+- Personendaten (Athleten, Vereinsverantwortliche, Wertungsrichter) stehen nicht im öffentlichen Repository; online sind sie nur für Berechtigte sichtbar
 
 
 ## Rahmenbedingungen (Constraints)
 
+An den Meisterschaften von Rope Skipping Swiss (jährlich eine Einzel- und eine Team-Meisterschaft):
+
 - Am Wettkampf werden keine persönlichen Geräte für die Wertung verwendet, um einen stabilen Betrieb zu gewährleisten
 - Sämtliche involvierten Komponenten sollen aus einer Hand vorkonfiguriert bereitgestellt werden
 - Die Lösung muss auf dem 5 GHz Band laufen, um Störungen im 2.4 GHz Netz vorzubeugen
+
+An anderen Wettkämpfen (z. B. Cups ohne eigenes Tablet-Set):
+
+- Die Wertungsrichter können eigene Handys verwenden
+- Das System läuft auf einem Rechner des Veranstalters oder in der Cloud
 
 
 ## Komponenten
@@ -72,7 +90,23 @@
 **Turner (Skipper) / Verein Verwaltung**
 
 - CSV Import
-- evtl. Online Registrierung
+- Online-Portal pro Meisterschaft oder Cup (noch nicht umgesetzt):
+  - Die teilnehmenden Vereine registrieren sich und verwalten ihre Teilnahmen selbst
+  - Pro Verein gibt es einen Verantwortlichen und einen Stellvertreter mit E-Mail-Adresse, damit man sie anschreiben und an fehlende Angaben erinnern kann
+  - Einzel: die Athleten; Team: die Teams mit ihren Athleten
+  - Angaben zu den Athleten wie Alter und Nationalität
+  - Kategorie jeder Aufführung
+  - Shows: Musik gleich mit hochladen
+  - Aus den Anmeldungen entstehen Startliste und Turnierplan für das Wertungssystem
+
+**Daten eines Wettkampfs**
+
+- Regelwerk (Wertungsregeln, Kriterien, Kategorien, Kombinationen), Turnierplan, Rekorde, Tests und Ton gehören dem Veranstalter und sind pro Meisterschaft oder Cup zusammengefasst (heute liegen die Daten von Rope Skipping Swiss noch in diesem Repository)
+- Einlesen vor dem Wettkampf, Sichern der Rohpunkte und Resultate danach
+
+**Rekorde**
+
+- Rekorde werden pro Veranstalter separat geführt (z. B. Schweizer Rekorde, Rekorde des Jump Rope Cup); die Bezeichnung ist nicht fest im System (heute steht fest «Schweizer Rekord»)
 
 **Programm Ablauf (Disziplin / Gruppe / Personen)**
 
@@ -83,6 +117,7 @@
 
 - Eingabe via App an Tablet
 - Rechnen / Zusammenführen der Ergebnisse auf dem Wettkampfbüro Rechner
+- Betrieb vor Ort ohne Internet, alternativ in der Cloud
 
 **Anzeigen / Auswertungen**
 
@@ -103,5 +138,5 @@
 - Vereinfachungen für Organisatoren (Werbeanzeigen etc.)
 - Möglichkeit von “Zwischen” Siegerehrungen ohne Mehraufwand
 - Live Resultate (personalisiert)
-- Unmittelbare Anzeige neuer Rekorde nach Durchlauf
+- Unmittelbare Anzeige neuer Rekorde nach Durchlauf (umgesetzt: Queue-Dashboard und öffentliche Anzeigen)
 - Erinnerungshilfen für Wertungsrichter z.B. Frühstart
