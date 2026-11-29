@@ -1,6 +1,7 @@
-import { groupBy, maxBy, sortBy } from 'lodash'
+import { groupBy, sortBy } from 'lodash'
 import { IGetApplicationContext } from '../../applicationContext'
 import { findCategoryPointByCategoryId } from '../calculation/repository'
+import { bestResult, isBetterResult, rankingDirection, RankingDirection } from '../calculation/rules'
 import { PerformanceJudge } from '../tournament/interfaces'
 import { CompetitionRecord, ConfirmRecordInput, IRecordContext, NewCompetitionRecord, RecordHolder, RecordList, RecordListInput } from './interfaces'
 import {
@@ -36,8 +37,19 @@ export class RecordService implements IRecordContext {
         recordLabel: list?.recordLabel ?? DEFAULT_RECORD_LABEL
       })
     }
-    const best = new Set(Object.values(groupBy(result, groupKey)).map(rs => maxBy(rs, 'recordValue')?.id))
+    // the current record of a group is the best one: the highest value, or the lowest where the lower result wins
+    const directions = await this.directions(result)
+    const best = new Set(Object.values(groupBy(result, groupKey)).map(rs => bestResult(rs, r => r.recordValue, directions[rs[0].categoryId])?.id))
     return result.map(r => ({ ...r, current: best.has(r.id) }))
+  }
+
+  // direction of the ranking of the categories of some records
+  private async directions (records: CompetitionRecord[]): Promise<{ [categoryId: string]: RankingDirection }> {
+    const directions: { [categoryId: string]: RankingDirection } = {}
+    for (const r of records) {
+      if (!(r.categoryId in directions)) directions[r.categoryId] = rankingDirection(await this.getApplicationContext().judging.getCategory(r.categoryId))
+    }
+    return directions
   }
 
   private async withCategoryNames (records: CompetitionRecord[]): Promise<CompetitionRecord[]> {
@@ -104,7 +116,8 @@ export class RecordService implements IRecordContext {
 
     for (const groupRecords of Object.values(groups)) {
       // the record before this tournament
-      const baseline = maxBy(groupRecords.filter(r => r.tournamentId !== tournamentId), 'recordValue')
+      const groupDirection = rankingDirection(await ctx.judging.getCategory(groupRecords[0].categoryId))
+      const baseline = bestResult(groupRecords.filter(r => r.tournamentId !== tournamentId), r => r.recordValue, groupDirection)
       if (!baseline) continue
       const { recordGroup } = baseline
       const recordListId = baseline.recordListId ?? null
@@ -113,11 +126,12 @@ export class RecordService implements IRecordContext {
       const category = baseline.categoryName ? await ctx.judging.getCategoryByName(baseline.categoryName, rulesetId) : await ctx.judging.getCategory(baseline.categoryId)
       if (!category) continue
       const categoryId = category.id
+      const direction = rankingDirection(category)
       pointsByCategory[categoryId] = pointsByCategory[categoryId] || await findCategoryPointByCategoryId(tournamentId, categoryId)
 
       // in the order they were achieved
       const candidates = sortBy(
-        pointsByCategory[categoryId].filter(p => !p.disqualified && p.categoryPoint !== null && p.categoryPoint > baseline.recordValue),
+        pointsByCategory[categoryId].filter(p => !p.disqualified && p.categoryPoint !== null && isBetterResult(p.categoryPoint, baseline.recordValue, direction)),
         p => (p.updatedAt || p.createdAt || new Date(0)).getTime()
       )
 
@@ -125,7 +139,7 @@ export class RecordService implements IRecordContext {
       const entries: NewCompetitionRecord[] = []
       for (const p of candidates) {
         const value = p.categoryPoint as number
-        if (value <= holder.value) continue
+        if (!isBetterResult(value, holder.value, direction)) continue
         const performance = await ctx.tournament.getPerformance(p.performanceId)
         if (!performance || !judgingComplete(performance.judges, p.criteriaPoints)) continue
         const performer = await ctx.tournament.getPerformer(p.performerId)
@@ -144,7 +158,7 @@ export class RecordService implements IRecordContext {
           recordCondition: baseline.recordCondition,
           recordUnit: baseline.recordUnit,
           value,
-          improvement: value - holder.value,
+          improvement: Math.abs(value - holder.value),
           previous: holder,
           performanceId: p.performanceId,
           performanceName: performance.performanceName,

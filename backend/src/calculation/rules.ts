@@ -29,3 +29,25 @@ export function withSubCriteriaRules<T extends { [subCriteriaName: string]: unkn
   }
   return result as T
 }
+
+// Which result of a category is the better one: 'desc' the higher (points, counted jumps), 'asc' the lower (times).
+// It is named in the definition of the category (Category.csv rankingDirection); empty means the higher wins.
+export type RankingDirection = 'asc' | 'desc'
+
+export function rankingDirection (category: unknown): RankingDirection {
+  return (category as { rankingDirection?: string | null } | null | undefined)?.rankingDirection === 'asc' ? 'asc' : 'desc'
+}
+
+// true: a is a better result than b
+export function isBetterResult (a: number, b: number, direction: RankingDirection): boolean {
+  return direction === 'asc' ? a < b : a > b
+}
+
+// the best of some results (undefined: none)
+export function bestResult<T> (items: T[], value: (item: T) => number, direction: RankingDirection): T | undefined {
+  let best: T | undefined
+  for (const item of items) {
+    if (best === undefined || isBetterResult(value(item), value(best), direction)) best = item
+  }
+  return best
+}

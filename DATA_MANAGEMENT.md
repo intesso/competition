@@ -183,6 +183,18 @@ A criteria with `bandwidth` is a counted discipline: the public display can show
 | `soundFile` | sound track of the discipline, path below the sounds folder |
 | `soundStartSeconds` | position of the start beep in the sound file |
 
+### ranking, unit and attributes (Category.csv)
+
+These columns are optional; a csv file without them works as before.
+
+| column | meaning | empty |
+| --- | --- | --- |
+| `rankingDirection` | `desc`: the higher result wins (points, counted jumps); `asc`: the lower result wins (times). It applies to the ranking of the category and to its records | `desc` |
+| `resultUnit` | what a result is counted or measured in, e.g. `Sprünge`, `s`, `m` (stored, not shown anywhere yet) | points |
+| `attributes` | free attributes of the category as a JSON object, e.g. `{"ageClass":"U16","gender":"f"}` | none |
+
+The columns `competition`, `group`, `level`, `type` and `discipline` come from rope skipping and may be empty.
+
 ### sounds folder
 
 The sound files are not part of the repository. They live on the competition computer below one folder,

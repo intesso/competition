@@ -21,7 +21,7 @@ import { db, sql } from '../db/database'
 import { applyCompetitionRecords } from './competition-records'
 
 const migrations = resolve(__dirname, '../db-migrations')
-const IDEMPOTENT_SQL = ['0004-competition-record.sql', '0005-live-display.sql', '0006-live-screen.sql', '0007-calculation-rules-and-times.sql', '0008-organisations-and-record-lists.sql', '0009-ruleset.sql']
+const IDEMPOTENT_SQL = ['0004-competition-record.sql', '0005-live-display.sql', '0006-live-screen.sql', '0007-calculation-rules-and-times.sql', '0008-organisations-and-record-lists.sql', '0009-ruleset.sql', '0010-general-category.sql']
 
 type Row = { [column: string]: string }
 
@@ -40,6 +40,19 @@ function parseByType (valueType: string, input: string) {
 const AGGREGATIONS = ['average', 'bandwidth']
 const ROUNDINGS = ['ceil', 'decimal1']
 const SUB_AGGREGATIONS = ['sum', 'max']
+const RANKING_DIRECTIONS = ['desc', 'asc']
+// free attributes of a category: a JSON object in the csv column "attributes", e.g. {"ageClass":"U16"}
+function attributes (value: string | undefined, where: string) {
+  if (text(value) === null) return null
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(value as string)
+  } catch (error) {
+    throw new Error(`${where}: "${value}" is not JSON`)
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(`${where}: "${value}" is not a JSON object`)
+  return JSON.stringify(parsed)
+}
 function oneOf (value: string | null, allowed: string[], where: string) {
   if (value !== null && !allowed.includes(value)) throw new Error(`${where}: "${value}" is not one of ${allowed.join(', ')}`)
   return value
@@ -109,12 +122,17 @@ async function updateJudgingRules (q: Queryable, rulesetId: string) {
 async function updateCategories (q: Queryable, rulesetId: string) {
   const rows = readMasterData('Category.csv')
   for (const r of rows) {
+    const where = `Category.csv ${r.categoryName}`
+    const rankingDirection = oneOf(text(r.rankingDirection), RANKING_DIRECTIONS, `${where} rankingDirection`)
     await q.query(sql`
       INSERT INTO "Category" (id, "judgingRuleId", "categoryName", "competition", "group", "level", "type", "discipline",
-        "durationSeconds", "sectionSeconds", "soundFile", "soundStartSeconds", "createdAt", "rulesetId")
-      VALUES (${r.id}, ${r.judgingRuleId}, ${r.categoryName}, ${r.competition}, ${r.group}, ${r.level}, ${r.type}, ${r.discipline},
-        ${number(r.durationSeconds)}, ${number(r.sectionSeconds)}, ${text(r.soundFile)}, ${number(r.soundStartSeconds)}, ${new Date()}, ${rulesetId})
+        "durationSeconds", "sectionSeconds", "soundFile", "soundStartSeconds", "createdAt", "rulesetId",
+        "rankingDirection", "resultUnit", "attributes")
+      VALUES (${r.id}, ${r.judgingRuleId}, ${r.categoryName}, ${text(r.competition)}, ${text(r.group)}, ${text(r.level)}, ${text(r.type)}, ${text(r.discipline)},
+        ${number(r.durationSeconds)}, ${number(r.sectionSeconds)}, ${text(r.soundFile)}, ${number(r.soundStartSeconds)}, ${new Date()}, ${rulesetId},
+        ${rankingDirection}, ${text(r.resultUnit)}, ${attributes(r.attributes, `${where} attributes`)}::jsonb)
       ON CONFLICT (id) DO UPDATE SET
+        "rankingDirection" = EXCLUDED."rankingDirection", "resultUnit" = EXCLUDED."resultUnit", "attributes" = EXCLUDED."attributes",
         "judgingRuleId" = EXCLUDED."judgingRuleId", "categoryName" = EXCLUDED."categoryName", "competition" = EXCLUDED."competition",
         "group" = EXCLUDED."group", "level" = EXCLUDED."level", "type" = EXCLUDED."type", "discipline" = EXCLUDED."discipline",
         "durationSeconds" = EXCLUDED."durationSeconds", "sectionSeconds" = EXCLUDED."sectionSeconds",

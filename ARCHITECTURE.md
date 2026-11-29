@@ -65,15 +65,15 @@ The system is meant for any sport that is judged, counted or measured (rope skip
 
 | What | Today | Needed |
 | --- | --- | --- |
-| direction of the ranking | the higher score always wins | the lower value wins for times |
+| direction of the ranking | per category (`rankingDirection`): the higher result wins, or the lower one (times); also for records | done |
 | equal results | share a rank | rules per category (e.g. the second best attempt) |
 | combining the judges | average, bandwidth | also: drop the highest and the lowest |
-| measured values | points | time, distance, height with a unit and a precision |
-| attributes of a category | five fixed columns (competition, group, level, type, discipline) | free attributes |
+| measured values | points; a category can name the unit of its result (`resultUnit`), it is not shown anywhere yet | time, distance, height with their own precision and format |
+| attributes of a category | free attributes (`attributes`); the five columns from rope skipping (competition, group, level, type, discipline) are optional | done |
 | rounds | none | heats and finals |
 | team results | weighted sum of categories | the best n of m |
 
-The direction of the ranking, units and free attributes are part of the data model and come with package 2. Rounds and team results wait until an organiser needs them. The rules of other sports have to be checked with someone from that sport before they are built.
+The direction of the ranking, the unit and free attributes are part of the data model since package 2. Rounds, team results, rules for equal results and more ways to combine judges wait until an organiser needs them. The rules of other sports have to be checked with someone from that sport before they are built.
 
 **Ruleset and records**
 
@@ -87,7 +87,7 @@ The direction of the ranking, units and free attributes are part of the data mod
 - `Tournament`: organiser and host (both an organisation) and the version of the ruleset it is judged by. Built.
 - `Ruleset` (built): belongs to an organiser, has a name and a version (season). Judging rules, categories and combinations belong to one ruleset; their names are unique within it. A change of the rules for a new season is a new version, the old one stays for the tournaments judged by it.
 - `RecordList` (built): belongs to an organiser, has a name and the label shown for a new record. A record belongs to one list.
-- `Category` (open): direction of the ranking, unit and precision of the result, free attributes.
+- `Category` (built): direction of the ranking, unit of the result, free attributes.
 
 **Managing instead of importing**
 
@@ -120,7 +120,7 @@ The direction of the ranking, units and free attributes are part of the data mod
 | No | Package | State |
 | --- | --- | --- |
 | 1 | data of real competitions with names of persons out of the public repository and its history | done (November 2026) |
-| 2 | data model: organisations (organiser, host), ruleset with version, record lists, general category | organisations, record lists and ruleset versions done; general category open |
+| 2 | data model: organisations (organiser, host), ruleset with version, record lists, general category | done |
 | 3 | managing the tournament plan | |
 | 4 | managing the ruleset and the report definitions | |
 | 5 | event package: export, import, example event, tests per category | |
