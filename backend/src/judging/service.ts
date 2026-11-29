@@ -1,6 +1,7 @@
 import { groupBy, keyBy } from 'lodash'
 import { IGetApplicationContext } from '../../applicationContext'
 import { CalculationPointsInput, CalculationJudgeCriteriaGroup } from '../calculation/interfaces'
+import { criteriaRuleFields, withSubCriteriaRules } from '../calculation/rules'
 import { Id, isNotNull, newRecordAttributes } from '../lib/common'
 import { Category as CategoryDAO } from '../lib/db/__generated__'
 import { IJudgingRuleContext, Criteria, RawPoint, JudgingRule, Category, Combination, WeightedCategory } from './interfaces'
@@ -174,7 +175,19 @@ export class JudgingRuleService implements IJudgingRuleContext {
       // TODO notify about error
       console.error(`could not prepareCalculationMessage for ${JSON.stringify(rawPoint)}`)
     }
-    // 5. return rawPoints with id. Note: the calculation result is stored within the calculate method, but not returned there
+    // 5. tell the live view (queue dashboard, display) that this judge has submitted
+    if (enhancedRawPoint.tournamentId) {
+      this.getApplicationContext().live.onRawPoint({
+        tournamentId: enhancedRawPoint.tournamentId,
+        performanceId: rawPoint.performanceId,
+        judgeId: rawPoint.judgeId,
+        judgeName: rawPoint.judgeName,
+        criteriaId: rawPoint.criteriaId,
+        subCriteriaPoints: rawPoint.subCriteriaPoints,
+        timestamp: rawPoint.timestamp
+      })
+    }
+    // 6. return rawPoints with id. Note: the calculation result is stored within the calculate method, but not returned there
     return { ...enhancedRawPoint, id: rawPoint.id }
   }
 
@@ -215,6 +228,8 @@ export class JudgingRuleService implements IJudgingRuleContext {
       }
     } catch (error) {
       return false
+    } finally {
+      this.getApplicationContext().live.invalidate()
     }
     return true
   }
@@ -234,6 +249,7 @@ export class JudgingRuleService implements IJudgingRuleContext {
   async removeRawPoints (performanceId: string): Promise<boolean> {
     try {
       await deleteRawPointsForPerformance(performanceId)
+      this.getApplicationContext().live.invalidate()
       return true
     } catch (error) {
       return false
@@ -243,6 +259,7 @@ export class JudgingRuleService implements IJudgingRuleContext {
   async removeRawPoint (id: string): Promise<boolean> {
     try {
       await deleteRawPoint(id)
+      this.getApplicationContext().live.invalidate()
       return true
     } catch (error) {
       return false
@@ -268,11 +285,13 @@ export class JudgingRuleService implements IJudgingRuleContext {
         memo[criteria.criteriaName].criteriaId = rawPoint.criteriaId
         memo[criteria.criteriaName].criteriaName = criteria.criteriaName
         memo[criteria.criteriaName].criteriaWeight = criteria.criteriaWeight
+        // the calculation building blocks the definition names for this criteria
+        Object.assign(memo[criteria.criteriaName], criteriaRuleFields(criteria))
         memo[criteria.criteriaName].judges = memo[criteria.criteriaName].judges ?? []
         memo[criteria.criteriaName].judges.push({
           judgeId: rawPoint.judgeId || rawPoint.tournamentJudgeId,
           judgeName: rawPoint.judgeName || rawPoint.judge.judgeName,
-          subCriteriaPoints: rawPoint.subCriteriaPoints
+          subCriteriaPoints: withSubCriteriaRules(rawPoint.subCriteriaPoints, criteria.subCriteriaDefinition)
         })
         memo[criteria.criteriaName].calculatedAggregatedCriteriaPoints = undefined
       }

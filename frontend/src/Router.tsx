@@ -22,6 +22,11 @@ import { TournamentAdmin } from './pages/admin/TournamentAdmin'
 import { Reset } from './pages/judging/Reset'
 import { CategoryPoints } from './pages/admin/CategoryPoints'
 import { LatestPoints } from './pages/admin/LatestPoints'
+import { Records } from './pages/admin/Records'
+import { LiveDisplays } from './pages/admin/LiveDisplays'
+import { Music } from './pages/admin/Music'
+import { SoundDesk } from './pages/admin/SoundDesk'
+import { LiveDisplay } from './pages/display/LiveDisplay'
 
 export const Router = () => (
   <Routes>
@@ -36,6 +41,10 @@ export const Router = () => (
         <Route path="category-points" element={<CategoryPoints />} />
         <Route path="category-ranks" element={<CategoryRanks />} />
         <Route path="combination-ranks" element={<CombinationRanks />} />
+        <Route path="records" element={<Records />} />
+        <Route path="live-displays" element={<LiveDisplays />} />
+        <Route path="music" element={<Music />} />
+        <Route path="sound" element={<SoundDesk />} />
         <Route path="calculation" element={<CalculationAdmin />} />
         <Route path="tournament" element={<TournamentAdmin />} />
         <Route path="add-club" element={<AddClub />} />
@@ -46,6 +55,10 @@ export const Router = () => (
         <Route path="add-performer" element={<AddPerformer />} />
         <Route path="add-performance" element={<AddPerformance />} />
       </Route>
+
+      {/* public live display for a beamer: /display/<key> as set up under /admin/live-displays, /display shows all fields */}
+      <Route path="/display" element={<LiveDisplay />} />
+      <Route path="/display/:displayKey" element={<LiveDisplay />} />
 
       <Route path="/judging" element={<JudgingApp />}>
         <Route path="start" element={<Start />}/>

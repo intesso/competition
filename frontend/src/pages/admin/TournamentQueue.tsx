@@ -2,6 +2,10 @@ import {
   Box,
   Button,
   Container,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   FormControl,
   InputLabel,
   List,
@@ -16,6 +20,7 @@ import {
 import { useContext, useEffect, useState } from 'react'
 import { ApiContext } from '../../contexts/ApiContext'
 import {
+  LiveSlotView,
   Tournament,
   TournamentPlanDetails,
   TournamentQueue,
@@ -29,6 +34,12 @@ import ArrowBackIosRounded from '@mui/icons-material/ArrowBackIosRounded'
 import ArrowForwardIosRounded from '@mui/icons-material/ArrowForwardIosRounded'
 import { sortBy } from 'lodash'
 import { TournamentPlanItems } from '../../components/TournamentPlanItems'
+import { NewRecordsPanel } from '../../components/NewRecordsPanel'
+import { SlotSoundPanel } from '../../components/SlotSoundPanel'
+import { SoundDeckProvider } from '../../components/SoundDeck'
+import { JingleBoard } from '../../components/JingleBoard'
+import { deviceId } from '../../lib/deviceId'
+import { JudgeState, judgeStateColors, judgeStateLabels } from '../../lib/judgeState'
 import { Link, useSearchParams } from 'react-router-dom'
 
 export function TournamentQueueDashboard () {
@@ -39,7 +50,8 @@ export function TournamentQueueDashboard () {
     moveQueueForward,
     setTournamentQueue,
     setTournamentQueueMode,
-    getTournamentQueue
+    getTournamentQueue,
+    serverBaseUrl
   } = useContext(ApiContext)
   const theme = useTheme()
   const { enqueueSnackbar } = useSnackbar()
@@ -51,6 +63,59 @@ export function TournamentQueueDashboard () {
   const [judgeStatus, setJudgeStatus] = useState([] as TournamentQueueStatus[])
   const [slotNumber, setSlotNumber] = useState(-1)
   const [plan, setPlan] = useState([] as TournamentPlanDetails[])
+  const [live, setLive] = useState(null as LiveSlotView | null)
+  // how far the clock of the server is ahead of the clock of this device (ms), for the countdown of a run
+  const [serverOffset, setServerOffset] = useState(0)
+  // counts how often the connection to the server was opened (the sound that plays here is told again)
+  const [connection, setConnection] = useState(0)
+  // a sound desk is connected, but the sound is to be played on this device anyway
+  const [soundHere, setSoundHere] = useState(false)
+  // leaving the slot was asked for while not every judge has sent: wait for the confirmation
+  const [pendingMove, setPendingMove] = useState(null as { slotNumber?: number } | null)
+
+  // live states of the judge devices, pushed by the server (the polling below stays as fallback)
+  useEffect(() => {
+    setLive(null)
+    if (!tournamentId || typeof EventSource === 'undefined') return
+    const events = new EventSource(`${serverBaseUrl}/api/live/${tournamentId}/events?device=${deviceId}`)
+    events.onopen = () => setConnection((count) => count + 1)
+    events.onmessage = (event) => {
+      try {
+        const view = JSON.parse(event.data) as LiveSlotView
+        if (view.serverTime) setServerOffset(view.serverTime - Date.now())
+        setLive(view)
+      } catch (err) {
+        console.error(err)
+      }
+    }
+    return () => events.close()
+  }, [tournamentId])
+
+  // open | started (pink) | sent (green) | changed (orange) | error (red)
+  function getJudgeState (s: TournamentQueueStatus): JudgeState {
+    // the pushed view is only valid for the slot it was built for
+    const pushed = live && live.slotNumber === queue.slotNumber ? live.judges.find((j) => j.judgeId === s.judgeId) : undefined
+    return pushed?.state || s.state || (s.sent ? 'sent' : 'open')
+  }
+
+  // false only if the server knows that the judge device does not reach it
+  function isConnected (s: TournamentQueueStatus) {
+    const pushed = live && live.slotNumber === queue.slotNumber ? live.judges.find((j) => j.judgeId === s.judgeId) : undefined
+    return (pushed ? pushed.connected : s.connected) !== false
+  }
+
+  function getJudgeTitle (s: TournamentQueueStatus) {
+    return `${judgeStateLabels[getJudgeState(s)]}${isConnected(s) ? '' : ', nicht verbunden'}`
+  }
+
+  // judges of the current slot whose judgement is not stored on the server (everything but green),
+  // those who are entering or changing something first
+  function getOpenJudges () {
+    const untouched = (s: TournamentQueueStatus) => (getJudgeState(s) === 'open' ? 1 : 0)
+    return [...(judgeStatus || [])]
+      .filter((s) => s.judgeId && getJudgeState(s) !== 'sent')
+      .sort((a, b) => untouched(a) - untouched(b) || compareNatural(a.judgeId, b.judgeId))
+  }
 
   // poll for current queue judge status
   useInterval(
@@ -96,7 +161,41 @@ export function TournamentQueueDashboard () {
     fetchData().catch((err) => enqueueSnackbar(parseError(err), { variant: 'error' }))
   }, [tournamentId])
 
-  async function forward () {
+  // Leaving a slot that was started (somebody has entered or sent something) while not every judge has sent
+  // needs a confirmation. Untouched slots can be clicked through; nothing ever blocks (a device may be broken).
+  function needsConfirmation () {
+    const started = (judgeStatus || []).some((s) => s.judgeId && getJudgeState(s) !== 'open')
+    return started && getOpenJudges().length > 0
+  }
+
+  function forward () {
+    if (needsConfirmation()) {
+      setPendingMove({})
+    } else {
+      moveForward()
+    }
+  }
+
+  function jump (slotNumber: number) {
+    if (slotNumber !== queue.slotNumber && needsConfirmation()) {
+      setPendingMove({ slotNumber })
+    } else {
+      jumpToSlot(slotNumber)
+    }
+  }
+
+  function confirmPendingMove () {
+    const move = pendingMove
+    setPendingMove(null)
+    if (!move) return
+    if (move.slotNumber !== undefined) {
+      jumpToSlot(move.slotNumber)
+    } else {
+      moveForward()
+    }
+  }
+
+  async function moveForward () {
     await moveQueueForward(tournamentId)
     storeQueueAndSlotNumber(tournamentId)
   }
@@ -135,14 +234,32 @@ export function TournamentQueueDashboard () {
     queueElements: { p: 2, border: '1px dashed grey', borderRadius: 1 }
   }
 
+  // "not connected": a line from the top right to the bottom left across the element. It is drawn into the
+  // background, so nothing moves when a device loses or gets back its connection.
+  // read by screen readers, takes no room
+  const visuallyHidden = { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' } as const
+  const struckThrough = {
+    backgroundImage: 'linear-gradient(to bottom right, transparent calc(50% - 1px), currentColor calc(50% - 1px), currentColor calc(50% + 1px), transparent calc(50% + 1px))'
+  }
+
   const modes = {
     normal: 'Normal',
     pause: 'Pause für Alle',
     reset: 'Zeige Reset Screen'
   }
 
+  // a sound desk (/admin/sound on another notebook) is switched on: the sound plays there, unless asked otherwise
+  const soundDesk = (live?.sound?.desks ?? 0) > 0
+
   return (
     <Container>
+      <SoundDeckProvider
+        tournamentId={tournamentId}
+        remote={soundDesk && !soundHere}
+        playback={live?.sound?.playback ?? null}
+        serverOffset={serverOffset}
+        connection={connection}
+      >
       <form>
         <Typography variant={'h4'} sx={{ marginTop: '22px', textAlign: 'center' }}>
           Turnier Queue Dashboard
@@ -190,7 +307,7 @@ export function TournamentQueueDashboard () {
                   inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
                   onChange={(e) => setSlotNumber(parseInt(e.target.value))}
                 />
-                <Button sx={{ marginLeft: '10px' }} onClick={() => jumpToSlot(slotNumber)}>
+                <Button sx={{ marginLeft: '10px' }} onClick={() => jump(slotNumber)}>
                   Go
                 </Button>
               </ListItem>
@@ -249,6 +366,27 @@ export function TournamentQueueDashboard () {
           </Box>
         }
 
+        {tournamentId && queue.slotNumber !== undefined && (
+          <SlotSoundPanel
+            tournamentId={tournamentId}
+            slotNumber={queue.slotNumber}
+            run={live && live.slotNumber === queue.slotNumber ? live.run : null}
+            serverOffset={serverOffset}
+            note={
+              soundDesk
+                ? (
+                <span style={{ fontSize: '0.9em' }}>
+                  {soundHere ? 'Ton-Pult verbunden, der Ton läuft trotzdem auf diesem Gerät.' : 'Ton-Pult verbunden: der Ton läuft dort.'}
+                  <Button size="small" sx={{ marginLeft: '6px' }} onClick={() => setSoundHere(!soundHere)}>
+                    {soundHere ? 'Am Ton-Pult abspielen' : 'Hier abspielen'}
+                  </Button>
+                </span>
+                  )
+                : undefined
+            }
+          />
+        )}
+
         <Box
           component="div"
           sx={{ ...classes.queueElements, marginBottom: '10px', borderColor: theme.palette.primary.main }}
@@ -272,17 +410,20 @@ export function TournamentQueueDashboard () {
                 component="span"
                 sx={{ textAlign: 'center', justifyItems: 'center', minWidth: '40px', padding: '5px', margin: '5px', whiteSpace: 'nowrap' }}
                 style={{
-                  backgroundColor: s.sent ? theme.palette.success.main : theme.palette.primary.main,
-                  color: theme.palette.primary.contrastText,
-                  ...classes.queueElements
+                  ...judgeStateColors(getJudgeState(s), theme.palette),
+                  ...classes.queueElements,
+                  ...(isConnected(s) ? {} : struckThrough),
+                  opacity: isConnected(s) ? 1 : 0.5
                 }}
+                title={getJudgeTitle(s)}
               >
+                {!isConnected(s) && <span style={visuallyHidden}>nicht verbunden: </span>}
                 {admin
                   ? (
                   <Link
                     target={'_blank'}
                     to={`/judging/start?tournamentName=${getTournamentName(tournamentId)}&id=${s.judgeId}&admin=true`}
-                    style={{ color: theme.palette.primary.contrastText, textDecoration: 'none' }}
+                    style={{ color: 'inherit', textDecoration: 'none' }}
                   >
                     {s.judgeId} {s.criteriaName}
                   </Link>
@@ -295,8 +436,58 @@ export function TournamentQueueDashboard () {
             </div>
 
           </Stack>
+          <Stack direction="row" flexWrap="wrap" justifyContent="center" gap={2} sx={{ marginBottom: '10px', fontSize: '0.8em' }}>
+            {(Object.keys(judgeStateLabels) as JudgeState[]).map((state) => (
+              <span key={state} style={{ whiteSpace: 'nowrap' }}>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    display: 'inline-block',
+                    width: '0.9em',
+                    height: '0.9em',
+                    borderRadius: '2px',
+                    marginRight: '5px',
+                    verticalAlign: 'middle',
+                    backgroundColor: judgeStateColors(state, theme.palette).backgroundColor
+                  }}
+                />
+                {judgeStateLabels[state]}
+              </span>
+            ))}
+            <span style={{ whiteSpace: 'nowrap' }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  display: 'inline-block',
+                  width: '0.9em',
+                  height: '0.9em',
+                  borderRadius: '2px',
+                  marginRight: '5px',
+                  verticalAlign: 'middle',
+                  border: '1px solid currentColor',
+                  boxSizing: 'border-box',
+                  opacity: 0.6,
+                  ...struckThrough
+                }}
+              />
+              nicht verbunden
+            </span>
+          </Stack>
           <TournamentPlanItems items={plan.filter((p) => p.slotNumber === queue.slotNumber)} />
         </Box>
+
+        {tournamentId && queue.slotNumber !== undefined && (
+          <NewRecordsPanel
+            tournamentId={tournamentId}
+            slotNumber={queue.slotNumber}
+            all={!!admin}
+            celebration={live?.celebration ?? null}
+            celebrated={live?.celebrated}
+            serverOffset={serverOffset}
+          />
+        )}
+
+        {tournamentId && <JingleBoard open={false} />}
 
         <Box component="div" sx={{ ...classes.queueElements, marginBottom: '10px' }}>
           <h2>Nächste</h2>
@@ -305,6 +496,45 @@ export function TournamentQueueDashboard () {
           />
         </Box>
       </form>
+
+      <Dialog open={pendingMove !== null} onClose={() => setPendingMove(null)}>
+        <DialogTitle>Noch nicht alle haben gesendet</DialogTitle>
+        <DialogContent>
+          <table>
+            <tbody>
+              {getOpenJudges().map((s) => (
+                <tr key={s.judgeId}>
+                  <td style={{ paddingRight: '10px' }}>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        display: 'inline-block',
+                        width: '0.9em',
+                        height: '0.9em',
+                        borderRadius: '2px',
+                        verticalAlign: 'middle',
+                        backgroundColor: judgeStateColors(getJudgeState(s), theme.palette).backgroundColor
+                      }}
+                    />
+                  </td>
+                  <td style={{ paddingRight: '14px', fontWeight: 700 }}>{s.judgeId}</td>
+                  <td style={{ paddingRight: '14px' }}>{s.judgeName}</td>
+                  <td>{getJudgeTitle(s)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </DialogContent>
+        <DialogActions>
+          <Button variant="contained" autoFocus onClick={() => setPendingMove(null)}>
+            Im Slot bleiben
+          </Button>
+          <Button color="warning" onClick={confirmPendingMove}>
+            Trotzdem {pendingMove?.slotNumber !== undefined ? `zu Slot ${pendingMove.slotNumber}` : 'weiter'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+      </SoundDeckProvider>
     </Container>
   )
 }

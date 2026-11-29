@@ -19,7 +19,7 @@ tournamentController
   })
   .get('/:tournamentId/queue', inputValidation.validate, (ctx) => {
     if (ctx.query.judgeId) {
-      return respondWith(ctx, () => applicationContext.tournament.getCurrentTournamentQueueForJudge(ctx.params.tournamentId, ctx.query.judgeId as string))
+      return respondWith(ctx, () => applicationContext.tournament.getCurrentTournamentQueueForJudge(ctx.params.tournamentId, ctx.query.judgeId as string, ctx.query.viewer === 'true'))
     }
     return respondWith(ctx, () => applicationContext.tournament.getCurrentTournamentQueue(ctx.params.tournamentId))
   })

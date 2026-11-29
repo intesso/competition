@@ -43,6 +43,12 @@ export interface AppProps {
 
 export type InputType = 'button' | 'slider';
 
+// handed to the input screens (Outlet context)
+export interface JudgingOutletContext {
+  // interim state the server holds for the judgement of the current queue slot
+  live: { performanceId: string, criteriaId: string, rev: string | null } | null
+}
+
 export function JudgingApp ({ children }: AppProps) {
   const {
     getTournamentQueueForJudge,
@@ -73,6 +79,7 @@ export function JudgingApp ({ children }: AppProps) {
   const [location, setLocation] = useState(null as Location | null)
   const criteriaId = searchParams.get('criteriaId')
   const [criteria, setCriteria] = useState(null as Criteria | null)
+  const [live, setLive] = useState(null as JudgingOutletContext['live'])
 
   function getJudgeId () {
     return judgeId || tournamentJudgeId || ''
@@ -88,7 +95,7 @@ export function JudgingApp ({ children }: AppProps) {
     () => {
       async function getCurrentQueue () {
         if (tournamentId && judgeId) {
-          return await getTournamentQueueForJudge(tournamentId, judgeId)
+          return await getTournamentQueueForJudge(tournamentId, judgeId, !!isAdmin)
         }
         return null
       }
@@ -96,6 +103,15 @@ export function JudgingApp ({ children }: AppProps) {
       getCurrentQueue()
         .then((queue) => {
           console.log('interval')
+          // only servers with the live module answer with `live`
+          const nextLive = queue && queue.live
+            ? { performanceId: queue.query.performanceId, criteriaId: queue.query.criteriaId, rev: queue.live.rev }
+            : null
+          setLive((prev) =>
+            prev?.performanceId === nextLive?.performanceId && prev?.criteriaId === nextLive?.criteriaId && prev?.rev === nextLive?.rev
+              ? prev
+              : nextLive
+          )
           const nothingPath = '/judging/nothing'
           if (!queue) {
             if (window.location.pathname !== nothingPath) {
@@ -293,7 +309,7 @@ export function JudgingApp ({ children }: AppProps) {
       </AppBar>
 
       {children}
-      <Outlet />
+      <Outlet context={{ live } as JudgingOutletContext} />
     </>
   )
 }

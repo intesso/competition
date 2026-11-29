@@ -26,6 +26,9 @@ npm start
 ```sh
 # creates database schema, inserts masterdata, updates db
 npm run generate:dbddl
+# brings an existing database up to date without dropping it: new tables and columns, master data from
+# master-data/*.csv (updated by id, nothing deleted) and the Swiss records. Safe to run again.
+npm run db:update
 # creates typescript types generated from db schema
 npm run generate:dbtypes
 # inserts test data (postman collection)
@@ -36,7 +39,7 @@ npm run test:integration
 
 ## edit / test
 
-- node-red (engine) is running at: http://localhost:8082/red
+- the calculation engine runs in-process (src/calculation/engine.ts), see test/golden-master
 - backend at http://localhost:8080
 - frontend (see: frontend [README.md](../frontend/README.md) )
 - frontend in production modus: at http://localhost:8080/admin/overview

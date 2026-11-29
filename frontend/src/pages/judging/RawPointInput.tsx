@@ -1,5 +1,5 @@
 import { Button, Container, Grid, Slider, Stack } from '@mui/material'
-import { SyntheticEvent, useContext, useEffect, useState } from 'react'
+import { CSSProperties, useContext, useEffect, useRef, useState } from 'react'
 import { useLocalStorage } from 'usehooks-ts'
 import { ApiContext } from '../../contexts/ApiContext'
 import {
@@ -7,20 +7,48 @@ import {
   Performance,
   RawPoint,
   SubCriteriaValue,
+  SubCriteriaValueProps,
   TournamentPerson,
   UiPositionSubCriteriaValue
 } from '../../contexts/ApiContextInterface'
 import { DateTime } from 'luxon'
-import { useSearchParams } from 'react-router-dom'
+import { useOutletContext, useSearchParams } from 'react-router-dom'
 import { useSnackbar } from 'notistack'
 import { parseError } from '../../lib/common'
-import { InputType } from './JudgingApp'
+import { InputType, JudgingOutletContext } from './JudgingApp'
+import { finishedToJudgeState, JUDGE_STATE_PINK } from '../../lib/judgeState'
+import { useLiveJudgeState } from '../../hooks/useLiveJudgeState'
 
 export interface RawPointInputProps {
   layout: string
 }
 
+const colHeight = 142
+
+// One instance per judgement (judge + performance + criteria): when the queue moves to another slot,
+// the screen starts again with the stored values of exactly that judgement, never with those of the previous one.
 export function RawPointInput ({ layout }: RawPointInputProps) {
+  const [searchParams] = useSearchParams()
+  const judgeId = searchParams.get('judgeId') || searchParams.get('id')
+  const key = `${judgeId}_${searchParams.get('performanceId')}_${searchParams.get('criteriaId')}`
+  return <JudgementInput key={key} layout={layout} />
+}
+
+function hasValues (value: UiPositionSubCriteriaValue | null | undefined) {
+  return !!value && Object.keys(value).length > 0
+}
+
+function readStoredValues (key: string): UiPositionSubCriteriaValue | null {
+  try {
+    const stored = window.localStorage.getItem(key)
+    const parsed = stored ? JSON.parse(stored) : null
+    return hasValues(parsed) ? parsed : null
+  } catch (err) {
+    return null
+  }
+}
+
+function JudgementInput ({ layout }: RawPointInputProps) {
   const { getPerformance, getTournamentJudge, getCriteria, addRawPoint, getRawPointForJudge } =
     useContext(ApiContext)
   const { enqueueSnackbar } = useSnackbar()
@@ -36,52 +64,56 @@ export function RawPointInput ({ layout }: RawPointInputProps) {
   const performanceId = searchParams.get('performanceId')
   const [performance, setPerformance] = useState(null as Performance | null)
   const criteriaId = searchParams.get('criteriaId')
+  // every judgement is kept on the device, so it can be shown and sent again when the queue goes back to its slot
   const subCriteriaKey = `subCriteria_${judgeId}_${performanceId}_${criteriaId}`
-  const [subCriteria, setSubCriteria] = useLocalStorage<SubCriteriaValue>(subCriteriaKey, {})
+  const [subCriteria, setSubCriteria] = useLocalStorage<UiPositionSubCriteriaValue>(subCriteriaKey, {})
   const finishedKey = `finished_${judgeId}_${performanceId}_${criteriaId}`
   const [finished, setFinished] = useLocalStorage<string>(finishedKey, '')
-  const [fns, setFns] = useState({} as SelectFn)
+  // true as soon as the values of this judgement are on screen (stored on the device or the start values of the criteria)
+  const [loaded, setLoaded] = useState(() => readStoredValues(subCriteriaKey) !== null)
+  // the page can be scrolled (small screens): a touch may then be the start of a scroll gesture
+  const [scrollable, setScrollable] = useState(false)
+  const outletContext = useOutletContext<JudgingOutletContext | undefined>()
+
+  // The newest values, independent of rendering: several touches can arrive before the screen is drawn again.
+  const valuesRef = useRef(subCriteria)
+  valuesRef.current = subCriteria
+  const finishedRef = useRef(finished)
+  finishedRef.current = finished
+  // button that was touched last (REMOVE takes one off there)
+  const selectedRef = useRef('')
+  // touches that counted, by pointer (to take a count back when the browser turns the touch into scrolling)
+  const countedPointers = useRef(new Map<number, string>())
 
   useEffect(() => {
+    let cancelled = false
     const fetchData = async () => {
-      if (tournamentId && performanceId) {
-        setPerformance(await getPerformance(tournamentId, performanceId))
-      }
-      if (criteriaId) {
-        // try read from localStorage (previously visited page)
-        const storedFinishedString = localStorage.getItem(finishedKey)
-        if (storedFinishedString) {
-          const storedFinished = JSON.parse(storedFinishedString)
-          setFinished(storedFinished)
-        }
-
-        const storedSubCriteriaString = localStorage.getItem(subCriteriaKey)
-        if (storedSubCriteriaString) {
-          const storedSubCriteria = JSON.parse(storedSubCriteriaString)
-          setSubCriteria(storedSubCriteria)
-        } else {
-          // fetch criteria from server
-          const c = await getCriteria(criteriaId)
-          console.log('criteria', c)
-          if (c) {
-            console.log('criteriaDefinitionToSubCriteria(c)', criteriaDefinitionToSubCriteria(c))
-            setSubCriteria(criteriaDefinitionToSubCriteria(c))
-          }
+      if (criteriaId && readStoredValues(subCriteriaKey) === null) {
+        // nothing stored for this judgement yet: start values from the criteria definition
+        const c = await getCriteria(criteriaId)
+        if (c && !cancelled) {
+          setValues(criteriaDefinitionToSubCriteria(c))
+          setLoaded(true)
         }
       }
       // read rawpoints from server when admin
       if (admin && performanceId && judgeId && criteriaId) {
         const rawPoint = await getRawPointForJudge(performanceId, judgeId, criteriaId)
-        if (rawPoint && rawPoint.subCriteriaPoints) {
-          const subCriteriaPoints = rawPoint.subCriteriaPoints
-          if (subCriteriaPoints) {
-            setSubCriteria(subCriteriaToUiPositionSubCriteria(rawPoint.subCriteriaPoints))
-          }
+        if (!cancelled && rawPoint && rawPoint.subCriteriaPoints) {
+          setValues(subCriteriaToUiPositionSubCriteria(rawPoint.subCriteriaPoints))
+          setLoaded(true)
         }
+      }
+      if (tournamentId && performanceId) {
+        const p = await getPerformance(tournamentId, performanceId)
+        if (!cancelled) setPerformance(p)
       }
     }
     fetchData().catch((err) => enqueueSnackbar(parseError(err), { variant: 'error' }))
-  }, [tournamentId, performanceId, criteriaId, judgeId, admin])
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     const fetchData = async () => {
@@ -91,11 +123,22 @@ export function RawPointInput ({ layout }: RawPointInputProps) {
     }
     fetchData().catch((err) => enqueueSnackbar(parseError(err), { variant: 'error' }))
   }, [performance])
+
+  useEffect(() => {
+    const check = () => {
+      const page = document.scrollingElement || document.documentElement
+      setScrollable(page.scrollHeight > page.clientHeight + 1)
+    }
+    check()
+    window.addEventListener('resize', check)
+    return () => window.removeEventListener('resize', check)
+  }, [layout, inputType, loaded])
+
   function criteriaDefinitionToSubCriteria (c: Criteria) {
     return Object.entries(c.subCriteriaDefinition).reduce((memo, [, value]) => {
       memo[value.uiPosition] = { ...value, value: value.rangeStart }
       return memo
-    }, {} as SubCriteriaValue)
+    }, {} as UiPositionSubCriteriaValue)
   }
 
   function subCriteriaToUiPositionSubCriteria (subCriteriaPoints: SubCriteriaValue) {
@@ -105,14 +148,74 @@ export function RawPointInput ({ layout }: RawPointInputProps) {
     }, {} as UiPositionSubCriteriaValue)
   }
 
-  function checkChangesAfterSubmit () {
-    if (finished === 'success') {
-      setFinished('changes')
+  // writes to localStorage right away, the screen follows
+  function setValues (values: UiPositionSubCriteriaValue) {
+    valuesRef.current = values
+    setSubCriteria(values)
+  }
+
+  function setFinishedState (state: string) {
+    finishedRef.current = state
+    setFinished(state)
+  }
+
+  // first input: 'started' (pink), input after a successful submit: 'changes' (orange)
+  function markChanged () {
+    const current = finishedRef.current
+    if (current === 'success') {
+      setFinishedState('changes')
+    } else if (!current) {
+      setFinishedState('started')
     }
   }
 
-  function registerFns (fns: SelectFn) {
-    setFns(fns)
+  // +1 / -1 step on one button, within its range. Returns true if the value changed.
+  function changeValue (uiPosition: string, direction: 1 | -1) {
+    const item = valuesRef.current[uiPosition]
+    if (!loaded || !item) return false
+    if (direction === 1 ? item.value >= item.rangeEnd : item.value <= item.rangeStart) return false
+    setValues({ ...valuesRef.current, [uiPosition]: { ...item, value: item.value + direction * item.step } })
+    markChanged()
+    return true
+  }
+
+  function updateValue (uiPosition: string, value: number) {
+    const item = valuesRef.current[uiPosition]
+    if (!loaded || !item) return
+    selectedRef.current = uiPosition
+    if (item.value === value) return
+    setValues({ ...valuesRef.current, [uiPosition]: { ...item, value } })
+    markChanged()
+  }
+
+  // A touch on a button. Counted when the finger touches down (not when it lifts): a finger that slides a little,
+  // a second finger that is already down or a long press all still count.
+  function handleTap (uiPosition: string, pointerId?: number) {
+    selectedRef.current = uiPosition
+    if (inputType !== 'button') return
+    const counted = changeValue(uiPosition, 1)
+    if (counted && pointerId !== undefined) {
+      countedPointers.current.set(pointerId, uiPosition)
+    }
+  }
+
+  function handleTapEnd (pointerId: number) {
+    countedPointers.current.delete(pointerId)
+  }
+
+  // Only on pages that scroll (small screens): the browser took the touch over to scroll, so it was not an input.
+  function handleTapCancelled (pointerId: number) {
+    const uiPosition = countedPointers.current.get(pointerId)
+    countedPointers.current.delete(pointerId)
+    if (uiPosition && scrollable) {
+      changeValue(uiPosition, -1)
+    }
+  }
+
+  function handleRemove () {
+    if (selectedRef.current) {
+      changeValue(selectedRef.current, -1)
+    }
   }
 
   function getJudgeId () {
@@ -124,14 +227,20 @@ export function RawPointInput ({ layout }: RawPointInputProps) {
   }
 
   async function handleSend () {
+    const values = valuesRef.current
+    if (!hasValues(values)) {
+      enqueueSnackbar('Die Wertung ist noch nicht geladen', { variant: 'error' })
+      return
+    }
     if (performanceId && getJudgeId() && criteriaId) {
+      const sentValues = JSON.stringify(values)
       const rawPoint: RawPoint = {
         performanceId,
         tournamentJudgeId: tournamentJudgeId || undefined,
         criteriaId,
         judgeId: getJudgeId(),
         judgeName: getJudgeName(),
-        subCriteriaPoints: Object.entries(subCriteria).reduce((memo, [, value]) => {
+        subCriteriaPoints: Object.entries(values).reduce((memo, [, value]) => {
           memo[value.subCriteriaName] = value
           return memo
         }, {} as SubCriteriaValue),
@@ -139,11 +248,12 @@ export function RawPointInput ({ layout }: RawPointInputProps) {
       }
       addRawPoint(rawPoint)
         .then(() => {
-          setFinished('success')
+          // inputs made while the request was on its way are not part of what was sent
+          setFinishedState(JSON.stringify(valuesRef.current) === sentValues ? 'success' : 'changes')
           enqueueSnackbar('Done', { variant: 'success', autoHideDuration: 5000 })
         })
         .catch((err) => {
-          setFinished('error')
+          setFinishedState('error')
           enqueueSnackbar(parseError(err), { variant: 'error', autoHideDuration: 10000 })
         })
     } else {
@@ -152,6 +262,24 @@ export function RawPointInput ({ layout }: RawPointInputProps) {
       enqueueSnackbar(msg, { variant: 'error' })
     }
   }
+
+  // report the interim state to the server (queue dashboard, live display); not in admin mode,
+  // where the values of the judge are only looked at
+  const serverLive = outletContext?.live
+  useLiveJudgeState({
+    enabled: !admin && loaded,
+    tournamentId,
+    performanceId,
+    criteriaId,
+    judgeId: getJudgeId(),
+    judgeName: getJudgeName(),
+    state: finishedToJudgeState(finished),
+    subCriteria,
+    serverRev:
+      serverLive && serverLive.performanceId === performanceId && serverLive.criteriaId === criteriaId
+        ? serverLive.rev
+        : undefined
+  })
 
   function getSubmitButtonColor () {
     switch (finished) {
@@ -166,319 +294,228 @@ export function RawPointInput ({ layout }: RawPointInputProps) {
     }
   }
 
-  const colHeight = 142
-
   const styledButton = {
     width: '100%',
     minHeight: `${colHeight}px`
   }
 
-  interface InstantButtonProps {
-    uiPosition: string
-    cols?: number
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    buttonStyle?: any
-    inputType?: InputType
-    onSelect: (fn: SelectFn) => void
+  // pink as soon as something is entered for this judgement, then the usual colors (green sent, orange changed, red error)
+  function getSubmitButtonStyle () {
+    return finished === 'started' ? { ...styledButton, backgroundColor: JUDGE_STATE_PINK, color: '#000000' } : styledButton
   }
 
-  interface SelectFn {
-    updateValue: (value: number) => void
-    incrementValue: () => void
-    decrementValue: () => void
-  }
-
-  function InstantButton ({ uiPosition, cols = 4, buttonStyle = styledButton, onSelect }: InstantButtonProps) {
-    function updateValue (value: number) {
-      checkChangesAfterSubmit()
-      setSubCriteria((prevValue) => {
-        prevValue[uiPosition].value = value
-        return { ...prevValue }
-      })
-    }
-
-    function incrementValue () {
-      checkChangesAfterSubmit()
-      setSubCriteria((prevValue) => {
-        if (prevValue[uiPosition].value < prevValue[uiPosition].rangeEnd) {
-          prevValue[uiPosition].value += prevValue[uiPosition].step
-          return { ...prevValue }
-        } else {
-          return prevValue
-        }
-      })
-    }
-
-    function decrementValue () {
-      checkChangesAfterSubmit()
-      setSubCriteria((prevValue) => {
-        if (prevValue[uiPosition].value > prevValue[uiPosition].rangeStart) {
-          prevValue[uiPosition].value -= prevValue[uiPosition].step
-          return { ...prevValue }
-        } else {
-          return prevValue
-        }
-      })
-    }
-
-    function isDisabled () {
-      return !subCriteria[uiPosition] || subCriteria[uiPosition].rangeEnd === 0
-    }
-
-    function handleSliderChange (event: Event | SyntheticEvent<Element, Event>, newValue: number | number[]) {
-      event.preventDefault()
-      event.stopPropagation()
-      checkChangesAfterSubmit()
-      setSubCriteria((prevValue) => {
-        prevValue[uiPosition].value = newValue as number
-        return { ...prevValue }
-      })
-    }
-
+  function inputButton (uiPosition: string, options: { cols?: number, rows?: number } = {}) {
     return (
-      <Grid item xs={12} sm={cols}>
-        {inputType === 'button'
-        // button
-          ? (
-          <Button
-            className="raw-point-button"
-            disabled={isDisabled()}
-            style={buttonStyle}
-            variant="outlined"
-            onClick={() => {
-              incrementValue()
-              onSelect({
-                incrementValue,
-                decrementValue,
-                updateValue
-              })
-            }}
-          >
-            <Stack direction="column" justifyContent="space-between" alignItems="center" spacing={4}>
-              <div style={{ fontSize: '1.4em', fontWeight: '700' }}>
-                {subCriteria[uiPosition]?.subCriteriaDescription}
-              </div>
-              <div style={{ fontSize: '1em' }}>
-                {isDisabled() ? '' : 'Anzahl '}
-                {subCriteria[uiPosition]?.value}
-              </div>
-            </Stack>
-          </Button>
-            )
-        // slider
-          : (
-              subCriteria[uiPosition]
-                ? (
-                <Button
-                className="raw-point-button"
-                disabled={isDisabled()}
-                style={buttonStyle}
-                variant="outlined"
-                onClick={() => {
-                  onSelect({
-                    incrementValue,
-                    decrementValue,
-                    updateValue
-                  })
-                }}
-              >
-              <Stack direction="column" justifyContent="space-between" alignItems="center" spacing={4} width='100%'>
-                <div style={{ fontSize: '1.4em', fontWeight: '700' }}>
-                  {subCriteria[uiPosition]?.subCriteriaDescription}
-                </div>
-                  <Slider
-                  sx={{ width: '90%' }}
-                    aria-label="Value"
-                    defaultValue={subCriteria[uiPosition].value}
-                    disableSwap={true}
-                    onChangeCommitted={(event, newValue) => {
-                      handleSliderChange(event, newValue)
-                      onSelect({
-                        incrementValue,
-                        decrementValue,
-                        updateValue
-                      })
-                    }}
-                    valueLabelDisplay="on"
-                    step={subCriteria[uiPosition].step}
-                    marks={subCriteria[uiPosition].step > 1}
-                    min={subCriteria[uiPosition].rangeStart}
-                    max={subCriteria[uiPosition].rangeEnd}
-                  />
-              </Stack>
-              </Button>
-                  )
-                  // disabled (placeholder) button
-                : (
-                <Button
-                className="raw-point-button"
-                disabled={isDisabled()}
-                style={buttonStyle}
-                variant="outlined"
-                onClick={() => {
-                  onSelect({
-                    incrementValue,
-                    decrementValue,
-                    updateValue
-                  })
-                }}
-              ></Button>
-                  )
-            )}
-      </Grid>
+      <InputButton
+        uiPosition={uiPosition}
+        cols={options.cols}
+        minHeight={(options.rows || 1) * colHeight}
+        item={loaded ? subCriteria[uiPosition] : undefined}
+        inputType={inputType}
+        // nothing to scroll: the whole touch belongs to the button
+        touchAction={scrollable ? 'manipulation' : 'none'}
+        onTap={handleTap}
+        onTapEnd={handleTapEnd}
+        onTapCancelled={handleTapCancelled}
+        onValue={updateValue}
+      />
     )
   }
 
-  function ButtonLayout ({ layout }: RawPointInputProps) {
-    switch (layout) {
-      case '3x3':
-        return <Layout1 />
-      case '3x2':
-        return <Layout2 />
-      case '1-3x1':
-        return <Layout3 />
-      default:
-        return <Layout1 />
-    }
-  }
+  const actions = (
+    <Grid item xs={12} sm={4}>
+      <Stack sx={{ flexGrow: 1 }} direction={{ xs: 'row', sm: 'row' }} spacing={{ xs: 2, sm: 2, md: 2 }}>
+        <Button
+          style={{ ...styledButton, ...noTouchSideEffects, touchAction: scrollable ? 'manipulation' : 'none' }}
+          variant="contained"
+          color="secondary"
+          onPointerDown={(event) => {
+            if (isPrimaryPointer(event)) handleRemove()
+          }}
+          onClick={(event) => {
+            // keyboard
+            if (event.detail === 0) handleRemove()
+          }}
+          onContextMenu={(event) => event.preventDefault()}
+        >
+          REMOVE
+        </Button>
+        <Button style={getSubmitButtonStyle()} variant="contained" color={getSubmitButtonColor()} onClick={handleSend}>
+          SUBMIT
+        </Button>
+      </Stack>
+    </Grid>
+  )
 
   const classes = {
     root: { marginTop: '0px' }
   }
 
-  function Layout1 () {
-    return (
-      <Container>
-        <Grid container spacing={2} sx={classes.root}>
-          {/* 1. row */}
-          <InstantButton uiPosition="1" onSelect={registerFns} />
-          <InstantButton uiPosition="2" onSelect={registerFns} />
-          <InstantButton uiPosition="3" onSelect={registerFns} />
+  switch (layout) {
+    case '3x2':
+      return (
+        <Container>
+          <Grid container spacing={2} sx={classes.root}>
+            {/* 1. row */}
+            {inputButton('1', { rows: 2 })}
+            {inputButton('2', { rows: 2 })}
+            {inputButton('3', { rows: 2 })}
 
-          {/* 2. row */}
-          <InstantButton uiPosition="4" onSelect={registerFns} />
-          <InstantButton uiPosition="5" onSelect={registerFns} />
-          <InstantButton uiPosition="6" onSelect={registerFns} />
-
-          {/* 3. row */}
-          <InstantButton uiPosition="7" onSelect={registerFns} />
-          <Grid item xs={12} sm={4}>
-            <Stack sx={{ flexGrow: 1 }} direction={{ xs: 'row', sm: 'row' }} spacing={{ xs: 2, sm: 2, md: 2 }}>
-              <Button
-                style={styledButton}
-                variant="contained"
-                color="secondary"
-                onClick={() => {
-                  fns.decrementValue()
-                }}
-              >
-                REMOVE
-              </Button>
-              <Button style={styledButton} variant="contained" color={getSubmitButtonColor()} onClick={handleSend}>
-                SUBMIT
-              </Button>
-            </Stack>
+            {/* 2. row */}
+            {inputButton('7')}
+            {actions}
+            {inputButton('9')}
           </Grid>
-          <InstantButton uiPosition="9" onSelect={registerFns} />
-        </Grid>
-      </Container>
+        </Container>
+      )
+    case '1-3x1':
+      return (
+        <Container>
+          <Grid container spacing={2} sx={classes.root}>
+            {/* 1. row */}
+            {inputButton('1', { cols: 12, rows: 2 })}
+
+            {/* 2. row */}
+            {inputButton('2')}
+            {actions}
+            {inputButton('3')}
+          </Grid>
+        </Container>
+      )
+    case '3x3':
+    default:
+      return (
+        <Container>
+          <Grid container spacing={2} sx={classes.root}>
+            {/* 1. row */}
+            {inputButton('1')}
+            {inputButton('2')}
+            {inputButton('3')}
+
+            {/* 2. row */}
+            {inputButton('4')}
+            {inputButton('5')}
+            {inputButton('6')}
+
+            {/* 3. row */}
+            {inputButton('7')}
+            {actions}
+            {inputButton('9')}
+          </Grid>
+        </Container>
+      )
+  }
+}
+
+// no text selection, long-press menu or tap highlight on the input buttons
+const noTouchSideEffects: CSSProperties = {
+  userSelect: 'none',
+  WebkitUserSelect: 'none',
+  WebkitTouchCallout: 'none',
+  WebkitTapHighlightColor: 'transparent'
+}
+
+function isPrimaryPointer (event: { pointerType: string, button: number }) {
+  return event.pointerType !== 'mouse' || event.button === 0
+}
+
+interface InputButtonProps {
+  uiPosition: string
+  cols?: number
+  minHeight: number
+  item?: SubCriteriaValueProps
+  inputType: InputType
+  touchAction: 'none' | 'manipulation'
+  onTap: (uiPosition: string, pointerId?: number) => void
+  onTapEnd: (pointerId: number) => void
+  onTapCancelled: (pointerId: number) => void
+  onValue: (uiPosition: string, value: number) => void
+}
+
+// One input field of a layout. Defined outside of the screen component on purpose: the buttons stay in place
+// while the values change (they are not rebuilt on every input).
+function InputButton ({ uiPosition, cols = 4, minHeight, item, inputType, touchAction, onTap, onTapEnd, onTapCancelled, onValue }: InputButtonProps) {
+  const disabled = !item || item.rangeEnd === 0
+  const buttonStyle: CSSProperties = { width: '100%', minHeight: `${minHeight}px`, ...noTouchSideEffects }
+
+  if (inputType === 'button') {
+    return (
+      <Grid item xs={12} sm={cols}>
+        <Button
+          className="raw-point-button"
+          disabled={disabled}
+          style={{ ...buttonStyle, touchAction }}
+          variant="outlined"
+          onPointerDown={(event) => {
+            if (isPrimaryPointer(event)) onTap(uiPosition, event.pointerId)
+          }}
+          onPointerUp={(event) => onTapEnd(event.pointerId)}
+          onPointerCancel={(event) => onTapCancelled(event.pointerId)}
+          onClick={(event) => {
+            // touches and mouse are counted on pointer down; a click without a pointer comes from the keyboard
+            if (event.detail === 0) onTap(uiPosition)
+          }}
+          onContextMenu={(event) => event.preventDefault()}
+        >
+          <Stack direction="column" justifyContent="space-between" alignItems="center" spacing={4}>
+            <div style={{ fontSize: '1.4em', fontWeight: '700' }}>{item?.subCriteriaDescription}</div>
+            <div style={{ fontSize: '1em' }}>
+              {disabled ? '' : 'Anzahl '}
+              {item?.value}
+            </div>
+          </Stack>
+        </Button>
+      </Grid>
     )
   }
 
-  function Layout2 () {
-    return (
-      <Container>
-        <Grid container spacing={2} sx={classes.root}>
-          {/* 1. row */}
-          <InstantButton
-            uiPosition="1"
-            buttonStyle={{
-              width: '100%',
-              minHeight: `${2 * colHeight}px`
-            }}
-            onSelect={registerFns}
-          />
-          <InstantButton
-            uiPosition="2"
-            buttonStyle={{
-              width: '100%',
-              minHeight: `${2 * colHeight}px`
-            }}
-            onSelect={registerFns}
-          />
-          <InstantButton
-            uiPosition="3"
-            buttonStyle={{
-              width: '100%',
-              minHeight: `${2 * colHeight}px`
-            }}
-            onSelect={registerFns}
-          />
+  // slider: the button only selects the field (for REMOVE), the slider sets the value
+  return (
+    <Grid item xs={12} sm={cols}>
+      <Button
+        className="raw-point-button"
+        disabled={disabled}
+        style={buttonStyle}
+        variant="outlined"
+        onPointerDown={(event) => {
+          if (isPrimaryPointer(event)) onTap(uiPosition)
+        }}
+        onClick={(event) => {
+          if (event.detail === 0) onTap(uiPosition)
+        }}
+      >
+        {item && (
+          <Stack direction="column" justifyContent="space-between" alignItems="center" spacing={4} width="100%">
+            <div style={{ fontSize: '1.4em', fontWeight: '700' }}>{item.subCriteriaDescription}</div>
+            <ValueSlider item={item} onValue={(value) => onValue(uiPosition, value)} />
+          </Stack>
+        )}
+      </Button>
+    </Grid>
+  )
+}
 
-          {/* 2. row */}
-          <InstantButton uiPosition="7" onSelect={registerFns} />
-          <Grid item xs={12} sm={4}>
-            <Stack sx={{ flexGrow: 1 }} direction={{ xs: 'row', sm: 'row' }} spacing={{ xs: 2, sm: 2, md: 2 }}>
-              <Button
-                style={styledButton}
-                variant="contained"
-                color="secondary"
-                onClick={() => {
-                  fns.decrementValue()
-                }}
-              >
-                REMOVE
-              </Button>
-              <Button style={styledButton} variant="contained" color={getSubmitButtonColor()} onClick={handleSend}>
-                SUBMIT
-              </Button>
-            </Stack>
-          </Grid>
-          <InstantButton uiPosition="9" onSelect={registerFns} />
-        </Grid>
-      </Container>
-    )
-  }
-
-  function Layout3 () {
-    return (
-      <Container>
-        <Grid container spacing={2} sx={classes.root}>
-          {/* 1. row */}
-          <InstantButton
-            uiPosition="1"
-            cols={12}
-            buttonStyle={{
-              width: '100%',
-              minHeight: `${2 * colHeight}px`
-            }}
-            onSelect={registerFns}
-          />
-
-          {/* 2. row */}
-          <InstantButton uiPosition="2" onSelect={registerFns} />
-          <Grid item xs={12} sm={4}>
-            <Stack sx={{ flexGrow: 1 }} direction={{ xs: 'row', sm: 'row' }} spacing={{ xs: 2, sm: 2, md: 2 }}>
-              <Button
-                style={styledButton}
-                variant="contained"
-                color="secondary"
-                onClick={() => {
-                  fns.decrementValue()
-                }}
-              >
-                REMOVE
-              </Button>
-              <Button style={styledButton} variant="contained" color={getSubmitButtonColor()} onClick={handleSend}>
-                SUBMIT
-              </Button>
-            </Stack>
-          </Grid>
-          <InstantButton uiPosition="3" onSelect={registerFns} />
-        </Grid>
-      </Container>
-    )
-  }
-
-  return ButtonLayout({ layout })
+function ValueSlider ({ item, onValue }: { item: SubCriteriaValueProps, onValue: (value: number) => void }) {
+  // while dragging only the slider itself is drawn again; the value is taken over when the finger lifts
+  const [dragValue, setDragValue] = useState(null as number | null)
+  return (
+    <Slider
+      sx={{ width: '90%' }}
+      aria-label="Value"
+      value={dragValue ?? item.value}
+      disableSwap={true}
+      onChange={(event, newValue) => setDragValue(newValue as number)}
+      onChangeCommitted={(event, newValue) => {
+        event.preventDefault()
+        event.stopPropagation()
+        setDragValue(null)
+        onValue(newValue as number)
+      }}
+      valueLabelDisplay="on"
+      step={item.step}
+      marks={item.step > 1}
+      min={item.rangeStart}
+      max={item.rangeEnd}
+    />
+  )
 }

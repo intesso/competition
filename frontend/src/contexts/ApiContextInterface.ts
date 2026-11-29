@@ -1,3 +1,4 @@
+import { JudgeState } from '../lib/judgeState'
 export interface Person {
   firstName: string
   lastName: string
@@ -52,6 +53,13 @@ export interface Category {
   group: string
   level: string
   type: string
+  // time between start and end signal, in seconds (empty: no fixed time)
+  durationSeconds?: number | null
+  // relays: time per skipper
+  sectionSeconds?: number | null
+  // sound track of the discipline (path below the sounds folder) and the position of its start beep
+  soundFile?: string | null
+  soundStartSeconds?: number | null
 }
 
 export interface Criteria {
@@ -223,6 +231,8 @@ export interface CurrentQueueUIResponse {
     judgeName: string
     criteriaName: string
   }
+  // revision of the interim state the server holds for this judgement (see useLiveJudgeState)
+  live?: { rev: string | null }
 }
 
 export interface CurrentTournament {
@@ -245,6 +255,129 @@ export interface TournamentQueueStatus {
   judgeName: string
   criteriaName: string
   sent: string| null
+  // live state reported by the judge device: open | started | sent | changed | error
+  state?: JudgeState
+  // false: the judge device does not reach the server (undefined: server without this information)
+  connected?: boolean
+}
+
+// interim state a judge device reports while the judge is entering (memory only on the server)
+export interface LiveJudgeInput {
+  performanceId: string
+  judgeId: string
+  judgeName: string
+  criteriaId: string
+  status: JudgeState
+  rev: string
+  subCriteriaPoints: { [subCriteriaName: string]: { subCriteriaName: string, value: number } }
+}
+
+export interface LiveJudgeView {
+  judgeId: string
+  judgeName: string
+  criteriaName: string
+  performanceId: string
+  state: JudgeState
+  sent: string | null
+  connected: boolean
+}
+
+export interface LivePerformanceView {
+  performanceId: string
+  performanceName: string
+  locationName: string
+  performerName: string
+  performerNumber: number | null
+  clubName: string
+  categoryName: string
+  disqualified: boolean
+  complete: boolean
+  points: number | null
+  criteria: {
+    [criteriaName: string]: {
+      points: number | null
+      raw: number | null
+      hint: string | null
+      error: string | null
+      judges: { judgeId: string, points: number | null }[]
+    }
+  }
+}
+
+// a timed run of the current slot, started with its sound track (server time, ms)
+export interface LiveRun {
+  startAt: number
+  endAt: number | null
+  sectionSeconds: number | null
+}
+
+// --- sound: who plays and what is playing (see backend/src/live/sound.ts) ---
+
+export type SoundKind = 'track' | 'music' | 'jingle'
+
+// what a deck plays: a sound file below the sounds folder
+export interface SoundItem {
+  // 'track|<file>' for the track of a slot, the performanceId for a music, the file for a jingle
+  key: string
+  kind: SoundKind
+  title: string
+  file: string
+  // track with a start beep: the run of the slot starts with it (no pause, no seeking)
+  timed: boolean
+}
+
+export interface LivePlayback {
+  device: string
+  item: SoundItem
+  status: 'playing' | 'paused'
+  // where the sound was at reportedAt (server time, ms)
+  positionSeconds: number
+  reportedAt: number
+  durationSeconds: number | null
+}
+
+export type LiveSoundAction = 'play' | 'pause' | 'resume' | 'stop' | 'seek' | 'record' | 'recordStop'
+
+// a command for the sound desks, from a device that does not play itself
+export interface LiveSoundCommand {
+  id: string
+  at: number
+  action: LiveSoundAction
+  item?: SoundItem
+  positionSeconds?: number
+  fadeMs?: number
+}
+
+export interface LiveSoundView {
+  // sound desks (/admin/sound) connected right now
+  desks: number
+  playback: LivePlayback | null
+  command: LiveSoundCommand | null
+}
+
+export interface SoundFile {
+  file: string
+  name: string
+}
+
+// what the jingle board can play: the jingles of the event and the other folders of the sounds folder
+export interface SoundLibrary {
+  jingles: SoundFile[]
+  folders: { name: string, files: SoundFile[] }[]
+}
+
+export interface LiveSlotView {
+  tournamentId: string
+  slotNumber: number | null
+  run: LiveRun | null
+  sound: LiveSoundView
+  // the record on the public displays right now, and the keys of the records that were shown already
+  celebration: LiveCelebration | null
+  celebrated: string[]
+  judges: LiveJudgeView[]
+  performances: LivePerformanceView[]
+  // time of the server when the message was sent (pushed views only)
+  serverTime?: number
 }
 
 export interface TournamentQueueRun {
@@ -261,4 +394,157 @@ export interface ReportFormat {
 
 export interface ReportItemFormat {
   [key: string]: string | number
+}
+
+// Swiss records (Schweizer-Rekorde)
+export interface CompetitionRecord {
+  id: string
+  categoryId: string
+  categoryName?: string
+  recordName: string
+  recordGroup: string
+  recordCondition: string | null
+  recordValue: number
+  recordUnit: string
+  teamName: string | null
+  clubName: string | null
+  athletes: string | null
+  eventName: string
+  tournamentId: string | null
+  performanceId: string | null
+  current?: boolean
+}
+
+export interface RecordHolder {
+  value: number
+  teamName: string | null
+  clubName: string | null
+  eventName: string
+}
+
+export interface NewCompetitionRecord {
+  key: string
+  categoryId: string
+  categoryName: string
+  recordName: string
+  recordGroup: string
+  recordCondition: string | null
+  recordUnit: string
+  value: number
+  improvement: number
+  previous: RecordHolder
+  performanceId: string
+  performanceName: string
+  performerName: string
+  clubName: string
+  slotNumber: number | null
+  locationName: string
+  achievedAt: string
+  stillRecord: boolean
+  confirmed: boolean
+  confirmedRecordId: string | null
+}
+
+// --- public live displays (beamers) ---
+
+// one beamer and the fields (locations) it shows, in display order
+export interface LiveDisplayConfig {
+  displayKey: string
+  displayName: string
+  locations: string[]
+}
+
+export type LiveDisplayStatus = 'waiting' | 'live' | 'result' | 'review'
+
+// screens of the public display, chosen per judging rule (defined in backend/src/live/screens.ts)
+export type LiveScreen = 'speed' | 'total' | 'info' | 'none'
+
+export interface LiveScreenSetting {
+  judgingRuleId: string
+  judgingRuleName: string
+  judgingRuleDescription: string
+  screen: LiveScreen
+  defaultScreen: LiveScreen
+  options: { key: LiveScreen, label: string, description: string }[]
+}
+
+// what the audience sees for one field (combined score only, nothing about single judges)
+export interface LiveDisplayTile {
+  performanceId: string
+  locationName: string
+  performerName: string
+  performerNumber: number | null
+  clubName: string
+  categoryName: string
+  // which screen draws this tile
+  screen: LiveScreen
+  score: number | null
+  status: LiveDisplayStatus
+  rank: number | null
+  share: number
+  // jumps per time bucket since the run started
+  pace: number[]
+}
+
+// a new record that the public displays celebrate right now (started on the tournament queue dashboard)
+export interface LiveCelebration {
+  // changes with every start
+  id: string
+  // server time (ms) until the displays show it
+  until: number
+  recordName: string
+  recordGroup: string
+  value: number
+  unit: string
+  improvement: number
+  performerName: string
+  clubName: string
+  locationName: string
+  previousValue: number
+  previousHolder: string
+  previousEvent: string
+}
+
+export interface LiveDisplayView {
+  tournamentId: string
+  slotNumber: number | null
+  displayKey: string
+  displayName: string
+  configured: boolean
+  paceBucketSeconds: number
+  run: LiveRun | null
+  celebration: LiveCelebration | null
+  tiles: LiveDisplayTile[]
+  serverTime?: number
+}
+
+// --- sound: tracks of the disciplines and the music of the teams ---
+
+// the track of a counted discipline or of the compulsory: one sound for all performances of the slot
+export interface SlotTrack {
+  file: string
+  exists: boolean
+  categoryName: string
+  startSeconds: number | null
+  durationSeconds: number | null
+  sectionSeconds: number | null
+}
+
+// the music a team handed in for one performance (file: null if nothing is uploaded)
+export interface PerformanceMusic {
+  performanceId: string
+  slotNumber: number | null
+  locationName: string
+  performerName: string
+  performerNumber: number | null
+  clubName: string
+  categoryName: string
+  file: string | null
+}
+
+export interface SlotSound {
+  tournamentId: string
+  slotNumber: number | null
+  track: SlotTrack | null
+  music: PerformanceMusic[]
 }

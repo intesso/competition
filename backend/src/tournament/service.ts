@@ -297,6 +297,8 @@ export class TournamentService implements ITournamentContext {
       })
     }
 
+    // the plan of the current slot may have changed
+    ctx.live.invalidate(tournament.id)
     return tournamentPlan
   }
 
@@ -322,6 +324,7 @@ export class TournamentService implements ITournamentContext {
       const newSlot = slotNumber
       const runs = await this.prepareRuns(tournamentId, tournamentQueue, newSlot)
       const updatedTournamentQueue = await insertOrUpdateTournamentQueue({ ...tournamentQueue, slotNumber: newSlot, runs })
+      this.getApplicationContext().live.onQueueChanged(tournamentId)
       return updatedTournamentQueue
     } catch (error) {
       console.error(error)
@@ -343,6 +346,7 @@ export class TournamentService implements ITournamentContext {
       const newSlot = (tournamentQueue.slotNumber || 0) + steps
       const runs = await this.prepareRuns(tournamentId, tournamentQueue, newSlot)
       const updatedTournamentQueue = await insertOrUpdateTournamentQueue({ ...tournamentQueue, slotNumber: newSlot, runs })
+      this.getApplicationContext().live.onQueueChanged(tournamentId)
       return updatedTournamentQueue
     } catch (error) {
       console.error(error)
@@ -394,6 +398,14 @@ export class TournamentService implements ITournamentContext {
         })
       }
 
+      // 4. add what the judge devices report about inputs that are not submitted (live, from memory)
+      const live = await this.getApplicationContext().live.getSlotView(tournamentId)
+      live?.judges.forEach(j => {
+        if (judgesPlanned[j.judgeId]) {
+          judgesPlanned[j.judgeId] = { ...judgesPlanned[j.judgeId], state: j.state, connected: j.connected }
+        }
+      })
+
       return { ...tournamentQueue, status: Object.values(judgesPlanned), mode: this.tournamentQueueMode }
     } catch (error) {
       console.error(error)
@@ -401,11 +413,15 @@ export class TournamentService implements ITournamentContext {
     }
   }
 
-  async getCurrentTournamentQueueForJudge (tournamentId: string, judgeId: string): Promise<CurrentQueueUIResponse | null> {
+  // viewer: somebody looks at the screen of a judge (admin), this is not the judge device itself
+  async getCurrentTournamentQueueForJudge (tournamentId: string, judgeId: string, viewer = false): Promise<CurrentQueueUIResponse | null> {
     try {
       // 0. check parameters
       if (!tournamentId || !judgeId) {
         return null
+      }
+      if (!viewer) {
+        this.getApplicationContext().live.seen(tournamentId, judgeId)
       }
       // 1. get tournamentQueue
       const tournamentQueue = await getTournamentQueueByTournamentId(tournamentId)
@@ -447,7 +463,9 @@ export class TournamentService implements ITournamentContext {
           judgeId,
           judgeName,
           criteriaName
-        }
+        },
+        // what the server knows about the interim state of this device (the device resends if it differs)
+        live: { rev: this.getApplicationContext().live.getJudgeRev(tournamentId, performance.id, judgeId, criteria.id) }
       }
       return uiResponse
     } catch (error) {
@@ -470,7 +488,8 @@ export class TournamentService implements ITournamentContext {
   }
 
   async removeTournamentQueueForTournamentDANGER (tournamentId: string): Promise<void> {
-    return await deleteTournamentQueueForTournamentId(tournamentId)
+    await deleteTournamentQueueForTournamentId(tournamentId)
+    this.getApplicationContext().live.clear(tournamentId)
   }
 
   async disqualifyPerformance (performanceId: string, disqualified: boolean): Promise<(Performance & Id) | null> {
@@ -480,6 +499,7 @@ export class TournamentService implements ITournamentContext {
     }
     const updatedPerformance = await updatePerformance({ ...performance, disqualified })
     this.getApplicationContext().calculation.setDisqualified(performanceId, disqualified)
+    this.getApplicationContext().live.invalidate(performance.tournamentId)
     return updatedPerformance
   }
 
@@ -489,6 +509,7 @@ export class TournamentService implements ITournamentContext {
       await this.removePointsForPerformance(performance.id)
     }
     await this.getApplicationContext().calculation.removeCombinationRanks(tournamentId)
+    this.getApplicationContext().live.clear(tournamentId)
   }
 
   async removePointsForPerformance (performanceId: string) {

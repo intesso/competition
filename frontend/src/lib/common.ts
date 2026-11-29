@@ -21,6 +21,7 @@ export function parseError (err: any) {
     if (!data) return err.message
     // postgres error
     if (data?.error?.detail) return data?.error?.detail
+    if (data?.error?.message) return data?.error?.message
   }
   return err.message
 }

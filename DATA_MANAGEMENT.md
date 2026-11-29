@@ -64,7 +64,8 @@
 
 ## import master data
 
-> NOTE: there is no update mechanism for masterdata yet, therefore you have to delete the db first!!! then you can start with the import again
+> NOTE: master data can be updated on an existing database, see "update master data" below.
+> The steps here set up a database from scratch.
 
 0. DROP the whole schema (all data will be deleted!!!!): execute this script with the db tool e.g. dbeaver: backend/src/lib/db/reset.db.test.sql
 
@@ -90,6 +91,90 @@
     npm run generate
     ```
 
+
+
+## update master data
+
+Changes in the definitions (a new category or criteria, other weights, times, calculation building blocks) can be
+brought into an existing database without dropping it:
+
+1. export the excel sheets to csv and copy them to [backend/src/lib/db-migrations/master-data/](backend/src/lib/db-migrations/master-data/)
+2. run
+
+    ```sh
+    cd backend
+    npm run db:update
+    ```
+
+    Existing rows are updated by their id, new rows are inserted, nothing is deleted. Tournament data, raw points and
+    results are not touched. A value that is not allowed stops the update and leaves the master data as it was.
+3. restart the backend (it keeps categories and criteria in memory)
+
+### calculation building blocks (Criteria.csv)
+
+How points are calculated is part of the definition. The columns are optional; empty means "as always":
+
+| column | values | empty |
+| --- | --- | --- |
+| `criteriaAggregation` | `average`: mean of the judges; `bandwidth`: counted disciplines, judges further apart than the tolerance are dropped | `bandwidth` for the criteria `speed` and `tripleUnders`, else `average` |
+| `criteriaTolerance` | number, how far two judges may be apart (bandwidth) | 5 |
+| `criteriaRounding` | `ceil`: rounded up to a whole number; `decimal1`: one decimal | `ceil` for `speed` and `tripleUnders`, else `decimal1` |
+| `subCriteriaAggregation` (per sub criteria) | `sum`: added up; `max`: only the highest counts (best try) | `max` for sub criteria named `count…Try`, else `sum` |
+
+A criteria with `bandwidth` is a counted discipline: the public display can show its live score.
+
+### times and sound (Category.csv)
+
+| column | meaning |
+| --- | --- |
+| `durationSeconds` | time between start and end signal (empty: no fixed time) |
+| `sectionSeconds` | relays: time per skipper (4 x 30 s: 30) |
+| `soundFile` | sound track of the discipline, path below the sounds folder |
+| `soundStartSeconds` | position of the start beep in the sound file |
+
+### sounds folder
+
+The sound files are not part of the repository. They live on the competition computer below one folder,
+`SOUNDS_DIR` in `backend/.env` (default `./sounds`, seen from the `backend` folder):
+
+```
+<SOUNDS_DIR>/02_Einzelwettkampf/30sec (SRSS) Single Rope Speed Sprint.mp3   <- Category.soundFile
+<SOUNDS_DIR>/04_Teamwettkampf/…
+<SOUNDS_DIR>/music/<tournamentId>/<performanceId>__<name>.mp3               <- music of the teams (uploaded)
+<SOUNDS_DIR>/jingle/<name>.mp3                                              <- jingles of the event (optional)
+<SOUNDS_DIR>/jingle/record__<name>.mp3                                      <- jingle of a new record (optional)
+```
+
+- The tournament queue dashboard plays the sound of the current slot on the computer it is opened on (the one
+  connected to the sound system). A category with `soundFile` uses that track for all fields of the slot; with
+  `soundStartSeconds` the run starts with the start beep (remaining time on the public displays, tempo curve from
+  the beep). A missing file is shown on the dashboard. Without `soundStartSeconds` the track is just played
+  (compulsory: `02_Einzelwettkampf/Compulsary_musik.wav` for all compulsory categories).
+- Categories without `soundFile` (freestyle, show) play the music the team handed in. It is uploaded per
+  performance under `/admin/music` or directly on the dashboard (mp3, wav, m4a, aac, ogg, flac; up to 80 MB).
+- The jingle of a new record is a fanfare built into the dashboard. To use a sound file of your own, choose it
+  under `/admin/music` ("Rekord-Jingle") or put it into the `jingle` folder as `record.mp3` (any sound format).
+  A record is on the displays for 15 seconds; a longer file fades out after that.
+- Jingles (walk-in, fanfare, anthem …) are the other sound files of the `jingle` folder: upload them under
+  `/admin/music` ("Jingles") or put them there. They show up as buttons on the dashboard and the sound desk. Every
+  other sound file of the sounds folder can be played there too, folded away by folder. One sound plays at a time;
+  jingles are locked while a track or the music of a team is playing.
+- The player shows what is playing with pause, position, fade out, stop and volume. A track with a start beep can
+  only be stopped (its position is the time of the run).
+
+### sound desk (second notebook)
+
+By default the computer of the tournament queue dashboard plays the sound. If another notebook is connected to the
+sound system, open `/admin/sound` there and press "Ton-Pult einschalten". While a sound desk is switched on
+
+- the music master can start everything on the sound desk itself (it follows the queue), and
+- what is started on the tournament queue dashboard (track, music, jingles, record jingle) plays on the sound desk,
+  not on the dashboard computer. The dashboard shows what is playing and can pause, seek and stop it; the volume is
+  set on the sound desk. "Hier abspielen" on the dashboard plays on the dashboard computer anyway.
+
+Keep the sound desk window open and in front (a browser slows down pages in the background). Without a connection
+to the server the sound desk keeps playing what was started on it, but does not follow the queue or the dashboard.
+- Keep the `music` and `jingle` folders when moving to another computer; they are not in the database backup.
 
 
 ## import tournament data

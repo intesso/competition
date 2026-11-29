@@ -8,7 +8,10 @@ import './applicationContext'
 import { inputValidation } from './api/inputValidation'
 import { calculationController } from './src/calculation/controller'
 import { judgingController } from './src/judging/controller'
+import { liveController } from './src/live/controller'
 import { peopleController } from './src/people/controller'
+import { recordController } from './src/records/controller'
+import { soundController } from './src/sound/controller'
 import { tournamentController } from './src/tournament/controller'
 import { getBodyParser } from './src/lib/common'
 
@@ -17,6 +20,9 @@ const router = new Router()
   .use('/api/tournaments', tournamentController.routes())
   .use('/api/judging', judgingController.routes())
   .use('/api/calculations', calculationController.routes())
+  .use('/api/records', recordController.routes())
+  .use('/api/live', liveController.routes())
+  .use('/api/sounds', soundController.routes())
 
 export const app = new Koa()
 

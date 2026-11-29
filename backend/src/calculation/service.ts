@@ -1,5 +1,5 @@
-import axios, { AxiosError } from 'axios'
 import { keyBy, orderBy, sortBy } from 'lodash'
+import { runCalculationEngine } from './engine'
 import { IGetApplicationContext } from '../../applicationContext'
 import { equalFloat } from '../lib/common'
 import { combinationMixed, combinationPriority } from '../../build/reportDefinitions'
@@ -80,8 +80,14 @@ export class CalculationService implements ICalculationContext {
 
   async calculatePoints (input: CalculationPointsInput): Promise<CalculationPointsOutput | null> {
     try {
-      const result = (await axios.post(`${process.env.CALCULATION_ENGINE_URL}/api/engine/calculations/points`, input))
-        .data as CalculationPointsOutput
+      // in-process engine (formerly the Node-RED engine behind CALCULATION_ENGINE_URL), same request/response
+      const response = runCalculationEngine(input)
+      if (response.status !== 200) {
+        // as before with the HTTP 400 answer: return the error body, store nothing
+        console.error(response.body)
+        return response.body
+      }
+      const result = response.body as CalculationPointsOutput
       console.log('calculation output', JSON.stringify(result, null, 2))
       await insertOrUpdateCategoryPoint({
         tournamentId: input.tournamentId,
@@ -94,13 +100,8 @@ export class CalculationService implements ICalculationContext {
       })
       return result
     } catch (error) {
-      if (error instanceof AxiosError) {
-        console.error(error.response?.data)
-        return error.response?.data
-      } else {
-        console.error(error)
-        return null
-      }
+      console.error(error)
+      return null
     }
   }
 
