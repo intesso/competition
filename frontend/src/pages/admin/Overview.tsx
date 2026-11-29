@@ -24,6 +24,7 @@ export const pages = {
   '/admin/combination-ranks': 'Kombination Rangliste',
   '/admin/records': 'Schweizer-Rekorde',
   '/admin/live-displays': 'Live-Anzeigen (Beamer)',
+  '/admin/music': 'Musik der Teams und Rekord-Jingle',
 
   '/admin/calculation': 'Kalkulation Admin',
 

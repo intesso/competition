@@ -1,7 +1,8 @@
 import { FunctionComponent, useContext, useEffect, useRef, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { ApiContext } from '../../contexts/ApiContext'
-import { LiveDisplayTile, LiveDisplayView, LiveScreen } from '../../contexts/ApiContextInterface'
+import { LiveDisplayTile, LiveDisplayView, LiveRun, LiveScreen } from '../../contexts/ApiContextInterface'
+import { RecordCelebration } from '../../components/RecordCelebration'
 import { getCategoryTitle } from '../../lib/reportUtils'
 import Logo from '../../themes/default/assets/ropeskipping_swiss_logo.png'
 
@@ -11,6 +12,8 @@ import Logo from '../../themes/default/assets/ropeskipping_swiss_logo.png'
 // It follows the tournament queue by itself. Which screen a performance gets is set up per judging rule
 // (/admin/live-displays); the server sends the screen with every tile and only the data that screen may show.
 // Nothing about single judges is shown (or received).
+// When the run of a slot is started with its sound track (tournament queue dashboard), the display shows the
+// remaining time, and a new record played there is celebrated here.
 
 const RETRY_MS = 5000
 // a run counts as "in progress" while new jumps arrived within this many time buckets
@@ -27,6 +30,8 @@ export function LiveDisplay () {
   const [tournamentId, setTournamentId] = useState('')
   const [view, setView] = useState(null as LiveDisplayView | null)
   const [connected, setConnected] = useState(false)
+  // how far the clock of the server is ahead of the clock of this device (ms)
+  const serverOffset = useRef(0)
   // redraw regularly: "in progress" ends without a new message
   const [, setTick] = useState(0)
   // when the tempo curve of a performance last grew (time of this device)
@@ -67,6 +72,7 @@ export function LiveDisplay () {
       try {
         const next = JSON.parse(event.data) as LiveDisplayView
         const now = Date.now()
+        if (next.serverTime) serverOffset.current = next.serverTime - now
         for (const tile of next.tiles) {
           const total = tile.pace.reduce((sum, jumps) => sum + jumps, 0)
           const known = lastJump.current[tile.performanceId]
@@ -84,7 +90,7 @@ export function LiveDisplay () {
   }, [tournamentId, displayKey])
 
   useEffect(() => {
-    const timer = window.setInterval(() => setTick((tick) => tick + 1), 1000)
+    const timer = window.setInterval(() => setTick((tick) => tick + 1), 250)
     return () => window.clearInterval(timer)
   }, [])
 
@@ -101,8 +107,12 @@ export function LiveDisplay () {
     const last = lastJump.current[tile.performanceId]
     return tile.status === 'live' && !!last && Date.now() - last.at < ACTIVE_BUCKETS * bucketSeconds * 1000
   }
-  // while anybody is jumping, the newest time bucket is still filling up for all (the curves are aligned in time)
-  const running = tiles.some(isActive)
+  const serverNow = Date.now() + serverOffset.current
+  const clock = view?.run ? getClock(view.run, serverNow) : null
+  // While anybody is jumping, the newest time bucket is still filling up for all (the curves are aligned in time).
+  // A run started with its track says exactly when that is.
+  const running = clock ? clock.phase === 'running' : tiles.some(isActive)
+  const celebration = view?.celebration && view.celebration.until > serverNow ? view.celebration : null
 
   return (
     <div className="live-display">
@@ -110,8 +120,22 @@ export function LiveDisplay () {
       {tiles.length > 0 && (
         <header className="top">
           <div className="title">{titles.join(' · ')}</div>
+          {clock && (
+            <div className={`clock ${clock.phase}`} role="timer" aria-label={clock.label}>
+              {clock.section && <span className="section">{clock.section}</span>}
+              <span className="time">{clock.text}</span>
+            </div>
+          )}
           <div className="slot">Slot {view?.slotNumber}</div>
         </header>
+      )}
+      {tiles.length > 0 && clock && (
+        <div className="progress" aria-hidden="true">
+          <div className="done" style={{ width: `${clock.progress * 100}%` }} />
+          {clock.marks.map((mark) => (
+            <span key={mark} className="mark" style={{ left: `${mark * 100}%` }} />
+          ))}
+        </div>
       )}
       {tiles.length > 0
         ? (
@@ -138,6 +162,7 @@ export function LiveDisplay () {
         </main>
           )}
       {!connected && <div className="offline">keine Verbindung</div>}
+      {celebration && <RecordCelebration celebration={celebration} />}
     </div>
   )
 }
@@ -262,6 +287,32 @@ const SCREENS: Partial<Record<LiveScreen, FunctionComponent<TileProps>>> = {
   info: InfoTile
 }
 
+// The clock of a run that was started with its sound track: countdown to the start beep, then the remaining
+// time; for relays also who is jumping (the sections of the track).
+function getClock (run: LiveRun, now: number) {
+  const seconds = (ms: number) => {
+    const s = Math.max(0, Math.ceil(ms / 1000))
+    return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s)
+  }
+  const duration = run.endAt === null ? null : run.endAt - run.startAt
+  const sections = duration !== null && run.sectionSeconds ? Math.round(duration / (run.sectionSeconds * 1000)) : 1
+  const marks = Array.from({ length: Math.max(0, sections - 1) }, (_, i) => (i + 1) / sections)
+  if (now < run.startAt) {
+    return { phase: 'ready', text: seconds(run.startAt - now), label: 'Start in Sekunden', section: 'Start in', progress: 0, marks }
+  }
+  if (run.endAt === null || duration === null) {
+    // no fixed time: the time since the start
+    const s = Math.floor((now - run.startAt) / 1000)
+    return { phase: 'running', text: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, label: 'Zeit seit dem Start', section: '', progress: 0, marks: [] }
+  }
+  if (now >= run.endAt) {
+    return { phase: 'over', text: '0', label: 'Zeit abgelaufen', section: '', progress: 1, marks }
+  }
+  const elapsed = now - run.startAt
+  const section = sections > 1 && run.sectionSeconds ? `Skipper ${Math.min(sections, Math.floor(elapsed / (run.sectionSeconds * 1000)) + 1)} von ${sections}` : ''
+  return { phase: 'running', text: seconds(run.endAt - now), label: 'verbleibende Zeit', section, progress: elapsed / duration, marks }
+}
+
 // points as the rankings show them: whole numbers as they are, otherwise one decimal with a comma
 function formatScore (score: number) {
   return Number.isInteger(score) ? String(score) : score.toFixed(1).replace('.', ',')
@@ -290,8 +341,15 @@ const css = `
   cursor: none; user-select: none; overflow: hidden;
 }
 .live-display .top { display: flex; justify-content: space-between; align-items: baseline; gap: 2vw; padding: 1.4vh 1.6vw 0.4vh; }
-.live-display .title { font-size: 3.2vh; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-display .title { flex: 1; min-width: 0; font-size: 3.2vh; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .live-display .slot { font-size: 2.4vh; color: var(--muted); white-space: nowrap; }
+.live-display .clock { flex: none; display: flex; align-items: baseline; gap: 1.2vw; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.live-display .clock .section { font-size: 2.6vh; color: var(--ink-2); }
+.live-display .clock .time { font-size: 4.4vh; font-weight: 700; line-height: 1; min-width: 2ch; text-align: right; }
+.live-display .clock.over .time { color: var(--muted); }
+.live-display .progress { position: relative; flex: none; height: 0.8vh; margin: 0.6vh 1.2vh 0; background: var(--hairline); border-radius: 0.4vh; overflow: hidden; }
+.live-display .progress .done { height: 100%; background: var(--ink-2); transition: width 0.25s linear; }
+.live-display .progress .mark { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--plane); }
 .live-display .grid { flex: 1; min-height: 0; display: grid; gap: 1.2vh; padding: 1.2vh; }
 .live-display .idle { flex: 1; display: grid; place-items: center; }
 .live-display .idle img { width: 28vmin; opacity: 0.55; }

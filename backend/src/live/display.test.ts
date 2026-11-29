@@ -23,6 +23,10 @@ function performance (locationName: string, points: number | null, options: Part
     clubName: 'Club',
     categoryName: 'single-u15-advanced-speed-30sSingleRope',
     judgingRuleId: 'rule-speed',
+    durationSeconds: 30,
+    sectionSeconds: null,
+    soundFile: 'track.mp3',
+    soundStartSeconds: 9.21,
     disqualified: false,
     speed: true,
     complete: false,
@@ -33,7 +37,7 @@ function performance (locationName: string, points: number | null, options: Part
 }
 
 function slot (performances: LivePerformanceView[]): LiveSlotView {
-  return { tournamentId: 't1', slotNumber: 3, judges: [], performances }
+  return { tournamentId: 't1', slotNumber: 3, run: null, judges: [], performances }
 }
 
 const twoDisplays: LiveDisplayConfig[] = [
@@ -189,6 +193,60 @@ describe('tempo (pace)', () => {
     pace.record('run', 'a', 4, at(60)) // the real run
     pace.record('run', 'a', 11, at(61.5))
     expect(pace.series('run', ['a']).a).toEqual([11])
+  })
+
+  describe('run started with its sound track', () => {
+    test('time buckets count from the start beep, taps before it do not count for the tempo', () => {
+      const pace = new PaceTracker()
+      // start beep at 10 s, end beep at 40 s
+      pace.start('run', at(10), at(40))
+      pace.record('run', 'a', 2, at(8)) // too early
+      expect(pace.series('run', ['a'])).toEqual({ a: [] })
+      pace.record('run', 'a', 9, at(11.5))
+      pace.record('run', 'b', 7, at(11.9))
+      pace.record('run', 'a', 16, at(13))
+      expect(pace.series('run', ['a', 'b'])).toEqual({ a: [9, 7], b: [7, 0] })
+    })
+
+    test('what is corrected after the end beep belongs to the last bucket of the run', () => {
+      const pace = new PaceTracker()
+      pace.start('run', at(0), at(30))
+      pace.record('run', 'a', 80, at(29))
+      pace.record('run', 'a', 82, at(31)) // the last two taps arrive late
+      pace.record('run', 'a', 81, at(50)) // corrected before sending
+      const { a } = pace.series('run', ['a'])
+      expect(a).toHaveLength(15) // 30 s in buckets of 2 s, not longer
+      expect(a[14]).toBe(81)
+    })
+
+    test('a run without a fixed time keeps counting', () => {
+      const pace = new PaceTracker()
+      pace.start('run', at(0), null)
+      pace.record('run', 'a', 5, at(1))
+      pace.record('run', 'a', 9, at(7))
+      expect(pace.series('run', ['a']).a).toEqual([5, 0, 0, 4])
+    })
+
+    test('starting again (false start) begins a new curve; after a stop the first jump starts it as before', () => {
+      const pace = new PaceTracker()
+      pace.start('run', at(0), at(30))
+      pace.record('run', 'a', 12, at(3))
+      pace.start('run', at(60), at(90))
+      expect(pace.series('run', ['a']).a).toEqual([])
+      pace.record('run', 'a', 4, at(61))
+      expect(pace.series('run', ['a']).a).toEqual([4])
+      pace.stop('run')
+      expect(pace.series('run', ['a']).a).toEqual([])
+      pace.record('run', 'a', 3, at(200))
+      expect(pace.series('run', ['a']).a).toEqual([3])
+    })
+
+    test('stop leaves a run alone that was not started with a track', () => {
+      const pace = new PaceTracker()
+      pace.record('run', 'a', 3, at(0))
+      pace.stop('run')
+      expect(pace.series('run', ['a']).a).toEqual([3])
+    })
   })
 
   test('clear removes the runs of a tournament', () => {

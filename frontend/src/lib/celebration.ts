@@ -1,4 +1,5 @@
-// Confetti cannons (canvas) and a record jingle (Web Audio, synthesised – no audio files).
+// Confetti cannons (canvas) and the record jingle: a fanfare built in here (Web Audio, synthesised) that an event
+// can replace by a sound file of its own.
 
 const COLORS = ['#e30613', '#ffffff', '#ffd166', '#4cc2ff', '#3ddc97', '#ff7ab6', '#c08bff']
 
@@ -163,12 +164,17 @@ function pop (ctx: AudioContext, out: AudioNode, start: number) {
   src.start(start)
 }
 
+const FANFARE_MS = 3600
+// the built-in fanfare that is playing (its volume, to stop it)
+let fanfare: GainNode | null = null
+
 // Two confetti "pops" and a short fanfare (about 3 s).
 export function playRecordJingle () {
   if (!audioCtx || audioCtx.state !== 'running') return false
   const ctx = audioCtx
   const master = ctx.createGain()
   master.gain.value = 0.8
+  fanfare = master
   // simple echo for some room
   const delay = ctx.createDelay()
   delay.delayTime.value = 0.18
@@ -192,4 +198,73 @@ export function playRecordJingle () {
   for (const f of [n.C5, n.E5, n.G5, n.C6]) brass(ctx, bus, f, t + 1.9, 1.3, 0.12)
   brass(ctx, bus, n.C5 / 2, t + 1.9, 1.3, 0.1)
   return true
+}
+
+// ---------------- the jingle of a new record ----------------
+
+// the sound file that is playing, the one that fades out, and the timers around them
+let jingleFile: HTMLAudioElement | null = null
+let fading: HTMLAudioElement | null = null
+let fadeTimer = 0
+let endTimer = 0
+
+// Plays the jingle of a new record: the sound file of the event (url), or the built-in fanfare if there is none or
+// it cannot be played. Call it from a click handler (browsers only allow sound after a user gesture).
+// Returns what plays (null: no sound on this device); onEnd is called when it has played to its end.
+export async function playJingle (url: string | null, onEnd?: () => void): Promise<'file' | 'fanfare' | null> {
+  stopJingle()
+  // started inside the click, for the fanfare and as the way back if the file fails
+  const unlocked = unlockAudio()
+  if (url) {
+    const player = new Audio(url)
+    jingleFile = player
+    player.onended = () => {
+      if (jingleFile === player) jingleFile = null
+      onEnd?.()
+    }
+    try {
+      await player.play()
+      return 'file'
+    } catch {
+      // stopped while it was loading: stay silent
+      if (jingleFile !== player) return null
+      jingleFile = null
+    }
+  }
+  if (!(await unlocked) || !playRecordJingle()) return null
+  endTimer = window.setTimeout(() => onEnd?.(), FANFARE_MS)
+  return 'fanfare'
+}
+
+// Stops the jingle, at once or fading out over fadeMs.
+export function stopJingle (fadeMs = 0) {
+  window.clearTimeout(endTimer)
+  window.clearInterval(fadeTimer)
+  fading?.pause()
+  fading = null
+  if (fanfare && audioCtx) {
+    fanfare.gain.cancelScheduledValues(audioCtx.currentTime)
+    fanfare.gain.setTargetAtTime(0, audioCtx.currentTime, Math.max(0.02, fadeMs / 4000))
+  }
+  fanfare = null
+  const player = jingleFile
+  jingleFile = null
+  if (!player) return
+  if (fadeMs <= 0 || player.paused) {
+    player.pause()
+    return
+  }
+  fading = player
+  const volume = player.volume
+  const start = performance.now()
+  fadeTimer = window.setInterval(() => {
+    const left = 1 - (performance.now() - start) / fadeMs
+    if (left > 0) {
+      player.volume = volume * left
+      return
+    }
+    window.clearInterval(fadeTimer)
+    player.pause()
+    if (fading === player) fading = null
+  }, 40)
 }

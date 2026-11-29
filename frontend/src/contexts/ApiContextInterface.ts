@@ -304,11 +304,21 @@ export interface LivePerformanceView {
   }
 }
 
+// a timed run of the current slot, started with its sound track (server time, ms)
+export interface LiveRun {
+  startAt: number
+  endAt: number | null
+  sectionSeconds: number | null
+}
+
 export interface LiveSlotView {
   tournamentId: string
   slotNumber: number | null
+  run: LiveRun | null
   judges: LiveJudgeView[]
   performances: LivePerformanceView[]
+  // time of the server when the message was sent (pushed views only)
+  serverTime?: number
 }
 
 export interface TournamentQueueRun {
@@ -417,6 +427,25 @@ export interface LiveDisplayTile {
   pace: number[]
 }
 
+// a new record that the public displays celebrate right now (started on the tournament queue dashboard)
+export interface LiveCelebration {
+  // changes with every start
+  id: string
+  // server time (ms) until the displays show it
+  until: number
+  recordName: string
+  recordGroup: string
+  value: number
+  unit: string
+  improvement: number
+  performerName: string
+  clubName: string
+  locationName: string
+  previousValue: number
+  previousHolder: string
+  previousEvent: string
+}
+
 export interface LiveDisplayView {
   tournamentId: string
   slotNumber: number | null
@@ -424,5 +453,39 @@ export interface LiveDisplayView {
   displayName: string
   configured: boolean
   paceBucketSeconds: number
+  run: LiveRun | null
+  celebration: LiveCelebration | null
   tiles: LiveDisplayTile[]
+  serverTime?: number
+}
+
+// --- sound: tracks of the disciplines and the music of the teams ---
+
+// the track of a counted discipline or of the compulsory: one sound for all performances of the slot
+export interface SlotTrack {
+  file: string
+  exists: boolean
+  categoryName: string
+  startSeconds: number | null
+  durationSeconds: number | null
+  sectionSeconds: number | null
+}
+
+// the music a team handed in for one performance (file: null if nothing is uploaded)
+export interface PerformanceMusic {
+  performanceId: string
+  slotNumber: number | null
+  locationName: string
+  performerName: string
+  performerNumber: number | null
+  clubName: string
+  categoryName: string
+  file: string | null
+}
+
+export interface SlotSound {
+  tournamentId: string
+  slotNumber: number | null
+  track: SlotTrack | null
+  music: PerformanceMusic[]
 }

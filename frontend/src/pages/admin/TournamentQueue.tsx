@@ -36,6 +36,7 @@ import WifiOffIcon from '@mui/icons-material/WifiOff'
 import { sortBy } from 'lodash'
 import { TournamentPlanItems } from '../../components/TournamentPlanItems'
 import { NewRecordsPanel } from '../../components/NewRecordsPanel'
+import { SlotSoundPanel } from '../../components/SlotSoundPanel'
 import { JudgeState, judgeStateColors, judgeStateLabels } from '../../lib/judgeState'
 import { Link, useSearchParams } from 'react-router-dom'
 
@@ -61,6 +62,8 @@ export function TournamentQueueDashboard () {
   const [slotNumber, setSlotNumber] = useState(-1)
   const [plan, setPlan] = useState([] as TournamentPlanDetails[])
   const [live, setLive] = useState(null as LiveSlotView | null)
+  // how far the clock of the server is ahead of the clock of this device (ms), for the countdown of a run
+  const [serverOffset, setServerOffset] = useState(0)
   // leaving the slot was asked for while not every judge has sent: wait for the confirmation
   const [pendingMove, setPendingMove] = useState(null as { slotNumber?: number } | null)
 
@@ -71,7 +74,9 @@ export function TournamentQueueDashboard () {
     const events = new EventSource(`${serverBaseUrl}/api/live/${tournamentId}/events`)
     events.onmessage = (event) => {
       try {
-        setLive(JSON.parse(event.data) as LiveSlotView)
+        const view = JSON.parse(event.data) as LiveSlotView
+        if (view.serverTime) setServerOffset(view.serverTime - Date.now())
+        setLive(view)
       } catch (err) {
         console.error(err)
       }
@@ -336,7 +341,14 @@ export function TournamentQueueDashboard () {
           </Box>
         }
 
-        {admin && tournamentId && <NewRecordsPanel tournamentId={tournamentId} />}
+        {tournamentId && queue.slotNumber !== undefined && (
+          <SlotSoundPanel
+            tournamentId={tournamentId}
+            slotNumber={queue.slotNumber}
+            run={live && live.slotNumber === queue.slotNumber ? live.run : null}
+            serverOffset={serverOffset}
+          />
+        )}
 
         <Box
           component="div"
@@ -416,6 +428,10 @@ export function TournamentQueueDashboard () {
           </Stack>
           <TournamentPlanItems items={plan.filter((p) => p.slotNumber === queue.slotNumber)} />
         </Box>
+
+        {tournamentId && queue.slotNumber !== undefined && (
+          <NewRecordsPanel tournamentId={tournamentId} slotNumber={queue.slotNumber} all={!!admin} />
+        )}
 
         <Box component="div" sx={{ ...classes.queueElements, marginBottom: '10px' }}>
           <h2>Nächste</h2>

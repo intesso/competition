@@ -11,13 +11,17 @@ import {
   JudgingRule,
   LiveDisplayConfig,
   LiveJudgeInput,
+  LiveCelebration,
+  LiveRun,
   LiveScreenSetting,
   Location,
   NewCompetitionRecord,
   Performance,
+  PerformanceMusic,
   Performer,
   RawPoint,
   ReportFormat,
+  SlotSound,
   TorunamentAthlete,
   TorunamentJudge,
   Tournament,
@@ -93,6 +97,20 @@ export interface Api {
   saveLiveDisplays: (tournamentId: string, displays: LiveDisplayConfig[]) => Promise<LiveDisplayConfig[]>
   listLiveScreens: (tournamentId: string) => Promise<LiveScreenSetting[]>
   saveLiveScreens: (tournamentId: string, screens: { [judgingRuleId: string]: string }) => Promise<LiveScreenSetting[]>
+  // sound: tracks of the disciplines, music of the teams, timed runs
+  getSlotSound: (tournamentId: string) => Promise<SlotSound | null>
+  listMusic: (tournamentId: string) => Promise<PerformanceMusic[]>
+  uploadMusic: (tournamentId: string, performanceId: string, file: File) => Promise<{ file: string }>
+  removeMusic: (tournamentId: string, performanceId: string) => Promise<boolean>
+  getSoundUrl: (file: string) => string
+  // the jingle of a new record: a sound file of the event (file: null = the built-in fanfare)
+  getRecordJingle: () => Promise<{ file: string | null }>
+  uploadRecordJingle: (file: File) => Promise<{ file: string }>
+  removeRecordJingle: () => Promise<boolean>
+  startRun: (tournamentId: string, trackPositionSeconds: number) => Promise<{ run: LiveRun | null, serverTime: number }>
+  stopRun: (tournamentId: string) => Promise<{ stopped: boolean, serverTime: number }>
+  celebrateRecord: (tournamentId: string, recordKey: string) => Promise<{ celebration: LiveCelebration | null, serverTime: number }>
+  stopCelebration: (tournamentId: string) => Promise<{ celebration: null, serverTime: number }>
 }
 
 export function provideApiContext (): Api {
@@ -689,6 +707,128 @@ export function provideApiContext (): Api {
     ).data as LiveScreenSetting[]
   }
 
+  async function getSlotSound (tournamentId: string) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/sounds/tournaments/${tournamentId}/slot`,
+        method: 'GET'
+      })
+    ).data as SlotSound | null
+  }
+
+  async function listMusic (tournamentId: string) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/sounds/tournaments/${tournamentId}/music`,
+        method: 'GET'
+      })
+    ).data as PerformanceMusic[]
+  }
+
+  // the file itself is the request body
+  async function uploadMusic (tournamentId: string, performanceId: string, file: File) {
+    return (
+      await axios({
+        headers: { 'Content-Type': 'application/octet-stream' },
+        url: `${serverBaseUrl}/api/sounds/tournaments/${tournamentId}/music/${performanceId}?name=${encodeURIComponent(file.name)}`,
+        method: 'PUT',
+        data: file
+      })
+    ).data as { file: string }
+  }
+
+  async function removeMusic (tournamentId: string, performanceId: string) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/sounds/tournaments/${tournamentId}/music/${performanceId}`,
+        method: 'DELETE'
+      })
+    ).data as boolean
+  }
+
+  function getSoundUrl (file: string) {
+    return `${serverBaseUrl}/api/sounds/file?path=${encodeURIComponent(file)}`
+  }
+
+  async function getRecordJingle () {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/sounds/jingle`,
+        method: 'GET'
+      })
+    ).data as { file: string | null }
+  }
+
+  async function uploadRecordJingle (file: File) {
+    return (
+      await axios({
+        headers: { 'Content-Type': 'application/octet-stream' },
+        url: `${serverBaseUrl}/api/sounds/jingle?name=${encodeURIComponent(file.name)}`,
+        method: 'PUT',
+        data: file
+      })
+    ).data as { file: string }
+  }
+
+  async function removeRecordJingle () {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/sounds/jingle`,
+        method: 'DELETE'
+      })
+    ).data as boolean
+  }
+
+  async function startRun (tournamentId: string, trackPositionSeconds: number) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/live/${tournamentId}/run`,
+        method: 'POST',
+        data: { action: 'start', trackPositionSeconds }
+      })
+    ).data as { run: LiveRun | null, serverTime: number }
+  }
+
+  async function stopRun (tournamentId: string) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/live/${tournamentId}/run`,
+        method: 'POST',
+        data: { action: 'stop' }
+      })
+    ).data as { stopped: boolean, serverTime: number }
+  }
+
+  // show a new record on the public displays (recordKey: key of the new record, "demo" for a made up one)
+  async function celebrateRecord (tournamentId: string, recordKey: string) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/live/${tournamentId}/celebrate`,
+        method: 'POST',
+        data: { recordKey }
+      })
+    ).data as { celebration: LiveCelebration | null, serverTime: number }
+  }
+
+  async function stopCelebration (tournamentId: string) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/live/${tournamentId}/celebrate`,
+        method: 'POST',
+        data: { stop: true }
+      })
+    ).data as { celebration: null, serverTime: number }
+  }
+
   return {
     serverBaseUrl,
     addClub,
@@ -746,7 +886,19 @@ export function provideApiContext (): Api {
     listLiveDisplays,
     saveLiveDisplays,
     listLiveScreens,
-    saveLiveScreens
+    saveLiveScreens,
+    getSlotSound,
+    listMusic,
+    uploadMusic,
+    removeMusic,
+    getSoundUrl,
+    getRecordJingle,
+    uploadRecordJingle,
+    removeRecordJingle,
+    startRun,
+    stopRun,
+    celebrateRecord,
+    stopCelebration
   }
 }
 

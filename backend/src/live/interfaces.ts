@@ -59,6 +59,11 @@ export interface LivePerformanceContext {
   categoryName: string
   // the judging rule of the category decides which screen the public display shows
   judgingRuleId: string
+  // times and sound track of the category (Category.csv)
+  durationSeconds: number | null
+  sectionSeconds: number | null
+  soundFile: string | null
+  soundStartSeconds: number | null
   disqualified: boolean
   // counted discipline: a criteria whose judges are combined with the bandwidth rule (speed, triple under)
   speed: boolean
@@ -106,6 +111,10 @@ export interface LivePerformanceView {
   clubName: string
   categoryName: string
   judgingRuleId: string
+  durationSeconds: number | null
+  sectionSeconds: number | null
+  soundFile: string | null
+  soundStartSeconds: number | null
   disqualified: boolean
   speed: boolean
   // all planned judges have submitted and nobody is changing anything
@@ -115,9 +124,20 @@ export interface LivePerformanceView {
   criteria: { [criteriaName: string]: LiveCriteriaView }
 }
 
+// A timed run of the current slot, started with its sound track on the queue dashboard (server time, ms).
+export interface LiveRun {
+  // the start beep
+  startAt: number
+  // the end beep; null: the discipline has no fixed time
+  endAt: number | null
+  // relays: time per skipper
+  sectionSeconds: number | null
+}
+
 export interface LiveSlotView {
   tournamentId: string
   slotNumber: number | null
+  run: LiveRun | null
   judges: LiveJudgeView[]
   performances: LivePerformanceView[]
 }
@@ -168,6 +188,25 @@ export interface LiveDisplayTile {
   pace: number[]
 }
 
+// A new record that is celebrated on the public displays right now (started on the queue dashboard).
+export interface LiveCelebration {
+  // changes with every start, so the displays can tell a repeated celebration from the running one
+  id: string
+  // server time (ms) until the displays show it
+  until: number
+  recordName: string
+  recordGroup: string
+  value: number
+  unit: string
+  improvement: number
+  performerName: string
+  clubName: string
+  locationName: string
+  previousValue: number
+  previousHolder: string
+  previousEvent: string
+}
+
 export interface LiveDisplayView {
   tournamentId: string
   slotNumber: number | null
@@ -176,6 +215,8 @@ export interface LiveDisplayView {
   // false: no such display is set up, all fields are shown
   configured: boolean
   paceBucketSeconds: number
+  run: LiveRun | null
+  celebration: LiveCelebration | null
   tiles: LiveDisplayTile[]
 }
 
@@ -188,6 +229,12 @@ export interface ILiveContext {
   // server internal notifications
   onRawPoint: (rawPoint: { tournamentId: string, performanceId: string, judgeId: string, judgeName: string, criteriaId: string, subCriteriaPoints: unknown, timestamp?: Date | string | null }) => void
   onQueueChanged: (tournamentId: string) => void
+  // the sound track of the current slot is playing at this position (seconds): the run starts with its start beep
+  startRun: (tournamentId: string, trackPositionSeconds: number) => Promise<LiveRun | null>
+  stopRun: (tournamentId: string) => Promise<boolean>
+  // show a new record of the tournament (key of NewCompetitionRecord) on all public displays for a while
+  celebrate: (tournamentId: string, recordKey: string) => Promise<LiveCelebration | null>
+  stopCelebration: (tournamentId: string) => void
   invalidate: (tournamentId?: string) => void
   clear: (tournamentId: string) => void
   // dashboard / display

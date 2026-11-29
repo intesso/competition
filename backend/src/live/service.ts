@@ -7,11 +7,13 @@ import { findPerformances, getTournamentQueueByTournamentId } from '../tournamen
 import { findLiveDisplays, findLiveScreens, replaceLiveDisplays, replaceLiveScreens } from './displayRepository'
 import {
   ILiveContext,
+  LiveCelebration,
   LiveCriteria,
   LiveDisplayConfig,
   LiveDisplayView,
   LiveJudgeInput,
   LivePerformanceContext,
+  LiveRun,
   LiveScreenSetting,
   LiveSentPoint,
   LiveSlotContext,
@@ -49,6 +51,35 @@ interface Subscriber {
 }
 
 const BROADCAST_DELAY_MS = 100
+// how long a record stays on the public displays
+const CELEBRATION_MS = 15000
+// a made up record to try out the displays
+export const DEMO_RECORD_KEY = 'demo'
+const DEMO_CELEBRATION = {
+  recordName: 'Single Rope 4 x 30s Speed Relay',
+  recordGroup: 'Test',
+  value: 296,
+  unit: 'Sprünge',
+  improvement: 7,
+  performerName: 'Test-Team',
+  clubName: 'Test-Verein',
+  locationName: '',
+  previousValue: 289,
+  previousHolder: 'Bisheriges Team',
+  previousEvent: 'Test'
+}
+
+// times and sound track of a category (columns added with 0007, absent on a database that was not updated)
+function categoryTimes (category: unknown) {
+  const c = (category || {}) as { durationSeconds?: number | null, sectionSeconds?: number | null, soundFile?: string | null, soundStartSeconds?: number | null }
+  const number = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null)
+  return {
+    durationSeconds: number(c.durationSeconds),
+    sectionSeconds: number(c.sectionSeconds),
+    soundFile: c.soundFile || null,
+    soundStartSeconds: number(c.soundStartSeconds)
+  }
+}
 
 // counted: the judges of this criteria are combined with the bandwidth rule (what the definition says, else by name)
 function isCounted (criteria: unknown) {
@@ -69,6 +100,8 @@ export class LiveService implements ILiveContext {
   private timers = new Map<string, ReturnType<typeof setTimeout>>()
   private pace = new PaceTracker()
   private displays = new Map<string, Promise<LiveDisplayConfig[]>>() // tournamentId -> display setup
+  private runs = new Map<string, LiveRun>() // tournamentId|slotNumber -> timed run
+  private celebrations = new Map<string, LiveCelebration>() // tournamentId -> record on the displays
   private screens = new Map<string, Promise<{ [judgingRuleId: string]: string }>>() // tournamentId -> screen per judging rule
   private lastSeen = new Map<string, Map<string, number>>() // tournamentId -> judgeId -> time
   private connectionCheck: ReturnType<typeof setInterval> | undefined
@@ -138,6 +171,79 @@ export class LiveService implements ILiveContext {
     this.invalidate(tournamentId)
   }
 
+  // The queue dashboard plays the sound track of the slot and tells where the track is right now.
+  // From that and the position of the start beep in the track (Category.soundStartSeconds) follows when the run starts.
+  async startRun (tournamentId: string, trackPositionSeconds: number): Promise<LiveRun | null> {
+    const now = Date.now()
+    const position = Number(trackPositionSeconds)
+    if (!Number.isFinite(position) || position < 0) throw new Error('trackPositionSeconds must be a number')
+    const { slot } = await this.loadSlot(tournamentId)
+    const timed = slot.performances.find(p => p.soundStartSeconds !== null)
+    if (!timed || timed.soundStartSeconds === null) return null
+    const startAt = Math.round(now - position * 1000 + timed.soundStartSeconds * 1000)
+    const run: LiveRun = {
+      startAt,
+      endAt: timed.durationSeconds !== null ? Math.round(startAt + timed.durationSeconds * 1000) : null,
+      sectionSeconds: timed.sectionSeconds
+    }
+    const key = this.runKey(tournamentId, slot.slotNumber)
+    this.runs.set(key, run)
+    this.pace.start(key, run.startAt, run.endAt)
+    this.scheduleBroadcast(tournamentId)
+    return run
+  }
+
+  // A new record goes to all public displays of the tournament. The record is looked up on the server,
+  // so only real new records of this tournament can be shown.
+  async celebrate (tournamentId: string, recordKey: string): Promise<LiveCelebration | null> {
+    const now = Date.now()
+    if (recordKey === DEMO_RECORD_KEY) {
+      // to check beamers and sound before the competition
+      return this.showCelebration(tournamentId, { ...DEMO_CELEBRATION, id: `${DEMO_RECORD_KEY}|${now}`, until: now + CELEBRATION_MS })
+    }
+    const records = await this.getApplicationContext().records.listNewRecords(tournamentId)
+    const record = records.find(r => r.key === recordKey)
+    if (!record) return null
+    return this.showCelebration(tournamentId, {
+      id: `${record.key}|${now}`,
+      until: now + CELEBRATION_MS,
+      recordName: record.recordName,
+      recordGroup: record.recordGroup,
+      value: record.value,
+      unit: record.recordUnit,
+      improvement: record.improvement,
+      performerName: record.performerName,
+      clubName: record.clubName,
+      locationName: record.locationName,
+      previousValue: record.previous.value,
+      previousHolder: [record.previous.teamName, record.previous.clubName ? `(${record.previous.clubName})` : ''].filter(Boolean).join(' '),
+      previousEvent: record.previous.eventName
+    })
+  }
+
+  private showCelebration (tournamentId: string, celebration: LiveCelebration) {
+    this.celebrations.set(tournamentId, celebration)
+    this.scheduleBroadcast(tournamentId)
+    // take it off the displays again
+    setTimeout(() => {
+      if (this.celebrations.get(tournamentId)?.id === celebration.id) this.stopCelebration(tournamentId)
+    }, CELEBRATION_MS + 200)
+    return celebration
+  }
+
+  stopCelebration (tournamentId: string) {
+    if (this.celebrations.delete(tournamentId)) this.scheduleBroadcast(tournamentId)
+  }
+
+  async stopRun (tournamentId: string) {
+    const { slot } = await this.loadSlot(tournamentId)
+    const key = this.runKey(tournamentId, slot.slotNumber)
+    const stopped = this.runs.delete(key)
+    this.pace.stop(key)
+    this.scheduleBroadcast(tournamentId)
+    return stopped
+  }
+
   // plan, RawPoints or disqualification changed outside of the live path: read the slot again
   invalidate (tournamentId?: string) {
     const ids = tournamentId ? [tournamentId] : [...this.slots.keys()]
@@ -153,6 +259,9 @@ export class LiveService implements ILiveContext {
   clear (tournamentId: string) {
     this.devices.delete(tournamentId)
     this.pace.clear(`${tournamentId}|`)
+    for (const key of [...this.runs.keys()]) {
+      if (key.startsWith(`${tournamentId}|`)) this.runs.delete(key)
+    }
     this.invalidate(tournamentId)
   }
 
@@ -164,7 +273,7 @@ export class LiveService implements ILiveContext {
     const devices = this.getDevices(tournamentId)
     const lastSeen = this.lastSeen.get(tournamentId)
     const now = Date.now()
-    return buildSlotView(slot, devices, sent, (performance) => {
+    const view = buildSlotView(slot, devices, sent, (performance) => {
       let calculation = this.calculations.get(performance.performanceId)
       if (!calculation) {
         calculation = calculateLive(collectContributions(performance, devices, sent))
@@ -172,6 +281,8 @@ export class LiveService implements ILiveContext {
       }
       return calculation
     }, (judgeId) => isConnected(lastSeen?.get(judgeId), now))
+    view.run = this.runs.get(this.runKey(tournamentId, slot.slotNumber)) ?? null
+    return view
   }
 
   subscribe (tournamentId: string, listener: (view: LiveSlotView) => void) {
@@ -239,7 +350,10 @@ export class LiveService implements ILiveContext {
     const displays = await this.listDisplays(tournamentId)
     const screens = await this.getScreens(tournamentId)
     const pace = this.pace.series(this.runKey(tournamentId, slot.slotNumber), slot.performances.map(p => p.performanceId))
-    return buildDisplayView(slot, pace, displays, displayKey, (p) => resolveScreen(screens[p.judgingRuleId], p.speed))
+    const view = buildDisplayView(slot, pace, displays, displayKey, (p) => resolveScreen(screens[p.judgingRuleId], p.speed))
+    const celebration = this.celebrations.get(tournamentId)
+    view.celebration = celebration && celebration.until > Date.now() ? celebration : null
+    return view
   }
 
   subscribeDisplay (tournamentId: string, displayKey: string, listener: (view: LiveDisplayView) => void) {
@@ -399,6 +513,7 @@ export class LiveService implements ILiveContext {
         clubName: club?.clubName || '',
         categoryName: category?.categoryName || '',
         judgingRuleId: category?.judgingRuleId || '',
+        ...categoryTimes(category),
         disqualified: p.disqualified === true,
         speed: Object.values(criteria).some(c => c.counted),
         judges: (p.judges || []) as PerformanceJudge[],

@@ -24,6 +24,28 @@ liveController
     const first = await applicationContext.live.getSlotView(tournamentId)
     streamEvents<LiveSlotView>(ctx, first, (send) => applicationContext.live.subscribe(tournamentId, send))
   })
+  // timed run of the current slot: { action: 'start', trackPositionSeconds } when the sound track plays, { action: 'stop' }
+  .post('/:tournamentId/run', (ctx) => {
+    const body = (ctx.request.body || {}) as { action?: string, trackPositionSeconds?: number }
+    return respondWith(ctx, async () => {
+      if (body.action === 'start') return { run: await applicationContext.live.startRun(ctx.params.tournamentId, body.trackPositionSeconds as number), serverTime: Date.now() }
+      if (body.action === 'stop') return { stopped: await applicationContext.live.stopRun(ctx.params.tournamentId), serverTime: Date.now() }
+      throw new Error('action must be start or stop')
+    })
+  })
+  // celebrate a new record on all public displays: { recordKey } (key of the new record, "demo" for a
+  // made up one), or { stop: true }
+  .post('/:tournamentId/celebrate', (ctx) => {
+    const body = (ctx.request.body || {}) as { recordKey?: string, stop?: boolean }
+    return respondWith(ctx, async () => {
+      if (body.stop) {
+        applicationContext.live.stopCelebration(ctx.params.tournamentId)
+        return { celebration: null, serverTime: Date.now() }
+      }
+      const celebration = await applicationContext.live.celebrate(ctx.params.tournamentId, String(body.recordKey || ''))
+      return { celebration, serverTime: Date.now() }
+    })
+  })
   // public displays (beamers): which display shows which fields
   .get('/:tournamentId/displays', (ctx) => {
     return respondWith(ctx, () => applicationContext.live.listDisplays(ctx.params.tournamentId))
@@ -65,7 +87,8 @@ function streamEvents<T> (ctx: ParameterizedContext, first: T | null, subscribe:
     Connection: 'keep-alive',
     'X-Accel-Buffering': 'no'
   })
-  const send = (view: T | null) => { if (view) res.write(`data: ${JSON.stringify(view)}\n\n`) }
+  // serverTime lets the receiver follow timed runs with the clock of the server
+  const send = (view: T | null) => { if (view) res.write(`data: ${JSON.stringify({ ...view, serverTime: Date.now() })}\n\n`) }
   res.write('retry: 1000\n\n')
   send(first)
 
