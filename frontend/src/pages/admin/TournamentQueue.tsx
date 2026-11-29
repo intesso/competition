@@ -2,6 +2,10 @@ import {
   Box,
   Button,
   Container,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   FormControl,
   InputLabel,
   List,
@@ -16,6 +20,7 @@ import {
 import { useContext, useEffect, useState } from 'react'
 import { ApiContext } from '../../contexts/ApiContext'
 import {
+  LiveSlotView,
   Tournament,
   TournamentPlanDetails,
   TournamentQueue,
@@ -27,9 +32,11 @@ import { compareNatural, parseError, toNumber } from '../../lib/common'
 import { useInterval, useLocalStorage } from 'usehooks-ts'
 import ArrowBackIosRounded from '@mui/icons-material/ArrowBackIosRounded'
 import ArrowForwardIosRounded from '@mui/icons-material/ArrowForwardIosRounded'
+import WifiOffIcon from '@mui/icons-material/WifiOff'
 import { sortBy } from 'lodash'
 import { TournamentPlanItems } from '../../components/TournamentPlanItems'
 import { NewRecordsPanel } from '../../components/NewRecordsPanel'
+import { JudgeState, judgeStateColors, judgeStateLabels } from '../../lib/judgeState'
 import { Link, useSearchParams } from 'react-router-dom'
 
 export function TournamentQueueDashboard () {
@@ -40,7 +47,8 @@ export function TournamentQueueDashboard () {
     moveQueueForward,
     setTournamentQueue,
     setTournamentQueueMode,
-    getTournamentQueue
+    getTournamentQueue,
+    serverBaseUrl
   } = useContext(ApiContext)
   const theme = useTheme()
   const { enqueueSnackbar } = useSnackbar()
@@ -52,6 +60,50 @@ export function TournamentQueueDashboard () {
   const [judgeStatus, setJudgeStatus] = useState([] as TournamentQueueStatus[])
   const [slotNumber, setSlotNumber] = useState(-1)
   const [plan, setPlan] = useState([] as TournamentPlanDetails[])
+  const [live, setLive] = useState(null as LiveSlotView | null)
+  // leaving the slot was asked for while not every judge has sent: wait for the confirmation
+  const [pendingMove, setPendingMove] = useState(null as { slotNumber?: number } | null)
+
+  // live states of the judge devices, pushed by the server (the polling below stays as fallback)
+  useEffect(() => {
+    setLive(null)
+    if (!tournamentId || typeof EventSource === 'undefined') return
+    const events = new EventSource(`${serverBaseUrl}/api/live/${tournamentId}/events`)
+    events.onmessage = (event) => {
+      try {
+        setLive(JSON.parse(event.data) as LiveSlotView)
+      } catch (err) {
+        console.error(err)
+      }
+    }
+    return () => events.close()
+  }, [tournamentId])
+
+  // open | started (pink) | sent (green) | changed (orange) | error (red)
+  function getJudgeState (s: TournamentQueueStatus): JudgeState {
+    // the pushed view is only valid for the slot it was built for
+    const pushed = live && live.slotNumber === queue.slotNumber ? live.judges.find((j) => j.judgeId === s.judgeId) : undefined
+    return pushed?.state || s.state || (s.sent ? 'sent' : 'open')
+  }
+
+  // false only if the server knows that the judge device does not reach it
+  function isConnected (s: TournamentQueueStatus) {
+    const pushed = live && live.slotNumber === queue.slotNumber ? live.judges.find((j) => j.judgeId === s.judgeId) : undefined
+    return (pushed ? pushed.connected : s.connected) !== false
+  }
+
+  function getJudgeTitle (s: TournamentQueueStatus) {
+    return `${judgeStateLabels[getJudgeState(s)]}${isConnected(s) ? '' : ', nicht verbunden'}`
+  }
+
+  // judges of the current slot whose judgement is not stored on the server (everything but green),
+  // those who are entering or changing something first
+  function getOpenJudges () {
+    const untouched = (s: TournamentQueueStatus) => (getJudgeState(s) === 'open' ? 1 : 0)
+    return [...(judgeStatus || [])]
+      .filter((s) => s.judgeId && getJudgeState(s) !== 'sent')
+      .sort((a, b) => untouched(a) - untouched(b) || compareNatural(a.judgeId, b.judgeId))
+  }
 
   // poll for current queue judge status
   useInterval(
@@ -97,7 +149,41 @@ export function TournamentQueueDashboard () {
     fetchData().catch((err) => enqueueSnackbar(parseError(err), { variant: 'error' }))
   }, [tournamentId])
 
-  async function forward () {
+  // Leaving a slot that was started (somebody has entered or sent something) while not every judge has sent
+  // needs a confirmation. Untouched slots can be clicked through; nothing ever blocks (a device may be broken).
+  function needsConfirmation () {
+    const started = (judgeStatus || []).some((s) => s.judgeId && getJudgeState(s) !== 'open')
+    return started && getOpenJudges().length > 0
+  }
+
+  function forward () {
+    if (needsConfirmation()) {
+      setPendingMove({})
+    } else {
+      moveForward()
+    }
+  }
+
+  function jump (slotNumber: number) {
+    if (slotNumber !== queue.slotNumber && needsConfirmation()) {
+      setPendingMove({ slotNumber })
+    } else {
+      jumpToSlot(slotNumber)
+    }
+  }
+
+  function confirmPendingMove () {
+    const move = pendingMove
+    setPendingMove(null)
+    if (!move) return
+    if (move.slotNumber !== undefined) {
+      jumpToSlot(move.slotNumber)
+    } else {
+      moveForward()
+    }
+  }
+
+  async function moveForward () {
     await moveQueueForward(tournamentId)
     storeQueueAndSlotNumber(tournamentId)
   }
@@ -191,7 +277,7 @@ export function TournamentQueueDashboard () {
                   inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
                   onChange={(e) => setSlotNumber(parseInt(e.target.value))}
                 />
-                <Button sx={{ marginLeft: '10px' }} onClick={() => jumpToSlot(slotNumber)}>
+                <Button sx={{ marginLeft: '10px' }} onClick={() => jump(slotNumber)}>
                   Go
                 </Button>
               </ListItem>
@@ -275,17 +361,24 @@ export function TournamentQueueDashboard () {
                 component="span"
                 sx={{ textAlign: 'center', justifyItems: 'center', minWidth: '40px', padding: '5px', margin: '5px', whiteSpace: 'nowrap' }}
                 style={{
-                  backgroundColor: s.sent ? theme.palette.success.main : theme.palette.primary.main,
-                  color: theme.palette.primary.contrastText,
-                  ...classes.queueElements
+                  ...judgeStateColors(getJudgeState(s), theme.palette),
+                  ...classes.queueElements,
+                  opacity: isConnected(s) ? 1 : 0.5
                 }}
+                title={getJudgeTitle(s)}
               >
+                {!isConnected(s) && (
+                  <WifiOffIcon
+                    titleAccess="nicht verbunden"
+                    sx={{ fontSize: '1.1em', verticalAlign: 'text-bottom', marginRight: '4px' }}
+                  />
+                )}
                 {admin
                   ? (
                   <Link
                     target={'_blank'}
                     to={`/judging/start?tournamentName=${getTournamentName(tournamentId)}&id=${s.judgeId}&admin=true`}
-                    style={{ color: theme.palette.primary.contrastText, textDecoration: 'none' }}
+                    style={{ color: 'inherit', textDecoration: 'none' }}
                   >
                     {s.judgeId} {s.criteriaName}
                   </Link>
@@ -298,6 +391,29 @@ export function TournamentQueueDashboard () {
             </div>
 
           </Stack>
+          <Stack direction="row" flexWrap="wrap" justifyContent="center" gap={2} sx={{ marginBottom: '10px', fontSize: '0.8em' }}>
+            {(Object.keys(judgeStateLabels) as JudgeState[]).map((state) => (
+              <span key={state} style={{ whiteSpace: 'nowrap' }}>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    display: 'inline-block',
+                    width: '0.9em',
+                    height: '0.9em',
+                    borderRadius: '2px',
+                    marginRight: '5px',
+                    verticalAlign: 'middle',
+                    backgroundColor: judgeStateColors(state, theme.palette).backgroundColor
+                  }}
+                />
+                {judgeStateLabels[state]}
+              </span>
+            ))}
+            <span style={{ whiteSpace: 'nowrap', opacity: 0.7 }}>
+              <WifiOffIcon aria-hidden="true" sx={{ fontSize: '1.1em', verticalAlign: 'text-bottom', marginRight: '4px' }} />
+              nicht verbunden
+            </span>
+          </Stack>
           <TournamentPlanItems items={plan.filter((p) => p.slotNumber === queue.slotNumber)} />
         </Box>
 
@@ -308,6 +424,44 @@ export function TournamentQueueDashboard () {
           />
         </Box>
       </form>
+
+      <Dialog open={pendingMove !== null} onClose={() => setPendingMove(null)}>
+        <DialogTitle>Noch nicht alle haben gesendet</DialogTitle>
+        <DialogContent>
+          <table>
+            <tbody>
+              {getOpenJudges().map((s) => (
+                <tr key={s.judgeId}>
+                  <td style={{ paddingRight: '10px' }}>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        display: 'inline-block',
+                        width: '0.9em',
+                        height: '0.9em',
+                        borderRadius: '2px',
+                        verticalAlign: 'middle',
+                        backgroundColor: judgeStateColors(getJudgeState(s), theme.palette).backgroundColor
+                      }}
+                    />
+                  </td>
+                  <td style={{ paddingRight: '14px', fontWeight: 700 }}>{s.judgeId}</td>
+                  <td style={{ paddingRight: '14px' }}>{s.judgeName}</td>
+                  <td>{getJudgeTitle(s)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </DialogContent>
+        <DialogActions>
+          <Button variant="contained" autoFocus onClick={() => setPendingMove(null)}>
+            Im Slot bleiben
+          </Button>
+          <Button color="warning" onClick={confirmPendingMove}>
+            Trotzdem {pendingMove?.slotNumber !== undefined ? `zu Slot ${pendingMove.slotNumber}` : 'weiter'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Container>
   )
 }

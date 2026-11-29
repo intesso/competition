@@ -1,3 +1,4 @@
+import { JudgeState } from '../lib/judgeState'
 export interface Person {
   firstName: string
   lastName: string
@@ -223,6 +224,8 @@ export interface CurrentQueueUIResponse {
     judgeName: string
     criteriaName: string
   }
+  // revision of the interim state the server holds for this judgement (see useLiveJudgeState)
+  live?: { rev: string | null }
 }
 
 export interface CurrentTournament {
@@ -245,6 +248,60 @@ export interface TournamentQueueStatus {
   judgeName: string
   criteriaName: string
   sent: string| null
+  // live state reported by the judge device: open | started | sent | changed | error
+  state?: JudgeState
+  // false: the judge device does not reach the server (undefined: server without this information)
+  connected?: boolean
+}
+
+// interim state a judge device reports while the judge is entering (memory only on the server)
+export interface LiveJudgeInput {
+  performanceId: string
+  judgeId: string
+  judgeName: string
+  criteriaId: string
+  status: JudgeState
+  rev: string
+  subCriteriaPoints: { [subCriteriaName: string]: { subCriteriaName: string, value: number } }
+}
+
+export interface LiveJudgeView {
+  judgeId: string
+  judgeName: string
+  criteriaName: string
+  performanceId: string
+  state: JudgeState
+  sent: string | null
+  connected: boolean
+}
+
+export interface LivePerformanceView {
+  performanceId: string
+  performanceName: string
+  locationName: string
+  performerName: string
+  performerNumber: number | null
+  clubName: string
+  categoryName: string
+  disqualified: boolean
+  complete: boolean
+  points: number | null
+  criteria: {
+    [criteriaName: string]: {
+      points: number | null
+      raw: number | null
+      hint: string | null
+      error: string | null
+      judges: { judgeId: string, points: number | null }[]
+    }
+  }
+}
+
+export interface LiveSlotView {
+  tournamentId: string
+  slotNumber: number | null
+  judges: LiveJudgeView[]
+  performances: LivePerformanceView[]
 }
 
 export interface TournamentQueueRun {

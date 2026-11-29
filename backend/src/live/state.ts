@@ -1,0 +1,207 @@
+// Pure functions of the live module (no database, no I/O), see state.test.ts.
+import { runCalculationEngine } from '../calculation/engine'
+import {
+  LiveCriteria,
+  LiveCriteriaView,
+  LiveJudgeInput,
+  LiveJudgeState,
+  LiveJudgeView,
+  LivePerformanceContext,
+  LivePerformanceView,
+  LiveSentPoint,
+  LiveSlotContext,
+  LiveSlotView,
+  LiveSubCriteriaPoints
+} from './interfaces'
+
+export const LIVE_JUDGE_STATES: LiveJudgeState[] = ['open', 'started', 'sent', 'changed', 'error']
+
+export interface LiveDeviceState {
+  status: LiveJudgeState
+  rev: string
+  judgeName: string
+  subCriteriaPoints: LiveSubCriteriaPoints
+}
+
+// a device polls the queue every 3 seconds: after 3 missed polls it counts as not connected
+export const CONNECTED_TIMEOUT_MS = 10000
+
+export function isConnected (lastSeen: number | undefined, now: number) {
+  return lastSeen !== undefined && now - lastSeen <= CONNECTED_TIMEOUT_MS
+}
+
+export function liveKey (performanceId: string, judgeId: string, criteriaId: string) {
+  return `${performanceId}|${judgeId}|${criteriaId}`
+}
+
+// What the speaker sees. Green only if a RawPoint is stored (hasSent);
+// the device adds what only it knows: inputs that are not submitted (yet).
+export function effectiveState (device: LiveJudgeState | undefined, hasSent: boolean): LiveJudgeState {
+  if (device === 'error') return 'error'
+  // inputs on the device that are not stored: orange if an earlier version is stored, pink if nothing is stored
+  // ('sent' without a stored RawPoint happens when points were deleted on the server: the judge has to submit again)
+  if (device === 'changed' || device === 'started') return hasSent ? 'changed' : 'started'
+  if (device === 'sent') return hasSent ? 'sent' : 'started'
+  return hasSent ? 'sent' : 'open'
+}
+
+// Takes only the values from the device; names, weights and ranges come from the criteria definition on the server.
+// Returns null if the input does not fit the criteria at all.
+export function sanitizeSubCriteriaPoints (input: unknown, criteria: LiveCriteria): LiveSubCriteriaPoints | null {
+  if (!input || typeof input !== 'object') return null
+  const values = input as { [name: string]: { value?: unknown } }
+  const result: LiveSubCriteriaPoints = {}
+  let known = 0
+  for (const [name, definition] of Object.entries(criteria.subCriteriaDefinition || {})) {
+    const value = values[name]?.value
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      known++
+      result[name] = { ...definition, value }
+    } else {
+      // not provided: start value, exactly what the device shows before the first input
+      result[name] = { ...definition, value: definition.rangeStart ?? 0 }
+    }
+  }
+  return known > 0 ? result : null
+}
+
+export function validateInput (input: LiveJudgeInput): string | null {
+  if (!input || typeof input !== 'object') return 'no input'
+  if (typeof input.performanceId !== 'string' || !input.performanceId) return 'performanceId missing'
+  if (typeof input.judgeId !== 'string' || !input.judgeId) return 'judgeId missing'
+  if (typeof input.criteriaId !== 'string' || !input.criteriaId) return 'criteriaId missing'
+  if (!LIVE_JUDGE_STATES.includes(input.status)) return 'unknown status'
+  if (typeof input.rev !== 'string' || input.rev.length > 64) return 'rev missing'
+  return null
+}
+
+interface Contribution {
+  judgeId: string
+  judgeName: string
+  criteria: LiveCriteria
+  subCriteriaPoints: LiveSubCriteriaPoints
+}
+
+// Everything that currently counts for a performance: unsubmitted inputs of the devices win over the stored RawPoints.
+export function collectContributions (
+  performance: LivePerformanceContext,
+  devices: Map<string, LiveDeviceState>,
+  sent: Map<string, LiveSentPoint>
+): Contribution[] {
+  const criteriaById: { [id: string]: LiveCriteria } = {}
+  Object.values(performance.criteria).forEach(c => { criteriaById[c.criteriaId] = c })
+  const prefix = `${performance.performanceId}|`
+  const keys: string[] = []
+  // planned judges first (stable order), then everybody else who delivered something for this performance
+  for (const judge of performance.judges || []) {
+    const criteria = performance.criteria[judge.criteriaName]
+    if (criteria) keys.push(liveKey(performance.performanceId, judge.judgeId, criteria.criteriaId))
+  }
+  for (const key of [...devices.keys(), ...sent.keys()]) {
+    if (key.startsWith(prefix) && !keys.includes(key)) keys.push(key)
+  }
+
+  const contributions: Contribution[] = []
+  for (const key of keys) {
+    const [, judgeId, criteriaId] = key.split('|')
+    const criteria = criteriaById[criteriaId]
+    if (!criteria) continue
+    const device = devices.get(key)
+    const stored = sent.get(key)
+    if (device && device.status !== 'open') {
+      contributions.push({ judgeId, judgeName: device.judgeName, criteria, subCriteriaPoints: device.subCriteriaPoints })
+    } else if (stored) {
+      contributions.push({ judgeId, judgeName: stored.judgeName, criteria, subCriteriaPoints: stored.subCriteriaPoints })
+    }
+  }
+  return contributions
+}
+
+export interface LiveCalculation {
+  points: number | null
+  criteria: { [criteriaName: string]: LiveCriteriaView }
+}
+
+// Runs the real calculation engine on the current inputs (same message shape as prepareCalculationMessage).
+export function calculateLive (contributions: Contribution[]): LiveCalculation {
+  if (contributions.length === 0) return { points: null, criteria: {} }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const judgeCriteria: { [criteriaName: string]: any } = {}
+  for (const c of contributions) {
+    const name = c.criteria.criteriaName
+    judgeCriteria[name] = judgeCriteria[name] ?? {
+      criteriaId: c.criteria.criteriaId,
+      criteriaName: name,
+      criteriaWeight: c.criteria.criteriaWeight,
+      judges: []
+    }
+    judgeCriteria[name].judges.push({ judgeId: c.judgeId, judgeName: c.judgeName, subCriteriaPoints: c.subCriteriaPoints })
+  }
+  const { status, body } = runCalculationEngine({ judgeCriteria })
+  if (status !== 200) return { points: null, criteria: {} }
+
+  const criteria: { [criteriaName: string]: LiveCriteriaView } = {}
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  for (const [name, c] of Object.entries(body.judgeCriteria as { [name: string]: any })) {
+    criteria[name] = {
+      points: c.calculatedAggregatedCriteriaPoints ?? null,
+      raw: c.calculatedAggregatedCriteriaPointsRaw ?? null,
+      hint: c.calculatedAggregatedCriteriaStats?.hint ?? null,
+      error: c.calculatedAggregatedCriteriaStats?.error ?? null,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      judges: c.judges.map((j: any) => ({ judgeId: j.judgeId, points: j.calculatedCriteriaPoints ?? null }))
+    }
+  }
+  return { points: body.calculatedCategoryPoints ?? null, criteria }
+}
+
+export function judgeViews (
+  performance: LivePerformanceContext,
+  devices: Map<string, LiveDeviceState>,
+  sent: Map<string, LiveSentPoint>,
+  connected: (judgeId: string) => boolean
+): LiveJudgeView[] {
+  return (performance.judges || []).map(judge => {
+    const criteria = performance.criteria[judge.criteriaName]
+    const key = criteria ? liveKey(performance.performanceId, judge.judgeId, criteria.criteriaId) : ''
+    const stored = sent.get(key)
+    return {
+      judgeId: judge.judgeId,
+      judgeName: judge.judgeName,
+      criteriaName: judge.criteriaName,
+      performanceId: performance.performanceId,
+      state: effectiveState(devices.get(key)?.status, !!stored),
+      sent: stored?.sent ?? null,
+      connected: connected(judge.judgeId)
+    }
+  })
+}
+
+export function buildSlotView (
+  slot: LiveSlotContext,
+  devices: Map<string, LiveDeviceState>,
+  sent: Map<string, LiveSentPoint>,
+  calculate: (performance: LivePerformanceContext) => LiveCalculation,
+  connected: (judgeId: string) => boolean
+): LiveSlotView {
+  const judges: LiveJudgeView[] = []
+  const performances: LivePerformanceView[] = slot.performances.map(performance => {
+    const views = judgeViews(performance, devices, sent, connected)
+    judges.push(...views)
+    const calculation = calculate(performance)
+    return {
+      performanceId: performance.performanceId,
+      performanceName: performance.performanceName,
+      locationName: performance.locationName,
+      performerName: performance.performerName,
+      performerNumber: performance.performerNumber,
+      clubName: performance.clubName,
+      categoryName: performance.categoryName,
+      disqualified: performance.disqualified,
+      complete: views.length > 0 && views.every(v => v.state === 'sent'),
+      points: calculation.points,
+      criteria: calculation.criteria
+    }
+  })
+  return { tournamentId: slot.tournamentId, slotNumber: slot.slotNumber, judges, performances }
+}

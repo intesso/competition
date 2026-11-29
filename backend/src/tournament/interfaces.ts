@@ -61,6 +61,10 @@ export interface PerformanceJudge {
 
 export interface QueueRunPerformanceJudge extends PerformanceJudge {
   sent: string | null
+  // live state reported by the judge device (see src/live): open | started | sent | changed | error
+  state?: string
+  // the judge device reaches the server (it asked for the queue within the last seconds)
+  connected?: boolean
 }
 
 export interface CurrentQueueUIResponse {
@@ -76,6 +80,7 @@ export interface CurrentQueueUIResponse {
     judgeName: string
     criteriaName: string
   }
+  live?: { rev: string | null }
 }
 
 export interface QueueRun {
@@ -151,6 +156,6 @@ export interface ITournamentContext extends IGetApplicationContext {
   moveTournamentQueueToNextSlot: (tournamentId: string) => Promise<TournamentQueue | null>
   moveTournamentQueueToPreviousSlot: (tournamentId: string) => Promise<TournamentQueue | null>
   getCurrentTournamentQueue: (tournamentId: string) => Promise<TournamentQueue | null>
-  getCurrentTournamentQueueForJudge: (tournamentId: string, judgeId: string) => Promise<CurrentQueueUIResponse | null>
+  getCurrentTournamentQueueForJudge: (tournamentId: string, judgeId: string, viewer?: boolean) => Promise<CurrentQueueUIResponse | null>
   removeTournamentQueueForTournamentDANGER: (tournamentId: string) => Promise<void>
 }

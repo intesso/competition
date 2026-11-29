@@ -9,6 +9,7 @@ import {
   CurrentQueueUIResponse,
   CurrentTournament,
   JudgingRule,
+  LiveJudgeInput,
   Location,
   NewCompetitionRecord,
   Performance,
@@ -38,7 +39,7 @@ export interface Api {
   moveQueueBackward: (tournamentId: string) => Promise<TournamentQueue>
   listTournamentPlan: (tournamentId: string) => Promise<TournamentPlanDetails[]>
   listTournaments: () => Promise<Tournament[]>
-  getTournamentQueueForJudge: (tournamentId: string, judgeId: string) => Promise<CurrentQueueUIResponse | null>
+  getTournamentQueueForJudge: (tournamentId: string, judgeId: string, viewer?: boolean) => Promise<CurrentQueueUIResponse | null>
   addTournament: (tournament: Tournament) => Promise<void>
   getTournament: (id: string) => Promise<Tournament | null>
   getTournamentByName: (tournamentName: string) => Promise<Tournament | null>
@@ -83,6 +84,8 @@ export interface Api {
   listNewRecords: (tournamentId: string) => Promise<NewCompetitionRecord[]>
   confirmNewRecord: (tournamentId: string, performanceId: string, recordGroup: string) => Promise<CompetitionRecord | null>
   removeRecord: (id: string) => Promise<boolean>
+  // live (interim states of the judge devices)
+  sendJudgeState: (tournamentId: string, input: LiveJudgeInput) => Promise<{ ok: boolean, rev?: string, error?: string }>
 }
 
 export function provideApiContext (): Api {
@@ -166,11 +169,12 @@ export function provideApiContext (): Api {
     ).data as Tournament[]
   }
 
-  async function getTournamentQueueForJudge (tournamentId: string, judgeId: string) {
+  // viewer: an admin looks at the screen of a judge; the judge device itself does not count as connected by this
+  async function getTournamentQueueForJudge (tournamentId: string, judgeId: string, viewer = false) {
     return (
       await axios({
         headers,
-        url: `${serverBaseUrl}/api/tournaments/${tournamentId}/queue?judgeId=${judgeId}`,
+        url: `${serverBaseUrl}/api/tournaments/${tournamentId}/queue?judgeId=${judgeId}${viewer ? '&viewer=true' : ''}`,
         method: 'GET'
       })
     ).data as CurrentQueueUIResponse | null
@@ -624,6 +628,18 @@ export function provideApiContext (): Api {
     ).data as boolean
   }
 
+  async function sendJudgeState (tournamentId: string, input: LiveJudgeInput) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/live/${tournamentId}/state`,
+        method: 'POST',
+        data: input,
+        timeout: 4000
+      })
+    ).data as { ok: boolean, rev?: string, error?: string }
+  }
+
   return {
     serverBaseUrl,
     addClub,
@@ -676,7 +692,8 @@ export function provideApiContext (): Api {
     listRecords,
     listNewRecords,
     confirmNewRecord,
-    removeRecord
+    removeRecord,
+    sendJudgeState
   }
 }
 

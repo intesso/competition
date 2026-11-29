@@ -174,7 +174,19 @@ export class JudgingRuleService implements IJudgingRuleContext {
       // TODO notify about error
       console.error(`could not prepareCalculationMessage for ${JSON.stringify(rawPoint)}`)
     }
-    // 5. return rawPoints with id. Note: the calculation result is stored within the calculate method, but not returned there
+    // 5. tell the live view (queue dashboard, display) that this judge has submitted
+    if (enhancedRawPoint.tournamentId) {
+      this.getApplicationContext().live.onRawPoint({
+        tournamentId: enhancedRawPoint.tournamentId,
+        performanceId: rawPoint.performanceId,
+        judgeId: rawPoint.judgeId,
+        judgeName: rawPoint.judgeName,
+        criteriaId: rawPoint.criteriaId,
+        subCriteriaPoints: rawPoint.subCriteriaPoints,
+        timestamp: rawPoint.timestamp
+      })
+    }
+    // 6. return rawPoints with id. Note: the calculation result is stored within the calculate method, but not returned there
     return { ...enhancedRawPoint, id: rawPoint.id }
   }
 
@@ -215,6 +227,8 @@ export class JudgingRuleService implements IJudgingRuleContext {
       }
     } catch (error) {
       return false
+    } finally {
+      this.getApplicationContext().live.invalidate()
     }
     return true
   }
@@ -234,6 +248,7 @@ export class JudgingRuleService implements IJudgingRuleContext {
   async removeRawPoints (performanceId: string): Promise<boolean> {
     try {
       await deleteRawPointsForPerformance(performanceId)
+      this.getApplicationContext().live.invalidate()
       return true
     } catch (error) {
       return false
@@ -243,6 +258,7 @@ export class JudgingRuleService implements IJudgingRuleContext {
   async removeRawPoint (id: string): Promise<boolean> {
     try {
       await deleteRawPoint(id)
+      this.getApplicationContext().live.invalidate()
       return true
     } catch (error) {
       return false
