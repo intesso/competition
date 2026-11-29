@@ -32,7 +32,6 @@ import { compareNatural, parseError, toNumber } from '../../lib/common'
 import { useInterval, useLocalStorage } from 'usehooks-ts'
 import ArrowBackIosRounded from '@mui/icons-material/ArrowBackIosRounded'
 import ArrowForwardIosRounded from '@mui/icons-material/ArrowForwardIosRounded'
-import WifiOffIcon from '@mui/icons-material/WifiOff'
 import { sortBy } from 'lodash'
 import { TournamentPlanItems } from '../../components/TournamentPlanItems'
 import { NewRecordsPanel } from '../../components/NewRecordsPanel'
@@ -235,6 +234,14 @@ export function TournamentQueueDashboard () {
     queueElements: { p: 2, border: '1px dashed grey', borderRadius: 1 }
   }
 
+  // "not connected": a line from the top right to the bottom left across the element. It is drawn into the
+  // background, so nothing moves when a device loses or gets back its connection.
+  // read by screen readers, takes no room
+  const visuallyHidden = { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' } as const
+  const struckThrough = {
+    backgroundImage: 'linear-gradient(to bottom right, transparent calc(50% - 1px), currentColor calc(50% - 1px), currentColor calc(50% + 1px), transparent calc(50% + 1px))'
+  }
+
   const modes = {
     normal: 'Normal',
     pause: 'Pause für Alle',
@@ -405,16 +412,12 @@ export function TournamentQueueDashboard () {
                 style={{
                   ...judgeStateColors(getJudgeState(s), theme.palette),
                   ...classes.queueElements,
+                  ...(isConnected(s) ? {} : struckThrough),
                   opacity: isConnected(s) ? 1 : 0.5
                 }}
                 title={getJudgeTitle(s)}
               >
-                {!isConnected(s) && (
-                  <WifiOffIcon
-                    titleAccess="nicht verbunden"
-                    sx={{ fontSize: '1.1em', verticalAlign: 'text-bottom', marginRight: '4px' }}
-                  />
-                )}
+                {!isConnected(s) && <span style={visuallyHidden}>nicht verbunden: </span>}
                 {admin
                   ? (
                   <Link
@@ -451,8 +454,22 @@ export function TournamentQueueDashboard () {
                 {judgeStateLabels[state]}
               </span>
             ))}
-            <span style={{ whiteSpace: 'nowrap', opacity: 0.7 }}>
-              <WifiOffIcon aria-hidden="true" sx={{ fontSize: '1.1em', verticalAlign: 'text-bottom', marginRight: '4px' }} />
+            <span style={{ whiteSpace: 'nowrap' }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  display: 'inline-block',
+                  width: '0.9em',
+                  height: '0.9em',
+                  borderRadius: '2px',
+                  marginRight: '5px',
+                  verticalAlign: 'middle',
+                  border: '1px solid currentColor',
+                  boxSizing: 'border-box',
+                  opacity: 0.6,
+                  ...struckThrough
+                }}
+              />
               nicht verbunden
             </span>
           </Stack>
