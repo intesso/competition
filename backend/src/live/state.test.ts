@@ -32,6 +32,7 @@ const performance: LivePerformanceContext = {
   clubName: 'Club',
   categoryName: 'single-u15-advanced-speed-30sSingleRope',
   disqualified: false,
+  speed: true,
   judges: [
     { judgeId: 'J1', judgeName: 'One', criteriaName: 'speed' },
     { judgeId: 'J2', judgeName: 'Two', criteriaName: 'speed' },

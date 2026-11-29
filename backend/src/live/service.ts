@@ -2,9 +2,12 @@ import { IGetApplicationContext } from '../../applicationContext'
 import { PerformanceJudge } from '../tournament/interfaces'
 // read-only access to the queue and the performances of a slot (same functions the tournament service uses)
 import { findPerformances, getTournamentQueueByTournamentId } from '../tournament/repository'
+import { findLiveDisplays, replaceLiveDisplays } from './displayRepository'
 import {
   ILiveContext,
   LiveCriteria,
+  LiveDisplayConfig,
+  LiveDisplayView,
   LiveJudgeInput,
   LivePerformanceContext,
   LiveSentPoint,
@@ -12,7 +15,9 @@ import {
   LiveSlotView,
   LiveSubCriteriaPoints
 } from './interfaces'
+import { PaceTracker } from './pace'
 import {
+  buildDisplayView,
   buildSlotView,
   calculateLive,
   isConnected,
@@ -20,6 +25,8 @@ import {
   LiveCalculation,
   LiveDeviceState,
   liveKey,
+  medianCount,
+  normalizeDisplays,
   sanitizeSubCriteriaPoints,
   validateInput
 } from './state'
@@ -30,7 +37,12 @@ interface LoadedSlot {
   sent: Map<string, LiveSentPoint>
 }
 
-type Listener = (view: LiveSlotView) => void
+// somebody who gets a view pushed whenever it changes (queue dashboard, public display)
+interface Subscriber {
+  build: () => Promise<unknown>
+  send: (view: never) => void
+  last?: string
+}
 
 const BROADCAST_DELAY_MS = 100
 // devices that stop asking for the queue do not send anything: look regularly whether somebody dropped out
@@ -44,9 +56,10 @@ export class LiveService implements ILiveContext {
   private slots = new Map<string, Promise<LoadedSlot>>() // tournamentId -> current slot
   private calculations = new Map<string, LiveCalculation>() // performanceId -> preview
   private criteriaById = new Map<string, LiveCriteria>()
-  private listeners = new Map<string, Set<Listener>>()
+  private subscribers = new Map<string, Set<Subscriber>>() // tournamentId -> subscribers
   private timers = new Map<string, ReturnType<typeof setTimeout>>()
-  private lastSent = new Map<string, string>()
+  private pace = new PaceTracker()
+  private displays = new Map<string, Promise<LiveDisplayConfig[]>>() // tournamentId -> display setup
   private lastSeen = new Map<string, Map<string, number>>() // tournamentId -> judgeId -> time
   private connectionCheck: ReturnType<typeof setInterval> | undefined
 
@@ -72,6 +85,7 @@ export class LiveService implements ILiveContext {
     })
     this.calculations.delete(input.performanceId)
     this.seen(tournamentId, input.judgeId)
+    this.trackPace(tournamentId, input.performanceId)
     this.scheduleBroadcast(tournamentId)
     return { ok: true, rev: input.rev }
   }
@@ -105,6 +119,7 @@ export class LiveService implements ILiveContext {
         sent: rp.timestamp?.toString() || 'true'
       })
       this.calculations.delete(rp.performanceId)
+      this.trackPace(rp.tournamentId, rp.performanceId)
       this.scheduleBroadcast(rp.tournamentId)
     }).catch(() => undefined)
   }
@@ -127,6 +142,7 @@ export class LiveService implements ILiveContext {
   // (devices that still hold inputs report them again with their next queue poll)
   clear (tournamentId: string) {
     this.devices.delete(tournamentId)
+    this.pace.clear(`${tournamentId}|`)
     this.invalidate(tournamentId)
   }
 
@@ -148,26 +164,40 @@ export class LiveService implements ILiveContext {
     }, (judgeId) => isConnected(lastSeen?.get(judgeId), now))
   }
 
-  subscribe (tournamentId: string, listener: Listener) {
-    const set = this.listeners.get(tournamentId) ?? new Set<Listener>()
-    set.add(listener)
-    this.listeners.set(tournamentId, set)
-    if (!this.connectionCheck) {
-      this.connectionCheck = setInterval(() => {
-        for (const id of this.listeners.keys()) this.scheduleBroadcast(id)
-      }, CONNECTION_CHECK_MS)
+  subscribe (tournamentId: string, listener: (view: LiveSlotView) => void) {
+    return this.addSubscriber(tournamentId, { build: () => this.getSlotView(tournamentId), send: listener })
+  }
+
+  // ---------- public displays ----------
+
+  listDisplays (tournamentId: string): Promise<LiveDisplayConfig[]> {
+    let displays = this.displays.get(tournamentId)
+    if (!displays) {
+      displays = findLiveDisplays(tournamentId)
+      this.displays.set(tournamentId, displays)
+      displays.catch(() => { if (this.displays.get(tournamentId) === displays) this.displays.delete(tournamentId) })
     }
-    return () => {
-      set.delete(listener)
-      if (set.size === 0) {
-        this.listeners.delete(tournamentId)
-        this.lastSent.delete(tournamentId)
-      }
-      if (this.listeners.size === 0 && this.connectionCheck) {
-        clearInterval(this.connectionCheck)
-        this.connectionCheck = undefined
-      }
-    }
+    return displays
+  }
+
+  async saveDisplays (tournamentId: string, displays: LiveDisplayConfig[]) {
+    const saved = await replaceLiveDisplays(tournamentId, normalizeDisplays(displays))
+    this.displays.set(tournamentId, Promise.resolve(saved))
+    this.scheduleBroadcast(tournamentId)
+    return saved
+  }
+
+  // what the audience sees on one display: the fields set up for it, combined scores only
+  async getDisplayView (tournamentId: string, displayKey: string): Promise<LiveDisplayView | null> {
+    const slot = await this.getSlotView(tournamentId)
+    if (!slot) return null
+    const displays = await this.listDisplays(tournamentId)
+    const pace = this.pace.series(this.runKey(tournamentId, slot.slotNumber), slot.performances.map(p => p.performanceId))
+    return buildDisplayView(slot, pace, displays, displayKey)
+  }
+
+  subscribeDisplay (tournamentId: string, displayKey: string, listener: (view: LiveDisplayView) => void) {
+    return this.addSubscriber(tournamentId, { build: () => this.getDisplayView(tournamentId, displayKey), send: listener })
   }
 
   // ---------- internals ----------
@@ -181,8 +211,43 @@ export class LiveService implements ILiveContext {
     return devices
   }
 
+  private addSubscriber (tournamentId: string, subscriber: Subscriber) {
+    const set = this.subscribers.get(tournamentId) ?? new Set<Subscriber>()
+    set.add(subscriber)
+    this.subscribers.set(tournamentId, set)
+    if (!this.connectionCheck) {
+      this.connectionCheck = setInterval(() => {
+        for (const id of this.subscribers.keys()) this.scheduleBroadcast(id)
+      }, CONNECTION_CHECK_MS)
+    }
+    return () => {
+      set.delete(subscriber)
+      if (set.size === 0) this.subscribers.delete(tournamentId)
+      if (this.subscribers.size === 0 && this.connectionCheck) {
+        clearInterval(this.connectionCheck)
+        this.connectionCheck = undefined
+      }
+    }
+  }
+
+  private runKey (tournamentId: string, slotNumber: number | null) {
+    return `${tournamentId}|${slotNumber}`
+  }
+
+  // remember how far a speed performance has got, for the tempo curve of the public display
+  private trackPace (tournamentId: string, performanceId: string) {
+    const now = Date.now()
+    this.loadSlot(tournamentId).then(({ slot, sent }) => {
+      const performance = slot.performances.find(p => p.performanceId === performanceId)
+      // not in the current slot (a device that is still on the previous one) or not a speed discipline
+      if (!performance || !performance.speed) return
+      const count = medianCount(collectContributions(performance, this.getDevices(tournamentId), sent))
+      this.pace.record(this.runKey(tournamentId, slot.slotNumber), performanceId, count, now)
+    }).catch(() => undefined)
+  }
+
   private scheduleBroadcast (tournamentId: string) {
-    if (!this.listeners.has(tournamentId) || this.timers.has(tournamentId)) return
+    if (!this.subscribers.has(tournamentId) || this.timers.has(tournamentId)) return
     this.timers.set(tournamentId, setTimeout(() => {
       this.timers.delete(tournamentId)
       this.broadcast(tournamentId).catch((error) => console.error('live broadcast', error))
@@ -190,14 +255,17 @@ export class LiveService implements ILiveContext {
   }
 
   private async broadcast (tournamentId: string) {
-    const listeners = this.listeners.get(tournamentId)
-    if (!listeners || listeners.size === 0) return
-    const view = await this.getSlotView(tournamentId)
-    if (!view) return
-    const serialized = JSON.stringify(view)
-    if (this.lastSent.get(tournamentId) === serialized) return
-    this.lastSent.set(tournamentId, serialized)
-    listeners.forEach(listener => listener(view))
+    const subscribers = this.subscribers.get(tournamentId)
+    if (!subscribers) return
+    for (const subscriber of [...subscribers]) {
+      const view = await subscriber.build()
+      if (!view) continue
+      // everybody only gets what changed for them
+      const serialized = JSON.stringify(view)
+      if (subscriber.last === serialized) continue
+      subscriber.last = serialized
+      subscriber.send(view as never)
+    }
   }
 
   private async getCriteria (criteriaId: string): Promise<LiveCriteria | null> {
@@ -273,6 +341,7 @@ export class LiveService implements ILiveContext {
         clubName: club?.clubName || '',
         categoryName: category?.categoryName || '',
         disqualified: p.disqualified === true,
+        speed: !!(criteria.speed || criteria.tripleUnders),
         judges: (p.judges || []) as PerformanceJudge[],
         criteria
       })

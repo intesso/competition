@@ -58,3 +58,20 @@ http://localhost:8080/judging/start?tournamentName=Team%20SM%202022&id=J1
 **Tournament Admin**
 
 <server>/admin/tournament?admin=true
+
+
+**Live display for the audience (beamer)**
+
+Set up which display shows which fields: <server>/admin/live-displays
+
+- <server>/display/1, <server>/display/2, … one address per display (beamer computer)
+- <server>/display shows all fields of the current slot
+
+The display follows the tournament queue by itself. For speed disciplines it shows the combined score live,
+the tempo and the comparison with the best of the slot; nothing about single judges.
+
+Raspberry Pi in kiosk mode, e.g.:
+
+```sh
+chromium-browser --kiosk --noerrdialogs --disable-infobars http://192.168.77.21:8080/display/1
+```

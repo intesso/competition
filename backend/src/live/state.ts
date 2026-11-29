@@ -1,8 +1,12 @@
 // Pure functions of the live module (no database, no I/O), see state.test.ts.
 import { runCalculationEngine } from '../calculation/engine'
+import { median, PACE_BUCKET_MS } from './pace'
 import {
   LiveCriteria,
   LiveCriteriaView,
+  LiveDisplayConfig,
+  LiveDisplayTile,
+  LiveDisplayView,
   LiveJudgeInput,
   LiveJudgeState,
   LiveJudgeView,
@@ -198,10 +202,98 @@ export function buildSlotView (
       clubName: performance.clubName,
       categoryName: performance.categoryName,
       disqualified: performance.disqualified,
+      speed: performance.speed,
       complete: views.length > 0 && views.every(v => v.state === 'sent'),
       points: calculation.points,
       criteria: calculation.criteria
     }
   })
   return { tournamentId: slot.tournamentId, slotNumber: slot.slotNumber, judges, performances }
+}
+
+// ---------- public displays ----------
+
+// Middle count of the judges for the tempo curve (speed criteria only; false starts do not change the tempo).
+export function medianCount (contributions: Contribution[]): number {
+  const counts = contributions
+    .filter(c => c.criteria.criteriaName === 'speed')
+    .map(c => Number(c.subCriteriaPoints.count?.value))
+    .filter(value => Number.isFinite(value))
+  return median(counts)
+}
+
+// The one number the audience sees for a speed performance.
+function displayScore (performance: LivePerformanceView): Pick<LiveDisplayTile, 'score' | 'status'> {
+  const criteria = Object.values(performance.criteria)
+  if (!performance.speed || criteria.length === 0) return { score: null, status: 'waiting' }
+  const failed = criteria.some(c => c.hint === 'error')
+  if (!failed) return { score: performance.points, status: performance.complete ? 'result' : 'live' }
+  // the counts are too far apart for the rule
+  if (performance.complete) return { score: null, status: 'review' }
+  // during the run (a judge is behind for a moment): show the middle count instead of nothing
+  const points = criteria.flatMap(c => c.judges.map(j => j.points)).filter((p): p is number => typeof p === 'number')
+  return { score: Math.ceil(median(points)), status: 'live' }
+}
+
+export function normalizeDisplays (input: unknown): LiveDisplayConfig[] {
+  if (!Array.isArray(input)) throw new Error('displays must be a list')
+  const keys = new Set<string>()
+  return input.map((d, i) => {
+    const displayKey = String(d?.displayKey ?? '').trim()
+    if (!/^[A-Za-z0-9_-]{1,20}$/.test(displayKey)) throw new Error(`display ${i + 1}: the key may only contain letters, digits, - and _`)
+    if (displayKey === 'all') throw new Error('"all" is reserved for the display with all fields')
+    if (keys.has(displayKey)) throw new Error(`display key ${displayKey} is used twice`)
+    keys.add(displayKey)
+    const locations = Array.isArray(d?.locations) ? [...new Set(d.locations.map((l: unknown) => String(l)))] as string[] : []
+    return { displayKey, displayName: String(d?.displayName ?? '').trim() || `Anzeige ${displayKey}`, locations }
+  })
+}
+
+export function buildDisplayView (
+  slot: LiveSlotView,
+  pace: { [performanceId: string]: number[] },
+  displays: LiveDisplayConfig[],
+  displayKey: string
+): LiveDisplayView {
+  const display = displays.find(d => d.displayKey === displayKey)
+
+  // score, place and share over the whole slot, so two displays with four fields each agree on who leads
+  const scored = slot.performances.map(p => ({ p, ...displayScore(p) }))
+  const ranked = scored.filter(s => s.p.speed && typeof s.score === 'number' && s.score > 0).sort((a, b) => (b.score as number) - (a.score as number))
+  const best = ranked.length ? (ranked[0].score as number) : 0
+  const rankById: { [performanceId: string]: number } = {}
+  ranked.forEach((s, i) => {
+    rankById[s.p.performanceId] = i > 0 && ranked[i - 1].score === s.score ? rankById[ranked[i - 1].p.performanceId] : i + 1
+  })
+
+  const shown = display
+    ? display.locations
+      .map(location => scored.filter(s => s.p.locationName === location))
+      .flat()
+    : scored
+
+  const tiles: LiveDisplayTile[] = shown.map(({ p, score, status }) => ({
+    performanceId: p.performanceId,
+    locationName: p.locationName,
+    performerName: p.performerName,
+    performerNumber: p.performerNumber,
+    clubName: p.clubName,
+    categoryName: p.categoryName,
+    speed: p.speed,
+    score,
+    status,
+    rank: rankById[p.performanceId] ?? null,
+    share: best > 0 && typeof score === 'number' ? Math.max(0, Math.min(1, score / best)) : 0,
+    pace: p.speed ? (pace[p.performanceId] ?? []) : []
+  }))
+
+  return {
+    tournamentId: slot.tournamentId,
+    slotNumber: slot.slotNumber,
+    displayKey,
+    displayName: display?.displayName ?? 'Alle Felder',
+    configured: !!display,
+    paceBucketSeconds: PACE_BUCKET_MS / 1000,
+    tiles
+  }
 }

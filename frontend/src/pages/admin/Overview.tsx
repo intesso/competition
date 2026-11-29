@@ -23,6 +23,7 @@ export const pages = {
   '/admin/category-ranks': 'Kategorie Rangliste',
   '/admin/combination-ranks': 'Kombination Rangliste',
   '/admin/records': 'Schweizer-Rekorde',
+  '/admin/live-displays': 'Live-Anzeigen (Beamer)',
 
   '/admin/calculation': 'Kalkulation Admin',
 

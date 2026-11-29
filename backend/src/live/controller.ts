@@ -1,7 +1,8 @@
+import { ParameterizedContext } from 'koa'
 import Router from 'koa-router'
 import { applicationContext } from '../../applicationContext'
 import { getBodyParser, respondWith } from '../lib/common'
-import { LiveJudgeInput, LiveSlotView } from './interfaces'
+import { LiveDisplayConfig, LiveJudgeInput, LiveSlotView } from './interfaces'
 
 export const liveController = new Router()
 
@@ -21,29 +22,50 @@ liveController
   .get('/:tournamentId/events', async (ctx) => {
     const tournamentId = ctx.params.tournamentId
     const first = await applicationContext.live.getSlotView(tournamentId)
-
-    // answer on the raw response: drop what earlier middleware prepared (app.ts sets index.html as default body)
-    const prepared = ctx.body as { destroy?: () => void } | null
-    if (prepared && typeof prepared.destroy === 'function') prepared.destroy()
-    ctx.respond = false
-    const res = ctx.res
-    res.removeHeader('Content-Length')
-    res.removeHeader('Last-Modified')
-    res.removeHeader('Cache-Control')
-    res.writeHead(200, {
-      'Content-Type': 'text/event-stream; charset=utf-8',
-      'Cache-Control': 'no-store',
-      Connection: 'keep-alive',
-      'X-Accel-Buffering': 'no'
-    })
-    const send = (view: LiveSlotView | null) => { if (view) res.write(`data: ${JSON.stringify(view)}\n\n`) }
-    res.write('retry: 1000\n\n')
-    send(first)
-
-    const unsubscribe = applicationContext.live.subscribe(tournamentId, send)
-    const keepAlive = setInterval(() => res.write(': keep-alive\n\n'), KEEP_ALIVE_MS)
-    ctx.req.on('close', () => {
-      clearInterval(keepAlive)
-      unsubscribe()
-    })
+    streamEvents<LiveSlotView>(ctx, first, (send) => applicationContext.live.subscribe(tournamentId, send))
   })
+  // public displays (beamers): which display shows which fields
+  .get('/:tournamentId/displays', (ctx) => {
+    return respondWith(ctx, () => applicationContext.live.listDisplays(ctx.params.tournamentId))
+  })
+  .put('/:tournamentId/displays', (ctx) => {
+    return respondWith(ctx, () => applicationContext.live.saveDisplays(ctx.params.tournamentId, ctx.request.body as unknown as LiveDisplayConfig[]))
+  })
+  // what one display shows: combined scores and tempo of its fields, nothing about single judges.
+  // displayKey "all" (or one that is not set up) shows every field of the slot.
+  .get('/:tournamentId/displays/:displayKey/view', (ctx) => {
+    return respondWith(ctx, () => applicationContext.live.getDisplayView(ctx.params.tournamentId, ctx.params.displayKey))
+  })
+  .get('/:tournamentId/displays/:displayKey/events', async (ctx) => {
+    const { tournamentId, displayKey } = ctx.params
+    const first = await applicationContext.live.getDisplayView(tournamentId, displayKey)
+    streamEvents(ctx, first, (send) => applicationContext.live.subscribeDisplay(tournamentId, displayKey, send))
+  })
+
+// Server-Sent Events: the current view first, then one message per change.
+function streamEvents<T> (ctx: ParameterizedContext, first: T | null, subscribe: (send: (view: T) => void) => () => void) {
+  // answer on the raw response: drop what earlier middleware prepared (app.ts sets index.html as default body)
+  const prepared = ctx.body as { destroy?: () => void } | null
+  if (prepared && typeof prepared.destroy === 'function') prepared.destroy()
+  ctx.respond = false
+  const res = ctx.res
+  res.removeHeader('Content-Length')
+  res.removeHeader('Last-Modified')
+  res.removeHeader('Cache-Control')
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream; charset=utf-8',
+    'Cache-Control': 'no-store',
+    Connection: 'keep-alive',
+    'X-Accel-Buffering': 'no'
+  })
+  const send = (view: T | null) => { if (view) res.write(`data: ${JSON.stringify(view)}\n\n`) }
+  res.write('retry: 1000\n\n')
+  send(first)
+
+  const unsubscribe = subscribe(send)
+  const keepAlive = setInterval(() => res.write(': keep-alive\n\n'), KEEP_ALIVE_MS)
+  ctx.req.on('close', () => {
+    clearInterval(keepAlive)
+    unsubscribe()
+  })
+}

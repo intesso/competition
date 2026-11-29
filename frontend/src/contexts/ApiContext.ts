@@ -9,6 +9,7 @@ import {
   CurrentQueueUIResponse,
   CurrentTournament,
   JudgingRule,
+  LiveDisplayConfig,
   LiveJudgeInput,
   Location,
   NewCompetitionRecord,
@@ -86,6 +87,9 @@ export interface Api {
   removeRecord: (id: string) => Promise<boolean>
   // live (interim states of the judge devices)
   sendJudgeState: (tournamentId: string, input: LiveJudgeInput) => Promise<{ ok: boolean, rev?: string, error?: string }>
+  // public live displays (beamers)
+  listLiveDisplays: (tournamentId: string) => Promise<LiveDisplayConfig[]>
+  saveLiveDisplays: (tournamentId: string, displays: LiveDisplayConfig[]) => Promise<LiveDisplayConfig[]>
 }
 
 export function provideApiContext (): Api {
@@ -640,6 +644,27 @@ export function provideApiContext (): Api {
     ).data as { ok: boolean, rev?: string, error?: string }
   }
 
+  async function listLiveDisplays (tournamentId: string) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/live/${tournamentId}/displays`,
+        method: 'GET'
+      })
+    ).data as LiveDisplayConfig[]
+  }
+
+  async function saveLiveDisplays (tournamentId: string, displays: LiveDisplayConfig[]) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/live/${tournamentId}/displays`,
+        method: 'PUT',
+        data: displays
+      })
+    ).data as LiveDisplayConfig[]
+  }
+
   return {
     serverBaseUrl,
     addClub,
@@ -693,7 +718,9 @@ export function provideApiContext (): Api {
     listNewRecords,
     confirmNewRecord,
     removeRecord,
-    sendJudgeState
+    sendJudgeState,
+    listLiveDisplays,
+    saveLiveDisplays
   }
 }
 
