@@ -21,7 +21,7 @@
     "test:data": "ts-node test/integration-test-data.ts",
     "test:integration": "ts-node test/integration-test.ts",
     "test:unit": "jest --coverage=false",
-    "import:tournament": "cd src/lib/db-migrations/dummy-data && ts-node csv-to-json.ts Tournament.csv Tournament.json",
+    "import:tournament": "ts-node src/lib/db-migrations/dummy-data/csv-to-json.ts",
     "import:tournament:test": "cd src/lib/db-migrations/dummy-data && ts-node csv-to-json.ts Tournament_SingleTest.csv Tournament_SingleTest.json && ts-node csv-to-json.ts Tournament_TeamTest.csv Tournament_TeamTest.json",
     "restore": "ts-node src/lib/db-tools/restore-raw-points/restore-raw-points.ts ./backup",
     "pm2": "pm2 start npm --name competition -- run start"

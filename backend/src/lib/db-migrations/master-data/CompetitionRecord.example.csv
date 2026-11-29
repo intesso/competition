@@ -1,0 +1,4 @@
+id,categoryName,recordName,recordGroup,recordCondition,recordValue,recordUnit,teamName,clubName,athletes,eventName
+33333333-0000-0000-0000-000000000001,team-u15-teamShow-speed-singleRopeRelay,Single Rope 4 x 30s Speed Relay,Example U15,,250,jumps,Example Team A,Example Club One,"Anna Example, Ben Example, Cleo Example, Dana Example",Example Cup 2025
+33333333-0000-0000-0000-000000000002,team-open-erso-speed-singleRopeRelay,Single Rope 4 x 30s Speed Relay,Example Open (mixed),,300,jumps,Example Team B,Example Club Two,"Emil Example, Fay Example, Gus Example, Hana Example",Example Cup 2024
+33333333-0000-0000-0000-000000000003,team-open-erso-speed-singleRopeRelay,Single Rope 4 x 30s Speed Relay,Example Open (women),women only,310,jumps,Example Team C,Example Club One,"Ida Example, Jo Example, Kim Example, Lea Example",Example Cup 2025
