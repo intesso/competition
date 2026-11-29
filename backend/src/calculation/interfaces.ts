@@ -31,6 +31,10 @@ export interface CalculationJudgesCriteria {
   criteriaId: string
   criteriaName: string
   criteriaWeight: number
+  // calculation building blocks from the criteria definition (see engine.ts); absent: decided by the name as before
+  criteriaAggregation?: string
+  criteriaTolerance?: number
+  criteriaRounding?: string
   judges: CalculationJudgeCriteria[]
   calculatedAggregatedCriteriaPoints?: number
 }

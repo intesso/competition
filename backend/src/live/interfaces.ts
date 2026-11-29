@@ -40,6 +40,12 @@ export interface LiveCriteria {
   criteriaName: string
   criteriaWeight: number
   subCriteriaDefinition: LiveSubCriteriaPoints
+  // calculation building blocks of the definition, passed on to the engine (absent: decided by the name)
+  criteriaAggregation?: string
+  criteriaTolerance?: number
+  criteriaRounding?: string
+  // several judges count the same thing and are combined with the bandwidth rule
+  counted: boolean
 }
 
 // One performance of the current slot, with everything the live calculation needs (loaded once per slot).
@@ -54,7 +60,7 @@ export interface LivePerformanceContext {
   // the judging rule of the category decides which screen the public display shows
   judgingRuleId: string
   disqualified: boolean
-  // counted discipline (criteria speed or tripleUnders): several judges count the same jumps
+  // counted discipline: a criteria whose judges are combined with the bandwidth rule (speed, triple under)
   speed: boolean
   judges: PerformanceJudge[]
   criteria: { [criteriaName: string]: LiveCriteria }

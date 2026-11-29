@@ -17,6 +17,7 @@ const speed: LiveCriteria = {
   criteriaId: 'c-speed',
   criteriaName: 'speed',
   criteriaWeight: 100,
+  counted: true,
   subCriteriaDefinition: {
     count: { subCriteriaName: 'count', subCriteriaWeight: 100, rangeStart: 0, rangeEnd: 700, step: 1, value: 0 },
     falseStart: { subCriteriaName: 'falseStart', subCriteriaWeight: -500, rangeStart: 0, rangeEnd: 4, step: 1, value: 0 }
