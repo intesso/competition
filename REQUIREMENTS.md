@@ -120,7 +120,7 @@ An anderen Wettkämpfen (z. B. Cups ohne eigenes Tablet-Set):
 
 **Rekorde**
 
-- Rekorde werden pro Veranstalter separat geführt (z. B. Schweizer Rekorde, Rekorde des Jump Rope Cup); die Bezeichnung ist nicht fest im System (heute steht fest «Schweizer Rekord»)
+- Rekorde werden pro Veranstalter separat geführt (z. B. Schweizer Rekorde, Rekorde des Jump Rope Cup); die Bezeichnung ist nicht fest im System, sie gehört zur Rekordliste (umgesetzt)
 
 **Programm Ablauf (Disziplin / Gruppe / Personen)**
 

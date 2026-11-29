@@ -28,6 +28,9 @@ test('should insert/find tournament', async () => {
   function testTournament (it: Tournament | null) {
     expect(omit(it, 'id', 'createdAt')).toEqual({
       addressId: null,
+      organiserId: null,
+      hostId: null,
+      logo: null,
       competition: null,
       createdBy: null,
       tournamentEndTime: new Date('2022-10-25T08:00:00.000Z'),

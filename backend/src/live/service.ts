@@ -57,6 +57,7 @@ const CELEBRATION_MS = 15000
 // a made up record to try out the displays
 export const DEMO_RECORD_KEY = 'demo'
 const DEMO_CELEBRATION = {
+  recordLabel: 'Rekord',
   recordName: 'Single Rope 4 x 30s Speed Relay',
   recordGroup: 'Test',
   value: 296,
@@ -213,6 +214,7 @@ export class LiveService implements ILiveContext {
     return this.showCelebration(tournamentId, {
       id: `${record.key}|${now}`,
       until: now + CELEBRATION_MS,
+      recordLabel: record.recordLabel,
       recordName: record.recordName,
       recordGroup: record.recordGroup,
       value: record.value,

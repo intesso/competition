@@ -24,9 +24,20 @@ export interface Club extends Address {
   associationId?: string
 }
 
+// A club, a federation or another body that organises competitions.
+export type OrganisationKind = 'club' | 'federation' | 'other'
+export interface Organisation {
+  id: string
+  organisationName: string
+  organisationKind: OrganisationKind
+}
+
 export interface Tournament extends Address {
   id?: string
   tournamentName: string
+  // the organisation the tournament, its rules and its records belong to, and the one that carries it out
+  organiserId?: string | null
+  hostId?: string | null
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   tournamentCoordinates?: any
   competition?: string
@@ -396,7 +407,16 @@ export interface ReportItemFormat {
   [key: string]: string | number
 }
 
-// Swiss records (Schweizer-Rekorde)
+// Records are kept in lists (e.g. the Swiss records, the records of a cup). The label is how one record of
+// a list is called where a new one is announced, e.g. "Schweizer Rekord".
+export interface RecordList {
+  id: string
+  organiserId: string | null
+  organiserName?: string
+  recordListName: string
+  recordLabel: string
+}
+
 export interface CompetitionRecord {
   id: string
   categoryId: string
@@ -412,6 +432,9 @@ export interface CompetitionRecord {
   eventName: string
   tournamentId: string | null
   performanceId: string | null
+  recordListId: string | null
+  recordListName?: string
+  recordLabel?: string
   current?: boolean
 }
 
@@ -424,6 +447,9 @@ export interface RecordHolder {
 
 export interface NewCompetitionRecord {
   key: string
+  recordListId: string | null
+  recordListName: string
+  recordLabel: string
   categoryId: string
   categoryName: string
   recordName: string
@@ -492,6 +518,8 @@ export interface LiveCelebration {
   id: string
   // server time (ms) until the displays show it
   until: number
+  // how a record of its list is called, e.g. "Schweizer Rekord"
+  recordLabel?: string
   recordName: string
   recordGroup: string
   value: number

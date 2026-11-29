@@ -13,6 +13,10 @@ export interface CompetitionRecord {
   eventName: string
   tournamentId: string | null
   performanceId: string | null
+  // the list the record belongs to, and how a record of that list is called (e.g. "Schweizer Rekord")
+  recordListId: string | null
+  recordListName?: string
+  recordLabel?: string
   createdAt: Date | null
   // true for the best (current) record of its category + recordGroup
   current?: boolean
@@ -27,7 +31,11 @@ export interface RecordHolder {
 
 // A record broken in the given tournament, derived live from the category points.
 export interface NewCompetitionRecord {
-  key: string // `${performanceId}|${recordGroup}`
+  key: string // `${performanceId}|${recordListId}|${recordGroup}`
+  recordListId: string | null
+  recordListName: string
+  // how a record of this list is called, e.g. "Schweizer Rekord"
+  recordLabel: string
   categoryId: string
   categoryName: string
   recordName: string
@@ -53,6 +61,23 @@ export interface NewCompetitionRecord {
 export interface ConfirmRecordInput {
   performanceId: string
   recordGroup: string
+  // needed when the same record group exists in more than one list
+  recordListId?: string | null
+}
+
+export interface RecordList {
+  id: string
+  // the organisation the list belongs to, null: it applies to every tournament
+  organiserId: string | null
+  organiserName?: string
+  recordListName: string
+  recordLabel: string
+}
+
+export interface RecordListInput {
+  recordListName?: string
+  recordLabel?: string
+  organiserId?: string | null
 }
 
 export interface IRecordContext {
@@ -60,4 +85,6 @@ export interface IRecordContext {
   listNewRecords: (tournamentId: string) => Promise<NewCompetitionRecord[]>
   confirmNewRecord: (tournamentId: string, input: ConfirmRecordInput) => Promise<CompetitionRecord | null>
   removeConfirmedRecord: (id: string) => Promise<boolean>
+  listRecordLists: () => Promise<RecordList[]>
+  updateRecordList: (id: string, input: RecordListInput) => Promise<RecordList | null>
 }

@@ -200,6 +200,8 @@ export interface LiveCelebration {
   id: string
   // server time (ms) until the displays show it
   until: number
+  // how a record of its list is called, e.g. "Schweizer Rekord"
+  recordLabel: string
   recordName: string
   recordGroup: string
   value: number

@@ -2,15 +2,20 @@ import { groupBy, maxBy, sortBy } from 'lodash'
 import { IGetApplicationContext } from '../../applicationContext'
 import { findCategoryPointByCategoryId } from '../calculation/repository'
 import { PerformanceJudge } from '../tournament/interfaces'
-import { CompetitionRecord, ConfirmRecordInput, IRecordContext, NewCompetitionRecord, RecordHolder } from './interfaces'
+import { CompetitionRecord, ConfirmRecordInput, IRecordContext, NewCompetitionRecord, RecordHolder, RecordList, RecordListInput } from './interfaces'
 import {
   deleteCompetitionRecord,
   getCompetitionRecordById,
   insertOrUpdateCompetitionRecord,
-  listCompetitionRecords
+  listCompetitionRecords,
+  listRecordLists,
+  updateRecordList
 } from './repository'
 
-const groupKey = (r: { categoryId: string, recordGroup: string }) => `${r.categoryId}|${r.recordGroup}`
+// a record group (e.g. "U15") of a category within one list
+const groupKey = (r: { recordListId: string | null, categoryId: string, recordGroup: string }) => `${r.recordListId ?? ''}|${r.categoryId}|${r.recordGroup}`
+// how a record is called when its list does not say
+export const DEFAULT_RECORD_LABEL = 'Rekord'
 
 export class RecordService implements IRecordContext {
   getApplicationContext
@@ -20,23 +25,72 @@ export class RecordService implements IRecordContext {
 
   async listRecords (): Promise<CompetitionRecord[]> {
     const records = (await listCompetitionRecords()) as CompetitionRecord[]
+    const lists = Object.fromEntries((await listRecordLists()).map(l => [l.id, l]))
     const best = new Set(Object.values(groupBy(records, groupKey)).map(rs => maxBy(rs, 'recordValue')?.id))
     const result: CompetitionRecord[] = []
     for (const r of records) {
       const category = await this.getApplicationContext().judging.getCategory(r.categoryId)
-      result.push({ ...r, categoryName: category?.categoryName, current: best.has(r.id) })
+      const list = r.recordListId ? lists[r.recordListId] : undefined
+      result.push({
+        ...r,
+        categoryName: category?.categoryName,
+        recordListName: list?.recordListName ?? '',
+        recordLabel: list?.recordLabel ?? DEFAULT_RECORD_LABEL,
+        current: best.has(r.id)
+      })
     }
     return result
+  }
+
+  async listRecordLists (): Promise<RecordList[]> {
+    const result: RecordList[] = []
+    for (const list of await listRecordLists()) {
+      const organiser = list.organiserId ? await this.getApplicationContext().people.getOrganisationById(list.organiserId) : null
+      result.push({ id: list.id, organiserId: list.organiserId, organiserName: organiser?.organisationName, recordListName: list.recordListName, recordLabel: list.recordLabel })
+    }
+    return result
+  }
+
+  async updateRecordList (id: string, input: RecordListInput): Promise<RecordList | null> {
+    const lists = await listRecordLists()
+    const list = lists.find(l => l.id === id)
+    if (!list) return null
+    const change: RecordListInput = {}
+    if (input.recordListName !== undefined) {
+      const recordListName = String(input.recordListName).trim()
+      if (!recordListName) throw new Error('recordListName is empty')
+      if (lists.some(l => l.id !== id && l.recordListName === recordListName)) throw new Error(`a record list with the name "${recordListName}" exists already`)
+      change.recordListName = recordListName
+    }
+    if (input.recordLabel !== undefined) {
+      const recordLabel = String(input.recordLabel).trim()
+      if (!recordLabel) throw new Error('recordLabel is empty')
+      change.recordLabel = recordLabel
+    }
+    if (input.organiserId !== undefined) {
+      if (input.organiserId !== null && !(await this.getApplicationContext().people.getOrganisationById(input.organiserId))) throw new Error('unknown organisation')
+      change.organiserId = input.organiserId
+    }
+    await updateRecordList(id, change)
+    return (await this.listRecordLists()).find(l => l.id === id) ?? null
   }
 
   // Records broken in this tournament. Derived from the category points every time, so corrections by the
   // judges are reflected immediately. Only performances where all planned judges have submitted count.
   async listNewRecords (tournamentId: string): Promise<NewCompetitionRecord[]> {
     const ctx = this.getApplicationContext()
-    const records = (await listCompetitionRecords()) as CompetitionRecord[]
-    const groups = groupBy(records, groupKey)
     const tournament = await ctx.tournament.getTournament(tournamentId)
     if (!tournament) return []
+    // The lists of the organiser of the tournament apply, and the lists that belong to nobody in particular.
+    // A tournament without an organiser is compared with every list.
+    const organiserId = (tournament as { organiserId?: string | null }).organiserId ?? null
+    const lists = Object.fromEntries((await listRecordLists()).map(l => [l.id, l]))
+    const applies = (r: CompetitionRecord) => {
+      const list = r.recordListId ? lists[r.recordListId] : undefined
+      return !organiserId || !list || !list.organiserId || list.organiserId === organiserId
+    }
+    const records = ((await listCompetitionRecords()) as CompetitionRecord[]).filter(applies)
+    const groups = groupBy(records, groupKey)
 
     const result: NewCompetitionRecord[] = []
     const pointsByCategory: { [categoryId: string]: Awaited<ReturnType<typeof findCategoryPointByCategoryId>> } = {}
@@ -46,6 +100,8 @@ export class RecordService implements IRecordContext {
       const baseline = maxBy(groupRecords.filter(r => r.tournamentId !== tournamentId), 'recordValue')
       if (!baseline) continue
       const { categoryId, recordGroup } = baseline
+      const recordListId = baseline.recordListId ?? null
+      const list = recordListId ? lists[recordListId] : undefined
       const category = await ctx.judging.getCategory(categoryId)
       pointsByCategory[categoryId] = pointsByCategory[categoryId] || await findCategoryPointByCategoryId(tournamentId, categoryId)
 
@@ -67,7 +123,10 @@ export class RecordService implements IRecordContext {
         const location = await ctx.tournament.getLocation(performance.locationId)
         const confirmedRecord = groupRecords.find(r => r.performanceId === p.performanceId)
         entries.push({
-          key: `${p.performanceId}|${recordGroup}`,
+          key: `${p.performanceId}|${recordListId ?? ''}|${recordGroup}`,
+          recordListId,
+          recordListName: list?.recordListName ?? '',
+          recordLabel: list?.recordLabel ?? DEFAULT_RECORD_LABEL,
           categoryId,
           categoryName: category?.categoryName || '',
           recordName: baseline.recordName,
@@ -98,7 +157,8 @@ export class RecordService implements IRecordContext {
 
   async confirmNewRecord (tournamentId: string, input: ConfirmRecordInput): Promise<CompetitionRecord | null> {
     const newRecords = await this.listNewRecords(tournamentId)
-    const found = newRecords.find(r => r.performanceId === input.performanceId && r.recordGroup === input.recordGroup)
+    const found = newRecords.find(r => r.performanceId === input.performanceId && r.recordGroup === input.recordGroup &&
+      (input.recordListId === undefined || (input.recordListId ?? null) === r.recordListId))
     if (!found) return null
     const tournament = await this.getApplicationContext().tournament.getTournament(tournamentId)
     const saved = await insertOrUpdateCompetitionRecord({
@@ -113,7 +173,8 @@ export class RecordService implements IRecordContext {
       athletes: null,
       eventName: tournament?.tournamentName || '',
       tournamentId,
-      performanceId: found.performanceId
+      performanceId: found.performanceId,
+      recordListId: found.recordListId
     })
     return saved as CompetitionRecord
   }

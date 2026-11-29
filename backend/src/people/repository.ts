@@ -1,7 +1,8 @@
 /* eslint-disable camelcase */
-import { Address, Athlete, Club, ContactInformation, db, Judge, Person } from '../lib/db/database'
+import { Address, Athlete, ContactInformation, db, Judge, Organisation, Person } from '../lib/db/database'
 import { v4 as uuidv4 } from 'uuid'
-import { Address_InsertParameters, Athlete_InsertParameters, Club_InsertParameters, ContactInformation_InsertParameters, Judge_InsertParameters, Person_InsertParameters } from '../lib/db/__generated__'
+import { omit } from 'lodash'
+import { Address_InsertParameters, Athlete_InsertParameters, ContactInformation_InsertParameters, Judge_InsertParameters, Person_InsertParameters } from '../lib/db/__generated__'
 import { newRecordAttributes } from '../lib/common'
 
 // Address
@@ -85,42 +86,81 @@ export async function insertOrUpdateAddress ({
   }
 }
 
-// Club
-type ClubInsert = Omit<Club_InsertParameters, 'id'>
+// Organisation: a club, a federation or another body that organises competitions.
+export const ORGANISATION_KINDS = ['club', 'federation', 'other']
+
+export interface OrganisationInsert {
+  organisationName: string
+  organisationKind?: string
+  associationId?: string | null
+  addressId?: string | null
+}
+
+export async function insertOrganisation ({ organisationName, organisationKind = 'club', associationId, addressId } : OrganisationInsert) {
+  const [organisation] = await Organisation(db).insert({
+    organisationName,
+    organisationKind,
+    associationId,
+    addressId,
+    ...newRecordAttributes()
+  })
+  return organisation
+}
+
+export async function getOrganisationById (id: string) {
+  return await Organisation(db).findOne({ id })
+}
+
+export async function getOrganisationByName (organisationName: string) {
+  return await Organisation(db).findOne({ organisationName })
+}
+
+export async function findOrganisations () {
+  return await Organisation(db).find().orderByAsc('organisationName').all()
+}
+
+// Club: an organisation seen as the club of a person or a performance (tournament plan, rankings).
+// Its name is called clubName there.
+type OrganisationRow = NonNullable<Awaited<ReturnType<typeof getOrganisationById>>>
+type ClubInsert = { clubName: string, associationId?: string | null, addressId?: string | null }
+
+function toClub (organisation: OrganisationRow) {
+  return { ...omit(organisation, 'organisationName', 'organisationKind'), clubName: organisation.organisationName }
+}
 
 export async function insertClub ({
   addressId,
   clubName,
   associationId
 } : ClubInsert) {
-  const [club] = await Club(db).insert({
-    clubName,
-    associationId,
-    addressId,
-    ...newRecordAttributes()
-  })
-  return club
+  return toClub(await insertOrganisation({ organisationName: clubName, organisationKind: 'club', associationId, addressId }))
 }
 
 export async function insertOrUpdateClub (club : ClubInsert) {
-  const foundClub = await getClubByName(club.clubName)
-  if (foundClub) {
-    const [updatedClub] = await Club(db).update({ clubName: club.clubName }, { ...foundClub, ...club, updatedAt: new Date() })
-    return updatedClub
+  const found = await getOrganisationByName(club.clubName)
+  if (found) {
+    const [updated] = await Organisation(db).update(
+      { organisationName: club.clubName },
+      { associationId: club.associationId ?? found.associationId, addressId: club.addressId ?? found.addressId, updatedAt: new Date() }
+    )
+    return toClub(updated)
   }
   return await insertClub(club)
 }
 
 export async function getClubById (id: string) {
-  return await Club(db).findOne({ id })
+  const organisation = await getOrganisationById(id)
+  return organisation ? toClub(organisation) : null
 }
 
+// by its name every organisation can be the club of a plan
 export async function getClubByName (clubName: string) {
-  return await Club(db).findOne({ clubName })
+  const organisation = await getOrganisationByName(clubName)
+  return organisation ? toClub(organisation) : null
 }
 
 export async function findClubs () {
-  return await Club(db).find().all()
+  return (await Organisation(db).find({ organisationKind: 'club' }).orderByAsc('organisationName').all()).map(toClub)
 }
 
 // ContactInformation

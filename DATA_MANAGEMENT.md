@@ -213,6 +213,25 @@ The records a new result is compared with (e.g. the Swiss records) are a csv fil
 Rows are updated by their id; records that were confirmed during a tournament stay. Without `RECORDS_FILE` no
 records are loaded and the ones in the database are left as they are.
 
+Records are kept in **record lists**. The records of `RECORDS_FILE` go into the list named in `backend/.env`:
+
+```sh
+RECORD_LIST_NAME=Schweizer Rekorde   # name of the list (default: Rekorde)
+RECORD_LABEL=Schweizer Rekord        # how one record is called: "Neuer Schweizer Rekord" (default: Rekord)
+```
+
+Records that have no list yet (a database from before there were lists) are put into that list by
+`npm run db:update`. Name, label and the organisation a list belongs to can also be changed under `/admin/records`.
+The lists of the organiser of a tournament apply to it, and the lists that belong to nobody; a tournament without
+an organiser is compared with every list.
+
+
+## organisations, organiser and host
+
+Clubs, federations and other organisers are organisations (table `Organisation`, the former `Club`;
+`npm run db:update` renames it). Under `/admin/organisations` you add a federation or another organiser and set the
+organiser and the host of each tournament. Clubs are still created with the tournament plan.
+
 
 ## import tournament data
 

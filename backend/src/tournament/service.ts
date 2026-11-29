@@ -43,6 +43,7 @@ import {
   getPerformerByName,
   getTournamentAthleteAndPerson,
   getTournamentById,
+  updateTournamentOrganisations,
   getTournamentByName,
   getTournamentJudgeAndPerson,
   getTournamentQueueByTournamentId,
@@ -105,9 +106,29 @@ export class TournamentService implements ITournamentContext {
       tournamentName: t.tournamentName,
       competition: t.competition,
       tournamentStartTime: t.tournamentStartTime,
-      tournamentEndTime: t.tournamentEndTime
+      tournamentEndTime: t.tournamentEndTime,
+      organiserId: await this.checkOrganisation(t.organiserId),
+      hostId: await this.checkOrganisation(t.hostId)
     })
     return { ...t, id: tournament.id }
+  }
+
+  // The organiser owns the tournament, its ruleset and its records; the host carries it out at its venue.
+  // Both are organisations; null: not set.
+  async setTournamentOrganisations (tournamentId: string, input: { organiserId?: string | null, hostId?: string | null }): Promise<(Tournament & Id) | null> {
+    const tournament = await getTournamentById(tournamentId)
+    if (!tournament) return null
+    const change: { organiserId?: string | null, hostId?: string | null } = {}
+    if (input.organiserId !== undefined) change.organiserId = await this.checkOrganisation(input.organiserId)
+    if (input.hostId !== undefined) change.hostId = await this.checkOrganisation(input.hostId)
+    return await updateTournamentOrganisations(tournamentId, change)
+  }
+
+  private async checkOrganisation (id: string | null | undefined): Promise<string | null> {
+    if (id === null || id === undefined || id === '') return null
+    const organisation = await this.getApplicationContext().people.getOrganisationById(id)
+    if (!organisation) throw new Error(`unknown organisation: ${id}`)
+    return organisation.id
   }
 
   async addSlot (s: Slot): Promise<Slot | null> {
