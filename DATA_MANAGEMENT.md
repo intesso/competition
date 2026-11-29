@@ -132,6 +132,30 @@ A criteria with `bandwidth` is a counted discipline: the public display can show
 | `soundFile` | sound track of the discipline, path below the sounds folder |
 | `soundStartSeconds` | position of the start beep in the sound file |
 
+### sounds folder
+
+The sound files are not part of the repository. They live on the competition computer below one folder,
+`SOUNDS_DIR` in `backend/.env` (default `./sounds`, seen from the `backend` folder):
+
+```
+<SOUNDS_DIR>/02_Einzelwettkampf/30sec (SRSS) Single Rope Speed Sprint.mp3   <- Category.soundFile
+<SOUNDS_DIR>/04_Teamwettkampf/…
+<SOUNDS_DIR>/music/<tournamentId>/<performanceId>__<name>.mp3               <- music of the teams (uploaded)
+<SOUNDS_DIR>/jingle/record__<name>.mp3                                      <- jingle of a new record (optional)
+```
+
+- The tournament queue dashboard plays the sound of the current slot on the computer it is opened on (the one
+  connected to the sound system). A category with `soundFile` uses that track for all fields of the slot; with
+  `soundStartSeconds` the run starts with the start beep (remaining time on the public displays, tempo curve from
+  the beep). A missing file is shown on the dashboard. Without `soundStartSeconds` the track is just played
+  (compulsory: `02_Einzelwettkampf/Compulsary_musik.wav` for all compulsory categories).
+- Categories without `soundFile` (freestyle, show) play the music the team handed in. It is uploaded per
+  performance under `/admin/music` or directly on the dashboard (mp3, wav, m4a, aac, ogg, flac; up to 80 MB).
+- The jingle of a new record is a fanfare built into the dashboard. To use a sound file of your own, choose it
+  under `/admin/music` ("Rekord-Jingle") or put it into the `jingle` folder with a name that starts with `record`
+  (`record.mp3`). A record is on the displays for 15 seconds; a longer file fades out after that.
+- Keep the `music` and `jingle` folders when moving to another computer; they are not in the database backup.
+
 
 ## import tournament data
 

@@ -77,7 +77,8 @@ export async function respondWith<T> (ctx: ParameterizedContext<any, Router.IRou
       ctx.body = { error: error.response?.data }
     } else {
       console.error(error)
-      ctx.body = { error }
+      // an Error has no enumerable message: add it, so the caller can show what went wrong
+      ctx.body = { error: error instanceof Error ? { ...error, message: error.message } : error }
     }
     ctx.status = 400
   }

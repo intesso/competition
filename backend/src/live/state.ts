@@ -207,6 +207,10 @@ export function buildSlotView (
       clubName: performance.clubName,
       categoryName: performance.categoryName,
       judgingRuleId: performance.judgingRuleId,
+      durationSeconds: performance.durationSeconds,
+      sectionSeconds: performance.sectionSeconds,
+      soundFile: performance.soundFile,
+      soundStartSeconds: performance.soundStartSeconds,
       disqualified: performance.disqualified,
       speed: performance.speed,
       complete: views.length > 0 && views.every(v => v.state === 'sent'),
@@ -214,7 +218,7 @@ export function buildSlotView (
       criteria: calculation.criteria
     }
   })
-  return { tournamentId: slot.tournamentId, slotNumber: slot.slotNumber, judges, performances }
+  return { tournamentId: slot.tournamentId, slotNumber: slot.slotNumber, run: null, judges, performances }
 }
 
 // ---------- public displays ----------
@@ -319,6 +323,8 @@ export function buildDisplayView (
     displayName: display?.displayName ?? 'Alle Felder',
     configured: !!display,
     paceBucketSeconds: PACE_BUCKET_MS / 1000,
+    run: slot.run,
+    celebration: null,
     tiles
   }
 }

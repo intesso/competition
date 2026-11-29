@@ -33,6 +33,10 @@ const performance: LivePerformanceContext = {
   clubName: 'Club',
   categoryName: 'single-u15-advanced-speed-30sSingleRope',
   judgingRuleId: 'rule-speed',
+  durationSeconds: 30,
+  sectionSeconds: null,
+  soundFile: 'track.mp3',
+  soundStartSeconds: 9.21,
   disqualified: false,
   speed: true,
   judges: [

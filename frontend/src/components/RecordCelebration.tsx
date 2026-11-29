@@ -1,31 +1,25 @@
-import { Box, Button, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import { useEffect, useRef } from 'react'
-import { NewCompetitionRecord } from '../contexts/ApiContextInterface'
-import { fireConfetti, playRecordJingle } from '../lib/celebration'
+import { LiveCelebration } from '../contexts/ApiContextInterface'
+import { fireConfetti } from '../lib/celebration'
 
 export interface RecordCelebrationProps {
-  record: NewCompetitionRecord
-  onClose: () => void
-  onConfirm?: () => void
+  celebration: LiveCelebration
 }
 
-// Fullscreen overlay: confetti cannons, jingle and the new record.
-export function RecordCelebration ({ record, onClose, onConfirm }: RecordCelebrationProps) {
+// Fullscreen on the public displays: confetti cannons and the new record. No sound here: the jingle is played
+// by the device of the tournament queue dashboard (the one connected to the sound system).
+export function RecordCelebration ({ celebration }: RecordCelebrationProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
 
+  // every start (new id) fires again
   useEffect(() => {
-    playRecordJingle()
-    const stop = canvas.current ? fireConfetti(canvas.current, 3) : () => undefined
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    window.addEventListener('keydown', onKey)
-    return () => { stop(); window.removeEventListener('keydown', onKey) }
-  }, [record.key])
+    return canvas.current ? fireConfetti(canvas.current, 4) : undefined
+  }, [celebration.id])
 
-  const prev = record.previous
   return (
     <Box
       role="dialog"
-      aria-modal="true"
       aria-label="Neuer Schweizer Rekord"
       sx={{
         position: 'fixed',
@@ -36,53 +30,53 @@ export function RecordCelebration ({ record, onClose, onConfirm }: RecordCelebra
         placeItems: 'center',
         color: '#fff',
         textAlign: 'center',
-        padding: 3
+        padding: '3vh 3vw',
+        overflow: 'hidden'
       }}
     >
       <canvas ref={canvas} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />
-      <Box sx={{ position: 'relative', maxWidth: 1100, animation: 'recordPop .6s cubic-bezier(.2,1.4,.4,1) both', '@keyframes recordPop': { from: { transform: 'scale(.6)', opacity: 0 }, to: { transform: 'scale(1)', opacity: 1 } } }}>
-        <Typography sx={{ fontSize: 'clamp(18px, 2.4vw, 30px)', letterSpacing: '.3em', textTransform: 'uppercase', color: '#ffd166', fontWeight: 700 }}>
+      <Box
+        key={celebration.id}
+        sx={{
+          position: 'relative',
+          maxWidth: '92vw',
+          animation: 'recordPop .6s cubic-bezier(.2,1.4,.4,1) both',
+          '@keyframes recordPop': { from: { transform: 'scale(.6)', opacity: 0 }, to: { transform: 'scale(1)', opacity: 1 } },
+          '@media (prefers-reduced-motion: reduce)': { animation: 'none' }
+        }}
+      >
+        <Typography sx={{ fontSize: '4.2vh', letterSpacing: '.3em', textTransform: 'uppercase', color: '#ffd166', fontWeight: 700 }}>
           Neuer Schweizer Rekord
         </Typography>
-        <Typography sx={{ fontSize: 'clamp(20px, 2.6vw, 34px)', fontWeight: 600, mt: 1 }}>
-          {record.recordName}
-        </Typography>
-        <Typography sx={{ fontSize: 'clamp(18px, 2.2vw, 28px)', color: '#ffb3b8', fontWeight: 700 }}>
-          {record.recordGroup}
-        </Typography>
+        <Typography sx={{ fontSize: '4.4vh', fontWeight: 600, mt: '1vh' }}>{celebration.recordName}</Typography>
+        <Typography sx={{ fontSize: '3.8vh', color: '#ffb3b8', fontWeight: 700 }}>{celebration.recordGroup}</Typography>
 
-        <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 2, mt: 2 }}>
-          <Typography component="span" sx={{ fontSize: 'clamp(96px, 16vw, 230px)', fontWeight: 900, lineHeight: 1, fontVariantNumeric: 'tabular-nums', textShadow: '0 0 40px rgba(227,6,19,.6)' }}>
-            {record.value}
+        <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '2vw', mt: '2vh' }}>
+          <Typography
+            component="span"
+            sx={{ fontSize: '34vh', fontWeight: 900, lineHeight: 1, fontVariantNumeric: 'tabular-nums', textShadow: '0 0 40px rgba(227,6,19,.6)' }}
+          >
+            {celebration.value}
           </Typography>
           <Box sx={{ textAlign: 'left' }}>
-            <Typography sx={{ fontSize: 'clamp(20px, 2.6vw, 36px)', fontWeight: 700 }}>{record.recordUnit}</Typography>
-            <Typography sx={{ fontSize: 'clamp(22px, 3vw, 42px)', fontWeight: 800, color: '#3ddc97' }}>+{record.improvement}</Typography>
+            <Typography sx={{ fontSize: '4.6vh', fontWeight: 700 }}>{celebration.unit}</Typography>
+            <Typography sx={{ fontSize: '5.6vh', fontWeight: 800, color: '#3ddc97' }}>+{celebration.improvement}</Typography>
           </Box>
         </Box>
 
-        <Typography sx={{ fontSize: 'clamp(28px, 4vw, 56px)', fontWeight: 800, mt: 1 }}>
-          {record.performerName}
-        </Typography>
-        <Typography sx={{ fontSize: 'clamp(18px, 2.2vw, 30px)', color: 'rgba(255,255,255,.75)' }}>
-          {record.clubName}
+        <Typography sx={{ fontSize: '8vh', fontWeight: 800, lineHeight: 1.1, mt: '1vh' }}>{celebration.performerName}</Typography>
+        <Typography sx={{ fontSize: '4.2vh', color: 'rgba(255,255,255,.75)' }}>
+          {celebration.clubName}
+          {celebration.locationName && ` · ${celebration.locationName}`}
         </Typography>
 
-        <Typography sx={{ fontSize: 'clamp(14px, 1.6vw, 22px)', color: 'rgba(255,255,255,.6)', mt: 3 }}>
-          Bisher: <s>{prev.value} {record.recordUnit}</s> – {prev.teamName}{prev.clubName ? ` (${prev.clubName})` : ''}, {prev.eventName}
+        <Typography sx={{ fontSize: '3vh', color: 'rgba(255,255,255,.6)', mt: '4vh' }}>
+          Bisher:{' '}
+          <s>
+            {celebration.previousValue} {celebration.unit}
+          </s>{' '}
+          – {[celebration.previousHolder, celebration.previousEvent].filter(Boolean).join(', ')}
         </Typography>
-        {record.recordCondition &&
-          <Typography sx={{ fontSize: 'clamp(14px, 1.6vw, 22px)', color: '#ffd166', mt: 1 }}>
-            Gilt nur, wenn: {record.recordCondition}
-          </Typography>
-        }
-
-        <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', mt: 4 }}>
-          {onConfirm && !record.confirmed &&
-            <Button variant="contained" color="success" size="large" onClick={onConfirm}>Rekord bestätigen</Button>
-          }
-          <Button variant="outlined" size="large" onClick={onClose} sx={{ color: '#fff', borderColor: 'rgba(255,255,255,.5)' }}>Schliessen</Button>
-        </Box>
       </Box>
     </Box>
   )
