@@ -3,7 +3,6 @@ import { runCalculationEngine } from './engine'
 import { IGetApplicationContext } from '../../applicationContext'
 import { equalFloat } from '../lib/common'
 import { rankingDirection } from './rules'
-import { combinationMixed, combinationPriority } from '../../build/reportDefinitions'
 import {
   CalculationPointsInput,
   ICalculationContext,
@@ -144,8 +143,9 @@ export class CalculationService implements ICalculationContext {
   }
 
   async copyMixedCategoryPoints (tournamentId: string) {
-    const mixedCategories = Object.values(combinationMixed)
     const rulesetId = await this.getRulesetId(tournamentId)
+    const { combinationMixed } = await this.getApplicationContext().judging.getReportDefinitions(rulesetId)
+    const mixedCategories = Object.values(combinationMixed)
     for (const mixedCategoryDefinition of mixedCategories) {
       for (const [mixedCategoryName, originalCategories] of Object.entries(mixedCategoryDefinition)) {
         const mixedCategory = await this.getApplicationContext().judging.getCategoryByName(mixedCategoryName, rulesetId)
@@ -467,9 +467,10 @@ export class CalculationService implements ICalculationContext {
     if (performerWeightedRankValues && performerWeightedRankValues.length > 0) {
       const attrs = performerWeightedRankValues[0]
       // console.log('combinationName', attrs.combinationName)
+      const { combinationPriority } = await this.getApplicationContext().judging.getReportDefinitions(await this.getRulesetId(input.tournamentId))
       const priorityLookup = combinationPriority[attrs.combinationName]
       if (!priorityLookup) {
-        console.error(`ERROR: can't find "combinationPriority" in "reportDefinitions.ts" for combinationName ${attrs.combinationName}`)
+        console.error(`ERROR: can't find "combinationPriority" in the report definitions for combinationName ${attrs.combinationName}`)
       } else {
         Object.keys(attrs).forEach((category) => {
           const priority = priorityLookup[category]

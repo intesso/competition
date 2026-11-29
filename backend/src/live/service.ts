@@ -267,6 +267,12 @@ export class LiveService implements ILiveContext {
   }
 
   // plan, RawPoints or disqualification changed outside of the live path: read the slot again
+  resetDefinitions () {
+    this.criteriaById.clear()
+    this.screens.clear()
+    this.invalidate()
+  }
+
   invalidate (tournamentId?: string) {
     const ids = tournamentId ? [tournamentId] : [...this.slots.keys()]
     for (const id of ids) {

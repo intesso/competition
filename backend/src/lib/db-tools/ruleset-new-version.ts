@@ -11,7 +11,7 @@ import '../../../dotenv'
 import { readFileSync, writeFileSync } from 'fs'
 import { resolve } from 'path'
 import { v4 as uuidv4 } from 'uuid'
-import { Category, CategoryCombination, Combination, Criteria, db, JudgingRule, Ruleset } from '../db/database'
+import { Category, CategoryCombination, Combination, Criteria, db, JudgingRule, Ruleset, sql } from '../db/database'
 import { getCsvRuleset } from './update-db'
 
 const masterData = resolve(__dirname, '../db-migrations/master-data')
@@ -32,6 +32,14 @@ export async function createRulesetVersion (rulesetVersion: string) {
     const now = new Date()
     const audit = { createdAt: now, createdBy: null, updatedAt: null, updatedBy: null }
     const [target] = await Ruleset(tx).insert({ id: uuidv4(), organiserId: sourceRow?.organiserId ?? null, rulesetName: source.rulesetName, rulesetVersion, ...audit })
+
+    // the report definitions of the version, if it has some of its own
+    if (((await tx.query(sql`SELECT to_regclass('"ReportDefinition"') AS t`)) as { t: string | null }[])[0].t) {
+      await tx.query(sql`
+        INSERT INTO "ReportDefinition" ("rulesetId", "definitions", "createdAt")
+        SELECT ${target.id}, "definitions", ${now} FROM "ReportDefinition" WHERE "rulesetId" = ${source.id}
+      `)
+    }
 
     const judgingRules = await JudgingRule(tx).find({ rulesetId: source.id }).all()
     const categories = await Category(tx).find({ rulesetId: source.id }).all()

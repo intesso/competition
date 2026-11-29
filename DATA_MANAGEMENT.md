@@ -10,7 +10,7 @@
 
     rope-skipping Competition folder: https://drive.google.com/drive/folders/1nqsbfqPq71v_VZ8rc1NEBC53z-l4YrJj
 
-- [./frontend/src/lib/reportDefinitions.ts](./frontend/src/lib/reportDefinitions.ts) (yes, that is ugly, but the pain to change it has not yet been high enough ;-) )
+- the report definitions (names, titles and orders of the rankings): one JSON file per ruleset, managed under `/admin/ruleset` (see "report definitions"). A ruleset without its own uses the ones built into the program, [./frontend/src/lib/reportDefinitions.ts](./frontend/src/lib/reportDefinitions.ts)
 
 
 ## data of the organiser (not in this repository)
@@ -37,7 +37,7 @@ competition-ropeskipping-swiss/       <- data of the organiser (private)
 ## data at runtime (input and output data)
 
 - the data is stored in the postgresql database. you can use any postgres db tool e.g. dbeaver.
-- the exception is [./frontend/src/lib/reportDefinitions.ts](./frontend/src/lib/reportDefinitions.ts) which is in the code.
+- the report definitions of a ruleset are in the database too, once they were stored under `/admin/ruleset`; until then the ones in the code are used ([./frontend/src/lib/reportDefinitions.ts](./frontend/src/lib/reportDefinitions.ts)).
 - the RawPoints at runtime are additionally stored in json files in order to have a backup, if something would happen to the db. with the master-data and the RawPoints, all the Results can be recalculated.
 
 
@@ -144,7 +144,42 @@ RULESET_VERSION=2026               # default: 1
 - Records follow their category through the versions by the name of the category.
 
 
-## update master data
+## manage the ruleset
+
+The definitions of a ruleset are managed under `/admin/ruleset` ("Regelwerk verwalten"), without the command line
+and without a restart:
+
+- **Read csv files:** choose one or more of `JudgingRule.csv`, `Category.csv`, `Criteria.csv`, `Combination.csv`
+  (exported from the Excel file). They are recognised by their columns. A preview shows what is new and what
+  changes, field by field, and what is wrong with the files. Nothing is changed until "Übernehmen"; then all files
+  are applied or none.
+- Rows are updated by their id and new rows are inserted, nothing is deleted. Rows that are stored but not in the
+  files are listed and stay.
+- The backend and the public displays work with the new definitions at once.
+- **Export:** the stored definitions of the chosen version as csv files in the same format.
+
+The changes apply to every tournament of that version of the ruleset. It is the same update as
+`npm run db:update` below, which still works for setting up a computer.
+
+
+### report definitions
+
+Titles and names of categories, combinations and criteria, the order of the columns in the rankings, the order in
+which the categories decide between equal combination ranks (`combinationPriority`) and the mixed categories
+(`combinationMixed`) are the report definitions of a ruleset: one JSON file, under "Ranglisten-Definition" on
+`/admin/ruleset`.
+
+1. "Als JSON herunterladen" gives the definitions that are used (the ones of the program, as long as the ruleset
+   has none of its own).
+2. Change the file and read it with "JSON-Datei einlesen". A preview tells which entries are new, changed or
+   removed and what is wrong with the file.
+3. "Speichern" stores it for the ruleset. The calculation uses it at once, the pages after they are loaded again.
+   No build.
+
+`npm run ruleset:new-version` takes the stored report definitions along into the new version.
+
+
+## update master data (command line)
 
 Changes in the definitions (a new category or criteria, other weights, times, calculation building blocks) can be
 brought into an existing database without dropping it:

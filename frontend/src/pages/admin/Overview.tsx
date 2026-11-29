@@ -17,6 +17,7 @@ export const pages = {
   '/admin/tournament-queue': 'Turnier Queue Dashboard',
   '/admin/tournament-plan': 'Turnier Plan',
   '/admin/plan': 'Turnier Plan verwalten',
+  '/admin/ruleset': 'Regelwerk verwalten',
   '/admin/select-raw-point': 'Wertung Auswählen',
 
   '/admin/latest-points': 'Neuste Punkte',

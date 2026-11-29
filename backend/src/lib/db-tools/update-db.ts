@@ -21,12 +21,18 @@ import { db, sql } from '../db/database'
 import { applyCompetitionRecords } from './competition-records'
 
 const migrations = resolve(__dirname, '../db-migrations')
-const IDEMPOTENT_SQL = ['0004-competition-record.sql', '0005-live-display.sql', '0006-live-screen.sql', '0007-calculation-rules-and-times.sql', '0008-organisations-and-record-lists.sql', '0009-ruleset.sql', '0010-general-category.sql']
+const IDEMPOTENT_SQL = ['0004-competition-record.sql', '0005-live-display.sql', '0006-live-screen.sql', '0007-calculation-rules-and-times.sql', '0008-organisations-and-record-lists.sql', '0009-ruleset.sql', '0010-general-category.sql', '0011-report-definition.sql']
 
-type Row = { [column: string]: string }
+export type Row = { [column: string]: string }
 
-function readMasterData (file: string): Row[] {
-  return readCsv<Row[]>(readFileSync(resolve(migrations, 'master-data', file), 'utf8'))
+// The csv files of the definitions, as rows. A file that is not given is left out: its part of the definitions
+// stays as it is.
+export const DEFINITION_FILES = ['JudgingRule.csv', 'Category.csv', 'Criteria.csv', 'Combination.csv'] as const
+export type DefinitionFile = typeof DEFINITION_FILES[number]
+export type DefinitionFiles = Partial<Record<DefinitionFile, Row[]>>
+
+export function readDefinitionFiles (): DefinitionFiles {
+  return Object.fromEntries(DEFINITION_FILES.map(file => [file, readCsv<Row[]>(readFileSync(resolve(migrations, 'master-data', file), 'utf8'))]))
 }
 
 const text = (value: string | undefined) => (value === undefined || value.trim() === '' ? null : value.trim())
@@ -61,7 +67,7 @@ function oneOf (value: string | null, allowed: string[], where: string) {
 export const DEFAULT_RULESET_NAME = 'Regelwerk'
 export const DEFAULT_RULESET_VERSION = '1'
 
-interface RulesetRow { id: string, rulesetName: string, rulesetVersion: string }
+export interface RulesetRow { id: string, rulesetName: string, rulesetVersion: string }
 
 // The version of the ruleset the csv files are. It is created for a database that has no ruleset yet; the
 // definitions and tournaments from before there were rulesets go into it.
@@ -92,8 +98,8 @@ export async function getCsvRuleset (q: Queryable): Promise<RulesetRow> {
 
 // The ids of the csv files must not belong to another version: that version would be changed, and with it the
 // tournaments that were judged by it.
-async function checkIds (q: Queryable, ruleset: RulesetRow) {
-  const ids = (file: string, column: string) => [...new Set(readMasterData(file).map(r => r[column] || r.Id).filter(Boolean))]
+async function checkIds (q: Queryable, ruleset: RulesetRow, files: DefinitionFiles) {
+  const ids = (file: DefinitionFile, column: string) => [...new Set((files[file] ?? []).map(r => r[column] || r.Id).filter(Boolean))]
   const foreign = [
     ...(await q.query(sql`SELECT 'JudgingRule.csv' AS file, id FROM "JudgingRule" WHERE id = ANY(${ids('JudgingRule.csv', 'id')}::uuid[]) AND "rulesetId" <> ${ruleset.id}`)),
     ...(await q.query(sql`SELECT 'Category.csv' AS file, id FROM "Category" WHERE id = ANY(${ids('Category.csv', 'id')}::uuid[]) AND "rulesetId" <> ${ruleset.id}`)),
@@ -104,10 +110,28 @@ async function checkIds (q: Queryable, ruleset: RulesetRow) {
       `(e.g. ${foreign[0].file} ${foreign[0].id}). Set RULESET_VERSION in backend/.env to the version the csv files are, ` +
       'or create a new version with ids of its own: npm run ruleset:new-version -- <version>')
   }
+  const criteria = (await q.query(sql`
+    SELECT c.id FROM "Criteria" c JOIN "JudgingRule" j ON j.id = c."judgingRuleId"
+    WHERE c.id = ANY(${ids('Criteria.csv', 'id')}::uuid[]) AND j."rulesetId" <> ${ruleset.id}
+  `)) as { id: string }[]
+  if (criteria.length) throw new Error(`${criteria.length} criteria of Criteria.csv belong to another version than "${ruleset.rulesetName}" version "${ruleset.rulesetVersion}" (e.g. ${criteria[0].id})`)
 }
 
-async function updateJudgingRules (q: Queryable, rulesetId: string) {
-  const rows = readMasterData('JudgingRule.csv')
+// after the update: what belongs together is in the same ruleset
+async function checkReferences (q: Queryable, ruleset: RulesetRow) {
+  const wrong = (await q.query(sql`
+    SELECT 'category ' || c."categoryName" || ': its judging rule is not part of this ruleset' AS problem
+    FROM "Category" c JOIN "JudgingRule" j ON j.id = c."judgingRuleId"
+    WHERE c."rulesetId" = ${ruleset.id} AND j."rulesetId" IS DISTINCT FROM ${ruleset.id}
+    UNION ALL
+    SELECT 'combination ' || co."combinationName" || ': the category ' || c."categoryName" || ' is not part of this ruleset'
+    FROM "CategoryCombination" cc JOIN "Combination" co ON co.id = cc."combinationId" JOIN "Category" c ON c.id = cc."categoryId"
+    WHERE co."rulesetId" = ${ruleset.id} AND c."rulesetId" IS DISTINCT FROM ${ruleset.id}
+  `)) as { problem: string }[]
+  if (wrong.length) throw new Error(wrong.map(w => w.problem).slice(0, 10).join('; '))
+}
+
+async function updateJudgingRules (q: Queryable, rulesetId: string, rows: Row[]) {
   for (const r of rows) {
     await q.query(sql`
       INSERT INTO "JudgingRule" (id, "judgingRuleName", "judgingRuleDescription", "createdAt", "rulesetId")
@@ -119,8 +143,7 @@ async function updateJudgingRules (q: Queryable, rulesetId: string) {
   return rows.length
 }
 
-async function updateCategories (q: Queryable, rulesetId: string) {
-  const rows = readMasterData('Category.csv')
+async function updateCategories (q: Queryable, rulesetId: string, rows: Row[]) {
   for (const r of rows) {
     const where = `Category.csv ${r.categoryName}`
     const rankingDirection = oneOf(text(r.rankingDirection), RANKING_DIRECTIONS, `${where} rankingDirection`)
@@ -143,8 +166,7 @@ async function updateCategories (q: Queryable, rulesetId: string) {
 }
 
 // one csv row per sub criteria; the columns of the criteria itself repeat on every row (same grouping as 0002-insert-master-data.ts)
-async function updateCriteria (q: Queryable) {
-  const rows = readMasterData('Criteria.csv')
+async function updateCriteria (q: Queryable, rows: Row[]) {
   const byCriteria = new Map<string, Row[]>()
   for (const r of rows) {
     const id = r.Id || r.id
@@ -188,8 +210,7 @@ async function updateCriteria (q: Queryable) {
   return byCriteria.size
 }
 
-async function updateCombinations (q: Queryable, rulesetId: string) {
-  const rows = readMasterData('Combination.csv')
+async function updateCombinations (q: Queryable, rulesetId: string, rows: Row[]) {
   const combinations = new Map(rows.map(r => [r.combinationId, r.combinationName]))
   for (const [id, name] of combinations) {
     await q.query(sql`
@@ -207,22 +228,28 @@ async function updateCombinations (q: Queryable, rulesetId: string) {
   return combinations.size
 }
 
+// Brings the definitions of a ruleset up to date from the rows of the csv files: rows are updated by their id,
+// new ones are inserted, nothing is deleted. Call it within a transaction: a wrong value throws, and the
+// transaction leaves the definitions as they were.
+export async function applyDefinitionFiles (q: Queryable, ruleset: RulesetRow, files: DefinitionFiles) {
+  await checkIds(q, ruleset, files)
+  const counts = {
+    ruleset: `${ruleset.rulesetName} version ${ruleset.rulesetVersion}`,
+    judgingRules: await updateJudgingRules(q, ruleset.id, files['JudgingRule.csv'] ?? []),
+    categories: await updateCategories(q, ruleset.id, files['Category.csv'] ?? []),
+    criteria: await updateCriteria(q, files['Criteria.csv'] ?? []),
+    combinations: await updateCombinations(q, ruleset.id, files['Combination.csv'] ?? [])
+  }
+  await checkReferences(q, ruleset)
+  return counts
+}
+
 export async function updateDatabase () {
   for (const file of IDEMPOTENT_SQL) {
     await db.query(sql.file(resolve(migrations, file)))
   }
   // everything or nothing: a wrong value in a csv file leaves the master data as it was
-  const counts = await db.tx(async (tx) => {
-    const ruleset = await getCsvRuleset(tx)
-    await checkIds(tx, ruleset)
-    return {
-      ruleset: `${ruleset.rulesetName} version ${ruleset.rulesetVersion}`,
-      judgingRules: await updateJudgingRules(tx, ruleset.id),
-      categories: await updateCategories(tx, ruleset.id),
-      criteria: await updateCriteria(tx),
-      combinations: await updateCombinations(tx, ruleset.id)
-    }
-  })
+  const counts = await db.tx(async (tx) => await applyDefinitionFiles(tx, await getCsvRuleset(tx), readDefinitionFiles()))
   console.log('master data updated:', counts)
   await applyCompetitionRecords()
 }

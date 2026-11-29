@@ -1460,3 +1460,28 @@ export const combinationMixed: CombinationMixed = {
     ]
   }
 }
+
+// The definitions above are the ones built into the program. A ruleset can have its own, stored in the database
+// and managed in the administration (/admin/ruleset): they replace the contents of the objects above, so every
+// place that uses them shows the stored definitions without a build.
+const PARTS: { [part: string]: { [key: string]: unknown } } = {
+  reportAttributes,
+  criteriaNames,
+  categoryTitles,
+  categoryNames,
+  combinationNames,
+  categoryOrder,
+  combinationOrder,
+  combinationPriority,
+  combinationMixed
+}
+
+export function applyReportDefinitions (definitions: { [part: string]: unknown } | null | undefined) {
+  if (!definitions) return
+  for (const [part, target] of Object.entries(PARTS)) {
+    const source = definitions[part]
+    if (!source || typeof source !== 'object') continue
+    for (const key of Object.keys(target)) delete target[key]
+    Object.assign(target, source)
+  }
+}

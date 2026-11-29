@@ -83,6 +83,40 @@ export interface PlanResult {
   preview: PlanPreview
 }
 
+// The report definitions of a ruleset: names, titles and orders of the rankings (see lib/reportDefinitions.ts).
+export interface ReportDefinitionsInfo {
+  // false: the ruleset has none of its own, the ones built into the program are used
+  stored: boolean
+  definitions: { [part: string]: unknown }
+}
+
+export interface ReportDefinitionsPreview {
+  errors: string[]
+  // the entries that differ from what is used now, per part
+  changes: { part: string, added: string[], removed: string[], changed: string[] }[]
+}
+
+// ---------- managing the definitions of a ruleset ----------
+export type DefinitionKind = 'judgingRules' | 'criteria' | 'categories' | 'combinations' | 'categoryWeights'
+
+export interface DefinitionChange {
+  kind: DefinitionKind
+  name: string
+  changes: { field: string, from: string, to: string }[]
+}
+
+// what csv files of the definitions change in a ruleset
+export interface DefinitionsPreview {
+  // the files that were recognised by their columns
+  files: string[]
+  errors: string[]
+  added: DefinitionChange[]
+  changed: DefinitionChange[]
+  // stored rows the files do not hold: they stay, nothing is deleted
+  notInFiles: { kind: DefinitionKind, name: string }[]
+  unchanged: number
+}
+
 // One version of the judging rules, criteria, categories and combinations of an organiser.
 // `current` marks the one new tournaments are judged by.
 export interface Ruleset {
