@@ -9,6 +9,7 @@
 - Wireless (5 GHz)
 - Tablets for Judges
 - Notebook / Tablet for Speaker, Judgment-Office
+- Spare computer: a second notebook that gets the state after every slot and takes over the address of the scoring computer when that fails (see "spare computer" in [DATA_MANAGEMENT.md](./DATA_MANAGEMENT.md); not in the diagram)
 - Monitors / Beamer for Spectators
 
 
@@ -99,8 +100,10 @@ The direction of the ranking, the unit and free attributes are part of the data 
 **Running it**
 
 - On site, offline, stays the main way for the championships: one scoring computer in the hall, judges, displays and sound desk in its WLAN.
-- The app and PostgreSQL are packed as one container image, so that any notebook (Linux, Mac, Windows) can be the scoring computer. PostgreSQL stays the database on site and in the cloud, so there is one SQL dialect.
-- A spare computer gets a backup after every slot and takes over under the same host name, so the tablets do not have to be changed. Today the tablets use a fixed IP address.
+- The app is a container image and runs with PostgreSQL in a second container (`Dockerfile`, `docker-compose.yml`), so that any notebook with Docker (Linux, Mac, Windows) can be the scoring computer. PostgreSQL stays the database on site and in the cloud, so there is one SQL dialect. Built; the start creates the tables of an empty database and brings an existing one up to date (`npm run db:setup`).
+- After every slot the whole database goes into one file, a **snapshot** (`backend/src/snapshot`): every table as the JSON PostgreSQL writes and reads itself, restored in one transaction. It is written to a folder and sent to a spare computer, which replaces its database by it. Built (`/admin/backup`).
+- The spare computer takes over under the address (or name) of the scoring computer, so no device has to be changed: the pages talk to the computer they were loaded from. Once it is used itself it refuses further snapshots, so a scoring computer that comes back cannot set it back. Only a computer started as a spare (`ACCEPT_SNAPSHOTS=true`) lets its data be replaced at all; there is no login yet (package 7).
+- What a spare computer does not have: the raw points of the running slot that were sent after the last snapshot (the judges send again) and the live state in memory (interim counts of a running speed discipline).
 - The same image can run in the cloud (Azure, account of Rope Skipping Swiss), for events with a reliable connection. The live state is in memory, so it runs as exactly one instance.
 
 **Online portal**
@@ -113,7 +116,8 @@ The direction of the ranking, the unit and free attributes are part of the data 
 **Open decisions**
 
 - where organisers keep their packages (the layout and the formats are decided: `DATA_MANAGEMENT.md`, "event package", and `examples/example-cup`)
-- container only, or also a package that brings Node and PostgreSQL along for notebooks without Docker (not checked on Windows)
+- container only, or also a package that brings Node and PostgreSQL along for notebooks without Docker (the container is not tried on Windows and Linux yet)
+- whether the images are published (e.g. in the registry of GitHub), so that a computer does not have to build them
 - the kind of login (link by e-mail, or the directory that exists in Azure) and the Azure region
 - who owns the private repository with the data of Rope Skipping Swiss
 
@@ -126,7 +130,7 @@ The direction of the ranking, the unit and free attributes are part of the data 
 | 3 | managing the tournament plan | done: csv file with preview, single performances, export (`/admin/plan`); reading an Excel file directly is open |
 | 4 | managing the ruleset and the report definitions | ruleset: csv files with a preview, applied without restart, export; report definitions per ruleset as a JSON file, without a build (`/admin/ruleset`); open: editing single definitions in a form |
 | 5 | event package: export, import, example event, tests per category | done: export as a zip file (`/admin/plan`), reading a whole package with a preview, all or nothing (`/admin/package`, `backend/src/eventPackage`), the example event (`examples/example-cup`), tests per category (`/admin/ruleset`); open: expected ranks in the tests, the data of Rope Skipping Swiss as packages in their own repository |
-| 6 | portability: container, backup after every slot, spare computer | has to be ready and rehearsed before the next competition, the Einzel SM on 20 March 2027 (Team SM: 27 November 2027) |
+| 6 | portability: container, backup after every slot, spare computer | built: container with app and database, snapshot after every slot into a folder and to a spare computer, restore (`/admin/backup`), rehearsed with two containers on one Mac; open: the rehearsal with two notebooks and the tablets in the WLAN of the hall, Windows and Linux, before the Einzel SM on 20 March 2027 (Team SM: 27 November 2027) |
 | 7 | login and roles | |
 | 8 | online portal for the clubs | |
 | 9 | running on Azure | |

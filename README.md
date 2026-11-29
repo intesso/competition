@@ -13,6 +13,19 @@
 - automated tests to verify correctness of results
 
 
+## try it
+
+With Docker, in this folder:
+
+```sh
+cp .env.example .env
+docker compose up -d --build
+```
+
+Then open http://localhost:8080/admin/overview and read the example event under "Wettkampf-Paket einlesen"
+(see "run in a container" in the [data management](./DATA_MANAGEMENT.md)).
+
+
 ## further documentation links
 
 - [requirements (DE)](./REQUIREMENTS.md)

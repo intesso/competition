@@ -1,0 +1,57 @@
+# The competition system on one computer: the program and its database.
+#
+#   docker compose up -d --build      build and start (again after an update of the program)
+#   docker compose logs -f app        what the program says
+#   docker compose down               stop; the data stays (database in a volume, files in ./data)
+#
+# Then open http://localhost:8080/admin/overview. Settings come from a file `.env` next to this one (see
+# .env.example); how to use it at a competition and with a spare computer: DATA_MANAGEMENT.md, "run in a container".
+name: competition
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: competition
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-comp1234}
+      POSTGRES_DB: competition
+      TZ: ${TZ:-Europe/Zurich}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U competition -d competition"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    # the database is only reachable for the program, not from the network
+
+  app:
+    build: .
+    image: competition:latest
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      DB_CONNECTION: postgres://competition:${DB_PASSWORD:-comp1234}@db:5432/competition
+      TZ: ${TZ:-Europe/Zurich}
+      # the tournament the judge devices and displays start with (its tournamentName)
+      CURRENT_TOURNAMENT: ${CURRENT_TOURNAMENT:-}
+      # how this computer is called on the backup page and in its snapshots
+      COMPUTER_NAME: ${COMPUTER_NAME:-}
+      # how many snapshots are kept in ./data/snapshots
+      SNAPSHOT_KEEP: ${SNAPSHOT_KEEP:-50}
+      # main computer: the address of the spare computer, e.g. http://192.168.77.22:8080
+      SPARE_SERVER: ${SPARE_SERVER:-}
+      # spare computer: true, so that a snapshot may replace its data
+      ACCEPT_SNAPSHOTS: ${ACCEPT_SNAPSHOTS:-false}
+    volumes:
+      # snapshots, the json files of the raw points and the sound files: visible on this computer under ./data
+      - ${DATA_DIR:-./data}:/data
+
+volumes:
+  pgdata:

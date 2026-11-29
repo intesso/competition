@@ -22,3 +22,8 @@ backend/src/lib/db-migrations/master-data/CompetitionRecord.csv
 
 # event packages hold names of persons; the example package is built from its folder (npm run example:package)
 *.competition.zip
+
+# container: the settings and the data of this computer (see .env.example and docker-compose.yml)
+/.env
+/data
+*.snapshot.zip

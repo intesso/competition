@@ -19,6 +19,7 @@ export const pages = {
   '/admin/plan': 'Turnier Plan verwalten',
   '/admin/ruleset': 'Regelwerk verwalten',
   '/admin/package': 'Wettkampf-Paket einlesen',
+  '/admin/backup': 'Sicherung und Ersatzrechner',
   '/admin/select-raw-point': 'Wertung Auswählen',
 
   '/admin/latest-points': 'Neuste Punkte',

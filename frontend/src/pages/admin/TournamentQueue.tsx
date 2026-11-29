@@ -48,6 +48,7 @@ export function TournamentQueueDashboard () {
     listTournamentPlan,
     moveQueueBackward,
     moveQueueForward,
+    getSnapshotStatus,
     setTournamentQueue,
     setTournamentQueueMode,
     getTournamentQueue,
@@ -195,19 +196,46 @@ export function TournamentQueueDashboard () {
     }
   }
 
+  // After a slot the server makes a snapshot for the backup folder and the spare computer, in the background.
+  // When that did not work the person at the queue has to know: nobody looks at the backup page during a competition.
+  function checkSnapshot () {
+    const moved = Date.now()
+    let tries = 0
+    const check = async () => {
+      try {
+        const status = await getSnapshotStatus()
+        const last = status.last
+        if (!last || new Date(last.at).getTime() < moved - 2000) {
+          // not made yet (or none is set up)
+          if (status.running && ++tries < 8) setTimeout(check, 5000)
+          return
+        }
+        if (last.error) enqueueSnackbar(`Sicherung nach dem Slot: ${last.error}`, { variant: 'error' })
+        else if (last.spare === 'refused') enqueueSnackbar('Der Ersatzrechner hat die Sicherung abgelehnt, weil auf ihm gearbeitet wurde. Siehe «Sicherung und Ersatzrechner».', { variant: 'error' })
+        else if (last.spare === 'failed') enqueueSnackbar(`Der Ersatzrechner hat die Sicherung nicht übernommen: ${last.spareError}`, { variant: 'warning' })
+      } catch (err) {
+        // the queue goes on without it
+      }
+    }
+    setTimeout(check, 4000)
+  }
+
   async function moveForward () {
     await moveQueueForward(tournamentId)
     storeQueueAndSlotNumber(tournamentId)
+    checkSnapshot()
   }
 
   async function backward () {
     await moveQueueBackward(tournamentId)
     storeQueueAndSlotNumber(tournamentId)
+    checkSnapshot()
   }
 
   async function jumpToSlot (slotNumber: number) {
     await setTournamentQueue(tournamentId, slotNumber)
     storeQueueAndSlotNumber(tournamentId)
+    checkSnapshot()
   }
 
   async function changeMode (mode: TournamentQueueMode) {

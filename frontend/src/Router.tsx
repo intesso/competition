@@ -27,6 +27,7 @@ import { Organisations } from './pages/admin/Organisations'
 import { ManagePlan } from './pages/admin/ManagePlan'
 import { ManageRuleset } from './pages/admin/ManageRuleset'
 import { ImportPackage } from './pages/admin/ImportPackage'
+import { Backup } from './pages/admin/Backup'
 import { LiveDisplays } from './pages/admin/LiveDisplays'
 import { Music } from './pages/admin/Music'
 import { SoundDesk } from './pages/admin/SoundDesk'
@@ -50,6 +51,7 @@ export const Router = () => (
         <Route path="plan" element={<ManagePlan />} />
         <Route path="ruleset" element={<ManageRuleset />} />
         <Route path="package" element={<ImportPackage />} />
+        <Route path="backup" element={<Backup />} />
         <Route path="live-displays" element={<LiveDisplays />} />
         <Route path="music" element={<Music />} />
         <Route path="sound" element={<SoundDesk />} />

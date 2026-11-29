@@ -1,0 +1,29 @@
+# what the image is not built from
+.git
+.claude
+**/node_modules
+**/dist
+**/coverage
+**/.DS_Store
+**/.vscode
+docs
+data
+*.md
+!examples/**
+
+# settings and data of this computer: the container gets its settings from docker-compose.yml and .env
+**/.env
+**/.env.*
+backend/build
+backend/backup
+backend/sounds
+backend/src/lib/db/__generated__
+backend/src/lib/db-migrations/dummy-data/Tournament*
+backend/src/lib/db-migrations/master-data/CompetitionRecord.csv
+**/*.competition.zip
+**/*.snapshot.zip
+**/dump*.*
+
+# files of this computer that are not part of the repository
+backend/engine
+**/*.local.json*
