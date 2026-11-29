@@ -55,6 +55,9 @@
 - Das System muss einfach aufbaubar sein
 - die Wertungsrichter Apps sollen intuitiv bedienbar sein
 - Der “Rechenkern” soll eine gute Testabdeckung mit lesbaren Tests haben
+- Die Geräte (Tablets) sollen die Daten auch nach übermittlung gespeichert halten, so dass bei übertragungsfehler die Daten erneut übermittelt werden können
+- Erneute Berechnungsläufe müssen zum korrekten Ergebnis führen
+- Es muss möglich sein, laufend Resultat Berechnungen durchzuführen
 
 
 ## Rahmenbedingungen (Constraints)
