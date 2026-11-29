@@ -116,7 +116,7 @@ function Preview ({ preview }: { preview: PlanPreview }) {
 // The plan of a tournament, managed here instead of importing it with scripts: read a csv file with a preview of
 // what changes, change single performances, export the plan again.
 export function ManagePlan () {
-  const { listTournaments, getManagedPlan, previewPlan, applyPlan, savePlannedPerformance, removePlannedPerformance, getPlanExportUrl } = useContext(ApiContext)
+  const { listTournaments, getManagedPlan, previewPlan, applyPlan, savePlannedPerformance, removePlannedPerformance, getPlanExportUrl, getEventPackageUrl } = useContext(ApiContext)
   const { enqueueSnackbar } = useSnackbar()
   const [tournaments, setTournaments] = useState([] as Tournament[])
   const [tournamentId, setTournamentId] = useState('')
@@ -270,6 +270,20 @@ export function ManagePlan () {
           </>
         )}
       </Stack>
+
+      {plan && (
+        <Stack direction="row" gap={2} flexWrap="wrap" alignItems="center" sx={{ mt: 2 }}>
+          <Typography variant="body2">
+            Wettkampf-Paket (Regelwerk, Plan, Rekorde, Anzeigen und Resultate als eine Zip-Datei):
+          </Typography>
+          <Button size="small" variant="outlined" href={getEventPackageUrl(tournamentId, false)}>
+            Exportieren
+          </Button>
+          <Button size="small" variant="outlined" href={getEventPackageUrl(tournamentId, true)}>
+            Mit Ton exportieren
+          </Button>
+        </Stack>
+      )}
 
       {file && preview && (
         <Box sx={{ mt: 3, p: 2, border: '1px dashed grey', borderRadius: 1 }}>

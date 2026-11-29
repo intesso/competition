@@ -92,6 +92,8 @@ export interface Api {
   savePlannedPerformance: (tournamentId: string, performanceId: string | null, performance: PlannedPerformance, confirmJudgements: boolean) => Promise<PlanResult>
   removePlannedPerformance: (tournamentId: string, performanceId: string, confirmJudgements: boolean) => Promise<PlanResult>
   getPlanExportUrl: (tournamentId: string) => string
+  // the event package of a tournament as a zip file (ruleset, plan, records, displays, results; sound when asked for)
+  getEventPackageUrl: (tournamentId: string, sound: boolean) => string
   listRulesets: () => Promise<Ruleset[]>
   // csv files of the definitions of a ruleset: what they change, applying them, and the stored definitions as csv
   previewDefinitions: (rulesetId: string, files: string[]) => Promise<DefinitionsPreview>
@@ -720,6 +722,10 @@ export function provideApiContext (): Api {
     return (await axios({ headers, url, method: 'DELETE' })).data as PlanResult
   }
 
+  function getEventPackageUrl (tournamentId: string, sound: boolean) {
+    return `${serverBaseUrl}/api/tournaments/${tournamentId}/package${sound ? '?sound=true' : ''}`
+  }
+
   function getPlanExportUrl (tournamentId: string) {
     return `${serverBaseUrl}/api/tournaments/${tournamentId}/plan/export`
   }
@@ -1076,6 +1082,7 @@ export function provideApiContext (): Api {
     savePlannedPerformance,
     removePlannedPerformance,
     getPlanExportUrl,
+    getEventPackageUrl,
     listRulesets,
     previewDefinitions,
     applyDefinitions,

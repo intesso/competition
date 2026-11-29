@@ -310,6 +310,33 @@ Clubs, federations and other organisers are organisations (table `Organisation`,
 organiser and the host of each tournament. Clubs are still created with the tournament plan.
 
 
+## event package
+
+Everything that belongs to one competition as one zip file, under `/admin/plan` ("Wettkampf-Paket"):
+
+```
+package.json                     what the package is and holds
+ruleset/JudgingRule.csv …        the definitions of the version of the ruleset the tournament is judged by
+ruleset/reportDefinitions.json   names, titles and orders of the rankings
+plan/Tournament.csv              the plan
+records/<list>.csv               the record lists that apply, with the records set in the tournament
+displays.json                    the public displays and what they show per judging rule
+results/raw-points.json          what the judges entered
+results/category-ranks.json|csv  the rankings per category
+results/combination-ranks.json   the overall rankings
+sound/…                          tracks, music of the teams, jingles ("Mit Ton exportieren")
+```
+
+- **After the competition** it is the archive of the event: keep it in the data folder of the organiser. The
+  record list in it holds the records that were confirmed in the tournament.
+- **Before the competition** it is what goes to the organiser for checking, and what moves to another computer.
+- The files in it have the formats that the pages read: the plan under `/admin/plan`, the definitions and the
+  report definitions under `/admin/ruleset`.
+- A package holds names of persons. It does not belong into a public repository.
+
+Reading a whole package in one step is not built yet; its parts are read one by one on the pages above.
+
+
 ## manage the tournament plan
 
 The plan of a tournament is managed under `/admin/plan` ("Turnier Plan verwalten"), no script and no Postman:

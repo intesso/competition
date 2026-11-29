@@ -124,8 +124,8 @@ The direction of the ranking, the unit and free attributes are part of the data 
 | 2 | data model: organisations (organiser, host), ruleset with version, record lists, general category | done |
 | 3 | managing the tournament plan | done: csv file with preview, single performances, export (`/admin/plan`); reading an Excel file directly is open |
 | 4 | managing the ruleset and the report definitions | ruleset: csv files with a preview, applied without restart, export; report definitions per ruleset as a JSON file, without a build (`/admin/ruleset`); open: editing single definitions in a form |
-| 5 | event package: export, import, example event, tests per category | |
-| 6 | portability: container, backup after every slot, spare computer (to be pulled before the next competition) | |
+| 5 | event package: export, import, example event, tests per category | export as a zip file done (`/admin/plan`, `backend/src/eventPackage`); open: reading a whole package in one step, the example event, tests per category |
+| 6 | portability: container, backup after every slot, spare computer | has to be ready and rehearsed before the next competition, the Einzel SM on 20 March 2027 (Team SM: 27 November 2027) |
 | 7 | login and roles | |
 | 8 | online portal for the clubs | |
 | 9 | running on Azure | |
