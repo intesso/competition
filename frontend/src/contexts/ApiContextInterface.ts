@@ -368,3 +368,41 @@ export interface NewCompetitionRecord {
   confirmed: boolean
   confirmedRecordId: string | null
 }
+
+// --- public live displays (beamers) ---
+
+// one beamer and the fields (locations) it shows, in display order
+export interface LiveDisplayConfig {
+  displayKey: string
+  displayName: string
+  locations: string[]
+}
+
+export type LiveDisplayStatus = 'waiting' | 'live' | 'result' | 'review'
+
+// what the audience sees for one field (combined score only, nothing about single judges)
+export interface LiveDisplayTile {
+  performanceId: string
+  locationName: string
+  performerName: string
+  performerNumber: number | null
+  clubName: string
+  categoryName: string
+  speed: boolean
+  score: number | null
+  status: LiveDisplayStatus
+  rank: number | null
+  share: number
+  // jumps per time bucket since the run started
+  pace: number[]
+}
+
+export interface LiveDisplayView {
+  tournamentId: string
+  slotNumber: number | null
+  displayKey: string
+  displayName: string
+  configured: boolean
+  paceBucketSeconds: number
+  tiles: LiveDisplayTile[]
+}

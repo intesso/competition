@@ -51,6 +51,8 @@ export interface LivePerformanceContext {
   clubName: string
   categoryName: string
   disqualified: boolean
+  // speed discipline (criteria speed or tripleUnders): counted by several judges, shown live to the audience
+  speed: boolean
   judges: PerformanceJudge[]
   criteria: { [criteriaName: string]: LiveCriteria }
 }
@@ -95,6 +97,7 @@ export interface LivePerformanceView {
   clubName: string
   categoryName: string
   disqualified: boolean
+  speed: boolean
   // all planned judges have submitted and nobody is changing anything
   complete: boolean
   // preview of the category points from the current (partly unsubmitted) inputs; the official value is the CategoryPoint
@@ -107,6 +110,52 @@ export interface LiveSlotView {
   slotNumber: number | null
   judges: LiveJudgeView[]
   performances: LivePerformanceView[]
+}
+
+// --- public displays (beamer, audience) ---
+
+// one beamer and the fields (locations) it shows, in display order
+export interface LiveDisplayConfig {
+  displayKey: string
+  displayName: string
+  locations: string[]
+}
+
+//   waiting  nothing counted yet
+//   live     the run is being counted (score from the current inputs)
+//   result   every judge has submitted
+//   review   every judge has submitted, but the counts are too far apart (the judges have to sort it out)
+export type LiveDisplayStatus = 'waiting' | 'live' | 'result' | 'review'
+
+// What the audience sees for one field. On purpose without anything about single judges.
+export interface LiveDisplayTile {
+  performanceId: string
+  locationName: string
+  performerName: string
+  performerNumber: number | null
+  clubName: string
+  categoryName: string
+  speed: boolean
+  // combined score (speed disciplines only)
+  score: number | null
+  status: LiveDisplayStatus
+  // place among all speed performances of the slot (also those on other displays), ties share a place
+  rank: number | null
+  // score compared to the best of the slot, 0..1
+  share: number
+  // jumps per time bucket since the run started
+  pace: number[]
+}
+
+export interface LiveDisplayView {
+  tournamentId: string
+  slotNumber: number | null
+  displayKey: string
+  displayName: string
+  // false: no such display is set up, all fields are shown
+  configured: boolean
+  paceBucketSeconds: number
+  tiles: LiveDisplayTile[]
 }
 
 export interface ILiveContext {
@@ -123,4 +172,9 @@ export interface ILiveContext {
   // dashboard / display
   getSlotView: (tournamentId: string) => Promise<LiveSlotView | null>
   subscribe: (tournamentId: string, listener: (view: LiveSlotView) => void) => () => void
+  // public displays
+  listDisplays: (tournamentId: string) => Promise<LiveDisplayConfig[]>
+  saveDisplays: (tournamentId: string, displays: LiveDisplayConfig[]) => Promise<LiveDisplayConfig[]>
+  getDisplayView: (tournamentId: string, displayKey: string) => Promise<LiveDisplayView | null>
+  subscribeDisplay: (tournamentId: string, displayKey: string, listener: (view: LiveDisplayView) => void) => () => void
 }
