@@ -2,7 +2,7 @@ import { promises as fs } from 'fs'
 import os from 'os'
 import path from 'path'
 import { Readable } from 'stream'
-import { contentType, getJingle, isAudioFile, listMusic, removeJingle, removeMusic, resolveSound, safeName, saveJingle, saveMusic, soundExists, statSound } from './files'
+import { contentType, getJingle, isAudioFile, listLibrary, listMusic, removeJingle, removeJingleFile, removeMusic, resolveSound, safeName, saveJingle, saveJingleFile, saveMusic, soundExists, statSound } from './files'
 
 const TOURNAMENT = '11111111-1111-1111-1111-111111111111'
 const PERFORMANCE = '22222222-2222-2222-2222-222222222222'
@@ -107,8 +107,57 @@ describe('sound files', () => {
     await fs.writeFile(path.join(root, 'jingle', 'Record.mp3'), 'x')
     await fs.writeFile(path.join(root, 'jingle', 'podium.mp3'), 'x')
     await fs.writeFile(path.join(root, 'jingle', 'record.txt'), 'x')
+    // a jingle that only starts with the word is a jingle like any other
+    await fs.writeFile(path.join(root, 'jingle', 'Recordbreaker.mp3'), 'x')
     expect(await getJingle()).toBe(path.join('jingle', 'Record.mp3'))
     expect(await removeJingle()).toBe(true)
-    expect((await fs.readdir(path.join(root, 'jingle'))).sort()).toEqual(['podium.mp3', 'record.txt'])
+    expect((await fs.readdir(path.join(root, 'jingle'))).sort()).toEqual(['Recordbreaker.mp3', 'podium.mp3', 'record.txt'])
+    await fs.rm(path.join(root, 'jingle'), { recursive: true })
+  })
+
+  test('jingle board: the jingles of the event and the other folders, without the music of the teams and the record jingle', async () => {
+    await fs.mkdir(path.join(root, '02_Einzelwettkampf', 'Z_Archiv'), { recursive: true })
+    await fs.writeFile(path.join(root, '02_Einzelwettkampf', 'Z_Archiv', 'alt.wav'), 'x')
+    await fs.mkdir(path.join(root, '05_Rangverkündung'))
+    await fs.writeFile(path.join(root, '05_Rangverkündung', 'Nationalhymne.mp3'), 'x')
+    await fs.mkdir(path.join(root, 'leer'))
+    await fs.writeFile(path.join(root, 'Gong.mp3'), 'x')
+    await fs.writeFile(path.join(root, '.DS_Store'), 'x')
+    await saveMusic(TOURNAMENT, PERFORMANCE, 'Show.mp3', Readable.from([Buffer.from('one')]))
+    await saveJingle('Fanfare.mp3', Readable.from([Buffer.from('one')]))
+    const tusch = await saveJingleFile('Tusch 2.mp3', Readable.from([Buffer.from('one')]))
+    const einmarsch = await saveJingleFile('Einmarsch.wav', Readable.from([Buffer.from('one')]))
+    expect(tusch).toBe(path.join('jingle', 'Tusch 2.mp3'))
+
+    expect(await listLibrary()).toEqual({
+      jingles: [{ file: einmarsch, name: 'Einmarsch' }, { file: tusch, name: 'Tusch 2' }],
+      folders: [
+        { name: '', files: [{ file: 'Gong.mp3', name: 'Gong' }] },
+        {
+          name: '02_Einzelwettkampf',
+          files: [
+            { file: path.join('02_Einzelwettkampf', '30sec Speed.mp3'), name: '30sec Speed' },
+            { file: path.join('02_Einzelwettkampf', 'Z_Archiv', 'alt.wav'), name: 'Z_Archiv / alt' }
+          ]
+        },
+        { name: '05_Rangverkündung', files: [{ file: path.join('05_Rangverkündung', 'Nationalhymne.mp3'), name: 'Nationalhymne' }] }
+      ]
+    })
+  })
+
+  test('jingles: a name that stands for the record jingle is changed, only jingles can be removed', async () => {
+    const jingle = await saveJingleFile('record.mp3', Readable.from([Buffer.from('one')]))
+    expect(jingle).toBe(path.join('jingle', 'jingle record.mp3'))
+    expect(await getJingle()).toBe(path.join('jingle', 'record__Fanfare.mp3'))
+    await expect(saveJingleFile('notes.txt', Readable.from([Buffer.from('x')]))).rejects.toThrow('not a sound file')
+
+    expect(await removeJingleFile(path.join('jingle', 'record__Fanfare.mp3'))).toBe(false)
+    expect(await removeJingleFile(path.join('02_Einzelwettkampf', '30sec Speed.mp3'))).toBe(false)
+    expect(await removeJingleFile(path.join('jingle', '..', 'Gong.mp3'))).toBe(false)
+    expect(await removeJingleFile('../outside.mp3')).toBe(false)
+    expect(await removeJingleFile(jingle)).toBe(true)
+    expect(await removeJingleFile(jingle)).toBe(false)
+    expect(await soundExists('Gong.mp3')).toBe(true)
+    expect(await getJingle()).toBe(path.join('jingle', 'record__Fanfare.mp3'))
   })
 })

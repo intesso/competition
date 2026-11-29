@@ -311,10 +311,69 @@ export interface LiveRun {
   sectionSeconds: number | null
 }
 
+// --- sound: who plays and what is playing (see backend/src/live/sound.ts) ---
+
+export type SoundKind = 'track' | 'music' | 'jingle'
+
+// what a deck plays: a sound file below the sounds folder
+export interface SoundItem {
+  // 'track|<file>' for the track of a slot, the performanceId for a music, the file for a jingle
+  key: string
+  kind: SoundKind
+  title: string
+  file: string
+  // track with a start beep: the run of the slot starts with it (no pause, no seeking)
+  timed: boolean
+}
+
+export interface LivePlayback {
+  device: string
+  item: SoundItem
+  status: 'playing' | 'paused'
+  // where the sound was at reportedAt (server time, ms)
+  positionSeconds: number
+  reportedAt: number
+  durationSeconds: number | null
+}
+
+export type LiveSoundAction = 'play' | 'pause' | 'resume' | 'stop' | 'seek' | 'record' | 'recordStop'
+
+// a command for the sound desks, from a device that does not play itself
+export interface LiveSoundCommand {
+  id: string
+  at: number
+  action: LiveSoundAction
+  item?: SoundItem
+  positionSeconds?: number
+  fadeMs?: number
+}
+
+export interface LiveSoundView {
+  // sound desks (/admin/sound) connected right now
+  desks: number
+  playback: LivePlayback | null
+  command: LiveSoundCommand | null
+}
+
+export interface SoundFile {
+  file: string
+  name: string
+}
+
+// what the jingle board can play: the jingles of the event and the other folders of the sounds folder
+export interface SoundLibrary {
+  jingles: SoundFile[]
+  folders: { name: string, files: SoundFile[] }[]
+}
+
 export interface LiveSlotView {
   tournamentId: string
   slotNumber: number | null
   run: LiveRun | null
+  sound: LiveSoundView
+  // the record on the public displays right now, and the keys of the records that were shown already
+  celebration: LiveCelebration | null
+  celebrated: string[]
   judges: LiveJudgeView[]
   performances: LivePerformanceView[]
   // time of the server when the message was sent (pushed views only)

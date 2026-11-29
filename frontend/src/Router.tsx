@@ -25,6 +25,7 @@ import { LatestPoints } from './pages/admin/LatestPoints'
 import { Records } from './pages/admin/Records'
 import { LiveDisplays } from './pages/admin/LiveDisplays'
 import { Music } from './pages/admin/Music'
+import { SoundDesk } from './pages/admin/SoundDesk'
 import { LiveDisplay } from './pages/display/LiveDisplay'
 
 export const Router = () => (
@@ -43,6 +44,7 @@ export const Router = () => (
         <Route path="records" element={<Records />} />
         <Route path="live-displays" element={<LiveDisplays />} />
         <Route path="music" element={<Music />} />
+        <Route path="sound" element={<SoundDesk />} />
         <Route path="calculation" element={<CalculationAdmin />} />
         <Route path="tournament" element={<TournamentAdmin />} />
         <Route path="add-club" element={<AddClub />} />

@@ -4,6 +4,7 @@
 // Everything lives below one folder, SOUNDS_DIR in backend/.env (default ./sounds):
 //   <SOUNDS_DIR>/<Category.soundFile>                              e.g. 02_Einzelwettkampf/30sec (SRSS) Single Rope Speed Sprint.mp3
 //   <SOUNDS_DIR>/music/<tournamentId>/<performanceId>__<name>.mp3   uploaded per performance
+//   <SOUNDS_DIR>/jingle/<name>.mp3                                 jingles of the event (uploaded or put there)
 //   <SOUNDS_DIR>/jingle/record__<name>.mp3                         the jingle of a new record (optional, see getJingle)
 import { createReadStream, createWriteStream, promises as fs } from 'fs'
 import { extname, join, resolve, sep } from 'path'
@@ -12,8 +13,10 @@ import { pipeline } from 'stream/promises'
 
 export const MUSIC_FOLDER = 'music'
 export const JINGLE_FOLDER = 'jingle'
-// the jingle played for a new record is the sound file in the jingle folder whose name starts with this
+// the jingle played for a new record is the sound file in the jingle folder called "record.<ext>" or
+// "record__<name>.<ext>"
 export const RECORD_JINGLE = 'record'
+const RECORD_JINGLE_NAME = /^record(__.*)?\.[^.]+$/i
 export const MAX_UPLOAD_BYTES = 80 * 1024 * 1024
 
 const CONTENT_TYPES: { [extension: string]: string } = {
@@ -137,7 +140,7 @@ async function recordJingles (): Promise<string[]> {
   if (!dir) return []
   try {
     const names = await fs.readdir(dir)
-    return names.filter(name => name.toLowerCase().startsWith(RECORD_JINGLE) && isAudioFile(name)).sort().map(name => join(JINGLE_FOLDER, name))
+    return names.filter(name => RECORD_JINGLE_NAME.test(name) && isAudioFile(name)).sort().map(name => join(JINGLE_FOLDER, name))
   } catch {
     return []
   }
@@ -162,6 +165,101 @@ export async function removeJingle () {
 export async function saveJingle (originalName: string, body: Readable): Promise<string> {
   checkAudioName(originalName)
   return store(join(JINGLE_FOLDER, `${RECORD_JINGLE}__${safeName(originalName)}`), body, removeJingle)
+}
+
+// ---------- jingles and everything else in the sounds folder ----------
+
+export interface SoundFile {
+  // relative path below the sounds folder
+  file: string
+  // what to call it: the file name without its extension
+  name: string
+}
+
+export interface SoundLibrary {
+  // the jingle folder (without the record jingle)
+  jingles: SoundFile[]
+  // the other folders of the sounds folder with their sound files ('' for files directly in it), without the
+  // music of the teams
+  folders: { name: string, files: SoundFile[] }[]
+}
+
+const LIBRARY_DEPTH = 4
+const LIBRARY_MAX_FILES = 500
+
+function displayName (path: string) {
+  return path.slice(0, path.length - extname(path).length).split(sep).join(' / ')
+}
+
+// sound files below a folder of the sounds folder, sub folders included, sorted by name
+async function soundFilesIn (folder: string, depth: number, found: string[] = []): Promise<string[]> {
+  const dir = folder ? resolveSound(folder) : soundsDir()
+  if (!dir || depth < 0) return found
+  let entries: import('fs').Dirent[] = []
+  try {
+    entries = await fs.readdir(dir, { withFileTypes: true })
+  } catch {
+    return found
+  }
+  entries.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+  for (const entry of entries) {
+    if (entry.name.startsWith('.') || found.length >= LIBRARY_MAX_FILES) continue
+    const relative = folder ? join(folder, entry.name) : entry.name
+    // follow links: the sounds folder may point to folders somewhere else
+    let stat
+    try {
+      stat = await fs.stat(resolve(dir, entry.name))
+    } catch {
+      continue
+    }
+    if (stat.isFile() && isAudioFile(entry.name)) found.push(relative)
+    else if (stat.isDirectory() && folder) await soundFilesIn(relative, depth - 1, found)
+  }
+  return found
+}
+
+// what the jingle board can play
+export async function listLibrary (): Promise<SoundLibrary> {
+  const jingles = (await soundFilesIn(JINGLE_FOLDER, 0))
+    .filter(file => !RECORD_JINGLE_NAME.test(file.slice(JINGLE_FOLDER.length + 1)))
+    .map(file => ({ file, name: displayName(file.slice(JINGLE_FOLDER.length + 1)) }))
+  const folders: SoundLibrary['folders'] = []
+  let names: import('fs').Dirent[] = []
+  try {
+    names = await fs.readdir(soundsDir(), { withFileTypes: true })
+  } catch {
+    return { jingles, folders }
+  }
+  const root = (await soundFilesIn('', 0)).map(file => ({ file, name: displayName(file) }))
+  if (root.length) folders.push({ name: '', files: root })
+  for (const entry of names.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))) {
+    if (entry.name.startsWith('.') || entry.name === MUSIC_FOLDER || entry.name === JINGLE_FOLDER) continue
+    const files = (await soundFilesIn(entry.name, LIBRARY_DEPTH)).map(file => ({ file, name: displayName(file.slice(entry.name.length + 1)) }))
+    if (files.length) folders.push({ name: entry.name, files })
+  }
+  return { jingles, folders }
+}
+
+// stores an uploaded jingle in the jingle folder (a jingle of the same name is replaced); returns its relative path
+export async function saveJingleFile (originalName: string, body: Readable): Promise<string> {
+  checkAudioName(originalName)
+  const name = safeName(originalName)
+  // "record…" stands for the record jingle
+  const relative = join(JINGLE_FOLDER, RECORD_JINGLE_NAME.test(name) ? `jingle ${name}` : name)
+  return store(relative, body, async () => undefined)
+}
+
+// removes a jingle of the jingle folder (not the record jingle, nothing outside of the folder)
+export async function removeJingleFile (relativePath: string) {
+  const file = resolveSound(relativePath)
+  const dir = resolveSound(JINGLE_FOLDER)
+  if (!file || !dir || resolve(file, '..') !== dir || !isAudioFile(file) || RECORD_JINGLE_NAME.test(file.slice(dir.length + 1))) return false
+  try {
+    await fs.unlink(file)
+    return true
+  } catch {
+    return false
+  }
 }
 
 export async function statSound (relativePath: string) {

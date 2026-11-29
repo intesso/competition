@@ -141,6 +141,7 @@ The sound files are not part of the repository. They live on the competition com
 <SOUNDS_DIR>/02_Einzelwettkampf/30sec (SRSS) Single Rope Speed Sprint.mp3   <- Category.soundFile
 <SOUNDS_DIR>/04_Teamwettkampf/…
 <SOUNDS_DIR>/music/<tournamentId>/<performanceId>__<name>.mp3               <- music of the teams (uploaded)
+<SOUNDS_DIR>/jingle/<name>.mp3                                              <- jingles of the event (optional)
 <SOUNDS_DIR>/jingle/record__<name>.mp3                                      <- jingle of a new record (optional)
 ```
 
@@ -152,8 +153,27 @@ The sound files are not part of the repository. They live on the competition com
 - Categories without `soundFile` (freestyle, show) play the music the team handed in. It is uploaded per
   performance under `/admin/music` or directly on the dashboard (mp3, wav, m4a, aac, ogg, flac; up to 80 MB).
 - The jingle of a new record is a fanfare built into the dashboard. To use a sound file of your own, choose it
-  under `/admin/music` ("Rekord-Jingle") or put it into the `jingle` folder with a name that starts with `record`
-  (`record.mp3`). A record is on the displays for 15 seconds; a longer file fades out after that.
+  under `/admin/music` ("Rekord-Jingle") or put it into the `jingle` folder as `record.mp3` (any sound format).
+  A record is on the displays for 15 seconds; a longer file fades out after that.
+- Jingles (walk-in, fanfare, anthem …) are the other sound files of the `jingle` folder: upload them under
+  `/admin/music` ("Jingles") or put them there. They show up as buttons on the dashboard and the sound desk. Every
+  other sound file of the sounds folder can be played there too, folded away by folder. One sound plays at a time;
+  jingles are locked while a track or the music of a team is playing.
+- The player shows what is playing with pause, position, fade out, stop and volume. A track with a start beep can
+  only be stopped (its position is the time of the run).
+
+### sound desk (second notebook)
+
+By default the computer of the tournament queue dashboard plays the sound. If another notebook is connected to the
+sound system, open `/admin/sound` there and press "Ton-Pult einschalten". While a sound desk is switched on
+
+- the music master can start everything on the sound desk itself (it follows the queue), and
+- what is started on the tournament queue dashboard (track, music, jingles, record jingle) plays on the sound desk,
+  not on the dashboard computer. The dashboard shows what is playing and can pause, seek and stop it; the volume is
+  set on the sound desk. "Hier abspielen" on the dashboard plays on the dashboard computer anyway.
+
+Keep the sound desk window open and in front (a browser slows down pages in the background). Without a connection
+to the server the sound desk keeps playing what was started on it, but does not follow the queue or the dashboard.
 - Keep the `music` and `jingle` folders when moving to another computer; they are not in the database backup.
 
 

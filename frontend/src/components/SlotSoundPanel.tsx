@@ -2,11 +2,13 @@ import { Box, Button, Stack, Typography, useTheme } from '@mui/material'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import StopIcon from '@mui/icons-material/Stop'
 import { useSnackbar } from 'notistack'
-import { useContext, useEffect, useRef, useState } from 'react'
+import { ReactNode, useContext, useEffect, useRef, useState } from 'react'
 import { ApiContext } from '../contexts/ApiContext'
-import { LiveRun, PerformanceMusic, SlotSound } from '../contexts/ApiContextInterface'
+import { LiveRun, PerformanceMusic, SlotSound, SoundItem } from '../contexts/ApiContextInterface'
 import { parseError } from '../lib/common'
 import { getCategoryTitle } from '../lib/reportUtils'
+import { formatClock, PlayerBar } from './PlayerBar'
+import { useDeck, useTick } from './SoundDeck'
 
 export interface SlotSoundPanelProps {
   tournamentId: string
@@ -14,6 +16,8 @@ export interface SlotSoundPanelProps {
   // the timed run of the slot as the server knows it, and how far the server clock is ahead of this device (ms)
   run: LiveRun | null
   serverOffset: number
+  // shown next to the title (where the sound plays)
+  note?: ReactNode
 }
 
 // the name the team gave its music (stored as <performanceId>__<name>)
@@ -27,19 +31,38 @@ export function formatSeconds (seconds: number) {
   return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s} s`
 }
 
-// Sound of the current slot on the tournament queue dashboard. This device plays it (speaker laptop):
+// how long a sound file is, read from its header (null until known)
+function useDuration (url: string | null) {
+  const [duration, setDuration] = useState(null as number | null)
+  useEffect(() => {
+    setDuration(null)
+    if (!url) return
+    const probe = new Audio()
+    probe.preload = 'metadata'
+    probe.onloadedmetadata = () => setDuration(Number.isFinite(probe.duration) ? probe.duration : null)
+    probe.src = url
+    return () => {
+      probe.onloadedmetadata = null
+      probe.removeAttribute('src')
+      probe.load()
+    }
+  }, [url])
+  return duration
+}
+
+// Sound of the current slot. The deck plays it: this device, or the sound desk on another notebook.
 //   - counted disciplines and compulsory: the track of the category. For a counted discipline the run starts
 //     with the start beep of the track; the server gets told where the track is, the public display follows.
 //   - freestyle and show: the music each team handed in.
-export function SlotSoundPanel ({ tournamentId, slotNumber, run, serverOffset }: SlotSoundPanelProps) {
-  const { getSlotSound, getSoundUrl, startRun, stopRun, uploadMusic } = useContext(ApiContext)
+// Below it the player for whatever is playing (also a jingle).
+export function SlotSoundPanel ({ tournamentId, slotNumber, run, serverOffset, note }: SlotSoundPanelProps) {
+  const { getSlotSound, stopRun, uploadMusic } = useContext(ApiContext)
   const { enqueueSnackbar } = useSnackbar()
   const theme = useTheme()
-  const audio = useRef<HTMLAudioElement>(null)
+  const deck = useDeck()
   const [sound, setSound] = useState(null as SlotSound | null)
-  // what is playing: 'track' or the performanceId of a music
-  const [playing, setPlaying] = useState('')
-  const [, setTick] = useState(0)
+  const first = useRef(true)
+  useTick(!!run)
 
   async function load () {
     if (!tournamentId) return
@@ -50,51 +73,29 @@ export function SlotSoundPanel ({ tournamentId, slotNumber, run, serverOffset }:
     }
   }
 
-  // a new slot: whatever plays belongs to the old one
   useEffect(() => {
-    audio.current?.pause()
-    setPlaying('')
     setSound(null)
     load()
+    // a new slot: the track of the old one has nothing to say any more (music and jingles play on).
+    // A sound desk looks after itself.
+    if (!first.current && !deck.remote && deck.state.item?.timed) deck.stop()
+    first.current = false
   }, [tournamentId, slotNumber])
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setTick((tick) => tick + 1), 250)
-    return () => window.clearInterval(timer)
-  }, [])
-
-  async function play (key: string, file: string, timed: boolean) {
-    const player = audio.current
-    if (!player) return
+  async function play (item: SoundItem) {
     try {
-      player.src = getSoundUrl(file)
-      player.currentTime = 0
-      await player.play()
-      setPlaying(key)
-      if (timed) {
-        // wait until the sound really runs, then tell the server where the track is
-        const before = player.currentTime
-        await new Promise<void>((resolve) => {
-          const check = () => (player.currentTime !== before || player.paused ? resolve() : window.requestAnimationFrame(check))
-          check()
-        })
-        if (!player.paused) await startRun(tournamentId, player.currentTime)
-      }
+      await deck.play(item)
     } catch (err) {
-      setPlaying('')
       enqueueSnackbar(`Ton konnte nicht abgespielt werden: ${parseError(err)}`, { variant: 'error' })
     }
   }
 
-  async function stop () {
-    audio.current?.pause()
-    setPlaying('')
-    if (run) {
-      try {
-        await stopRun(tournamentId)
-      } catch (err) {
-        enqueueSnackbar(parseError(err), { variant: 'error' })
-      }
+  // also ends a run whose track is not playing any more (page loaded again, track over)
+  function stopTrack () {
+    if (deck.state.item?.timed) {
+      deck.stop()
+    } else if (run) {
+      stopRun(tournamentId).catch((err) => enqueueSnackbar(parseError(err), { variant: 'error' }))
     }
   }
 
@@ -109,14 +110,6 @@ export function SlotSoundPanel ({ tournamentId, slotNumber, run, serverOffset }:
     }
   }
 
-  // where the music is: 0:42 / 2:15
-  function position () {
-    const player = audio.current
-    if (!player) return ''
-    const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
-    return Number.isFinite(player.duration) ? `${clock(player.currentTime)} / ${clock(player.duration)}` : clock(player.currentTime)
-  }
-
   function runStatus () {
     if (!run) return ''
     const now = Date.now() + serverOffset
@@ -126,14 +119,21 @@ export function SlotSoundPanel ({ tournamentId, slotNumber, run, serverOffset }:
     return 'Zeit abgelaufen'
   }
 
-  if (!sound || (!sound.track && sound.music.length === 0)) return null
-  const track = sound.track
+  const { item, status } = deck.state
+  const track = sound?.track ?? null
+  const music = track ? [] : sound?.music ?? []
+  if (!track && music.length === 0 && !item && !note) return null
+  // one sound at a time: what is playing has to be stopped before something else starts (a jingle may be replaced)
+  const busy = !!item && item.kind !== 'jingle' && status !== 'paused'
+  const trackKey = track ? `track|${track.file}` : ''
   const box = { p: 2, border: '1px dashed grey', borderRadius: 1, marginBottom: '10px' }
 
   return (
-    <Box component="div" sx={{ ...box, borderColor: playing ? theme.palette.success.main : 'grey' }}>
-      <h2 style={{ marginTop: 0 }}>Ton</h2>
-      <audio ref={audio} preload="none" onEnded={() => setPlaying('')} />
+    <Box component="div" sx={{ ...box, borderColor: item ? theme.palette.success.main : 'grey' }}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1} sx={{ marginBottom: '10px' }}>
+        <h2 style={{ margin: 0 }}>Ton</h2>
+        {note}
+      </Stack>
 
       {track && (
         <Stack direction="row" alignItems="center" gap={2} flexWrap="wrap">
@@ -158,60 +158,82 @@ export function SlotSoundPanel ({ tournamentId, slotNumber, run, serverOffset }:
             color="success"
             size="large"
             startIcon={<PlayArrowIcon />}
-            disabled={!track.exists || playing === 'track'}
-            onClick={() => play('track', track.file, track.startSeconds !== null)}
+            disabled={!track.exists || busy || item?.key === trackKey}
+            onClick={() => play({ key: trackKey, kind: 'track', title: `${getCategoryTitle(track.categoryName)} · ${musicName(track.file)}`, file: track.file, timed: track.startSeconds !== null })}
           >
             Start
           </Button>
-          <Button variant="outlined" color="error" size="large" startIcon={<StopIcon />} disabled={playing !== 'track' && !run} onClick={stop}>
-            Stopp
-          </Button>
+          {track.startSeconds !== null && (
+            <Button variant="outlined" color="error" size="large" startIcon={<StopIcon />} disabled={item?.key !== trackKey && !run} onClick={stopTrack}>
+              Stopp
+            </Button>
+          )}
         </Stack>
       )}
 
-      {!track &&
-        sound.music.map((music) => (
-          <Stack key={music.performanceId} direction="row" alignItems="center" gap={2} flexWrap="wrap" sx={{ marginBottom: '6px' }}>
-            <Box sx={{ flex: 1, minWidth: '240px' }}>
-              <Typography sx={{ fontWeight: 700 }}>
-                {music.locationName} · {music.performerName} <span style={{ fontWeight: 400 }}>({music.clubName})</span>
-              </Typography>
-              <Typography variant="body2" color={music.file ? 'text.secondary' : 'warning.main'}>
-                {music.file ? musicName(music.file) : 'Keine Musik hinterlegt'}
-              </Typography>
-            </Box>
-            {playing === music.performanceId && (
-              <Typography sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }} aria-live="off">
-                {position()}
-              </Typography>
-            )}
-            <Button component="label" size="small">
-              {music.file ? 'Ersetzen' : 'Musik wählen'}
-              <input
-                type="file"
-                hidden
-                accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac"
-                onChange={(e) => {
-                  upload(music, e.target.files?.[0])
-                  e.target.value = ''
-                }}
-              />
-            </Button>
-            <Button
-              variant="contained"
-              color="success"
-              size="large"
-              startIcon={<PlayArrowIcon />}
-              disabled={!music.file || playing === music.performanceId}
-              onClick={() => music.file && play(music.performanceId, music.file, false)}
-            >
-              Musik starten
-            </Button>
-            <Button variant="outlined" color="error" size="large" startIcon={<StopIcon />} disabled={playing !== music.performanceId} onClick={stop}>
-              Stopp
-            </Button>
-          </Stack>
-        ))}
+      {music.map((entry) => (
+        <MusicRow key={entry.performanceId} music={entry} busy={busy} onPlay={play} onUpload={upload} />
+      ))}
+
+      {sound && !track && music.length === 0 && (
+        <Typography variant="body2" color="text.secondary">
+          Dieser Slot hat keinen eigenen Ton.
+        </Typography>
+      )}
+
+      <PlayerBar />
     </Box>
+  )
+}
+
+interface MusicRowProps {
+  music: PerformanceMusic
+  busy: boolean
+  onPlay: (item: SoundItem) => void
+  onUpload: (music: PerformanceMusic, file: File | undefined) => void
+}
+
+// the music of one performance: what is there, how long it is, start
+function MusicRow ({ music, busy, onPlay, onUpload }: MusicRowProps) {
+  const { getSoundUrl } = useContext(ApiContext)
+  const deck = useDeck()
+  const duration = useDuration(music.file ? getSoundUrl(music.file) : null)
+  const playing = deck.state.item?.key === music.performanceId
+  return (
+    <Stack direction="row" alignItems="center" gap={2} flexWrap="wrap" sx={{ marginBottom: '6px' }}>
+      <Box sx={{ flex: 1, minWidth: '240px' }}>
+        <Typography sx={{ fontWeight: 700 }}>
+          {music.locationName} · {music.performerName} <span style={{ fontWeight: 400 }}>({music.clubName})</span>
+        </Typography>
+        <Typography variant="body2" color={music.file ? 'text.secondary' : 'warning.main'}>
+          {music.file ? musicName(music.file) : 'Keine Musik hinterlegt'}
+          {duration !== null && ` · ${formatClock(duration)}`}
+        </Typography>
+      </Box>
+      <Button component="label" size="small" disabled={playing}>
+        {music.file ? 'Ersetzen' : 'Musik wählen'}
+        <input
+          type="file"
+          hidden
+          accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac"
+          onChange={(e) => {
+            onUpload(music, e.target.files?.[0])
+            e.target.value = ''
+          }}
+        />
+      </Button>
+      <Button
+        variant="contained"
+        color="success"
+        size="large"
+        startIcon={<PlayArrowIcon />}
+        disabled={!music.file || busy || playing}
+        onClick={() => {
+          if (music.file) onPlay({ key: music.performanceId, kind: 'music', title: `${music.performerName} · ${musicName(music.file)}`, file: music.file, timed: false })
+        }}
+      >
+        {playing ? 'läuft' : 'Musik starten'}
+      </Button>
+    </Stack>
   )
 }

@@ -1,6 +1,8 @@
 // Confetti cannons (canvas) and the record jingle: a fanfare built in here (Web Audio, synthesised) that an event
 // can replace by a sound file of its own.
 
+import { getVolume } from './soundEngine'
+
 const COLORS = ['#e30613', '#ffffff', '#ffd166', '#4cc2ff', '#3ddc97', '#ff7ab6', '#c08bff']
 
 interface Particle {
@@ -173,7 +175,7 @@ export function playRecordJingle () {
   if (!audioCtx || audioCtx.state !== 'running') return false
   const ctx = audioCtx
   const master = ctx.createGain()
-  master.gain.value = 0.8
+  master.gain.value = 0.8 * getVolume()
   fanfare = master
   // simple echo for some room
   const delay = ctx.createDelay()
@@ -217,6 +219,7 @@ export async function playJingle (url: string | null, onEnd?: () => void): Promi
   const unlocked = unlockAudio()
   if (url) {
     const player = new Audio(url)
+    player.volume = getVolume()
     jingleFile = player
     player.onended = () => {
       if (jingleFile === player) jingleFile = null

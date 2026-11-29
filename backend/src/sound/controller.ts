@@ -1,7 +1,7 @@
 import Router from 'koa-router'
 import { applicationContext } from '../../applicationContext'
 import { respondWith } from '../lib/common'
-import { contentType, getJingle, readSound, removeJingle, removeMusic, saveJingle, saveMusic, statSound } from './files'
+import { contentType, getJingle, listLibrary, readSound, removeJingle, removeJingleFile, removeMusic, saveJingle, saveJingleFile, saveMusic, statSound } from './files'
 
 export const soundController = new Router()
 
@@ -68,4 +68,16 @@ soundController
   })
   .delete('/jingle', (ctx) => {
     return respondWith(ctx, () => removeJingle())
+  })
+  // what the jingle board can play: the jingles of the event and the other sound files of the sounds folder
+  .get('/library', (ctx) => {
+    return respondWith(ctx, () => listLibrary())
+  })
+  // add a jingle to the board: the file is the request body, its name in ?name=
+  .put('/jingles', (ctx) => {
+    return respondWith(ctx, async () => ({ file: await saveJingleFile(String(ctx.query.name || ''), ctx.req) }))
+  })
+  // remove a jingle from the board: ?path= (only files of the jingle folder)
+  .delete('/jingles', (ctx) => {
+    return respondWith(ctx, () => removeJingleFile(String(ctx.query.path || '')))
   })

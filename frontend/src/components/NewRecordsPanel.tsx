@@ -2,12 +2,12 @@ import { Box, Button, Chip, Stack, Typography, useTheme } from '@mui/material'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import StopIcon from '@mui/icons-material/Stop'
 import { useSnackbar } from 'notistack'
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { useInterval, useLocalStorage } from 'usehooks-ts'
 import { ApiContext } from '../contexts/ApiContext'
-import { NewCompetitionRecord } from '../contexts/ApiContextInterface'
-import { playJingle, stopJingle } from '../lib/celebration'
+import { LiveCelebration, NewCompetitionRecord } from '../contexts/ApiContextInterface'
 import { parseError } from '../lib/common'
+import { useDeck } from './SoundDeck'
 
 export interface NewRecordsPanelProps {
   tournamentId: string
@@ -15,18 +15,24 @@ export interface NewRecordsPanelProps {
   slotNumber: number
   // also list the records of the other slots, confirm records, try out the celebration
   all?: boolean
+  // what the server pushes: the record on the displays right now (started here or on another device), the keys of
+  // the records that were shown already, and how far the server clock is ahead of this device (ms)
+  celebration?: LiveCelebration | null
+  celebrated?: string[]
+  serverOffset?: number
 }
 
 const DEMO_KEY = 'demo'
 
 // New Swiss records on the tournament queue dashboard. A record is found as soon as all planned judges of a
 // performance have submitted, so a slot can bring none or one per field. The speaker plays a record when the
-// moment is right: this device plays the jingle (the sound file of the event set under /admin/music, else the
-// built-in fanfare), the public displays show the record with confetti.
+// moment is right: the deck plays the jingle (this device or the sound desk; the sound file of the event set under
+// /admin/music, else the built-in fanfare), the public displays show the record with confetti.
 // Listed are the records of the current slot and those of other slots that were not played yet (the last judge
 // may send after the queue has moved on).
-export function NewRecordsPanel ({ tournamentId, slotNumber, all }: NewRecordsPanelProps) {
-  const { listNewRecords, confirmNewRecord, removeRecord, celebrateRecord, stopCelebration, getRecordJingle, getSoundUrl } = useContext(ApiContext)
+export function NewRecordsPanel ({ tournamentId, slotNumber, all, celebration, celebrated, serverOffset = 0 }: NewRecordsPanelProps) {
+  const { listNewRecords, confirmNewRecord, removeRecord, celebrateRecord, stopCelebration } = useContext(ApiContext)
+  const deck = useDeck()
   const { enqueueSnackbar } = useSnackbar()
   const theme = useTheme()
   const [records, setRecords] = useState([] as NewCompetitionRecord[])
@@ -35,24 +41,32 @@ export function NewRecordsPanel ({ tournamentId, slotNumber, all }: NewRecordsPa
   const [playing, setPlaying] = useState(null as { key: string, until: number } | null)
   // records played while the queue is at this slot stay listed (to stop or repeat them)
   const [kept, setKept] = useState([] as string[])
-  // the sound file of the event for the jingle, null: the built-in fanfare
-  const [jingle, setJingle] = useState(null as string | null)
   const [, setTick] = useState(0)
+  // this device started the jingle that is playing: it also ends it
+  const mine = useRef(false)
 
-  // known before the click, so the sound starts with it
-  async function loadJingle () {
-    try {
-      setJingle((await getRecordJingle()).file)
-    } catch (err) {
-      console.error(err)
-    }
+  function endJingle (fadeMs: number) {
+    if (mine.current) deck.stopRecordJingle(fadeMs)
+    mine.current = false
   }
 
+  useEffect(() => () => endJingle(0), [])
+
+  // what is on the displays, also when another device started or stopped it
   useEffect(() => {
-    loadJingle()
-    return () => stopJingle()
-  }, [])
-  useInterval(loadJingle, 30000)
+    if (celebration === undefined) return
+    if (celebration) {
+      const key = celebration.id.slice(0, celebration.id.lastIndexOf('|'))
+      setPlaying({ key, until: celebration.until - serverOffset })
+      setKept((keys) => (keys.includes(key) ? keys : [...keys, key]))
+    } else {
+      setPlaying((current) => {
+        // stopped somewhere else: the jingle ends with it
+        if (current && Date.now() < current.until - 1500) endJingle(150)
+        return null
+      })
+    }
+  }, [celebration?.id])
 
   async function load () {
     if (!tournamentId) return
@@ -66,7 +80,7 @@ export function NewRecordsPanel ({ tournamentId, slotNumber, all }: NewRecordsPa
   useEffect(() => {
     setRecords([])
     setPlaying(null)
-    stopJingle()
+    endJingle(0)
     load()
   }, [tournamentId])
   useInterval(load, 3000)
@@ -78,7 +92,7 @@ export function NewRecordsPanel ({ tournamentId, slotNumber, all }: NewRecordsPa
     () => {
       if (playing && Date.now() >= playing.until) {
         // a jingle longer than the record is on the displays fades out
-        stopJingle(1000)
+        endJingle(1000)
         setPlaying(null)
       }
       setTick((tick) => tick + 1)
@@ -88,32 +102,31 @@ export function NewRecordsPanel ({ tournamentId, slotNumber, all }: NewRecordsPa
 
   async function play (key: string) {
     // the click allows the sound; display and jingle start together
-    playJingle(jingle ? getSoundUrl(jingle) : null).then((sound) => {
-      if (!sound) enqueueSnackbar('Der Jingle konnte auf diesem Gerät nicht abgespielt werden.', { variant: 'warning' })
-      if (sound === 'fanfare' && jingle) {
-        enqueueSnackbar('Die Jingle-Datei konnte nicht abgespielt werden, es läuft die Standard-Fanfare.', { variant: 'warning' })
-        loadJingle()
-      }
+    mine.current = true
+    deck.playRecordJingle().then((sound) => {
+      if (!sound) enqueueSnackbar(deck.remote ? 'Kein Ton-Pult verbunden: der Rekord läuft ohne Jingle.' : 'Der Jingle konnte auf diesem Gerät nicht abgespielt werden.', { variant: 'warning' })
     })
     try {
-      const { celebration, serverTime } = await celebrateRecord(tournamentId, key)
-      if (!celebration) {
-        stopJingle()
+      const { celebration: shown, serverTime } = await celebrateRecord(tournamentId, key)
+      if (!shown) {
+        endJingle(0)
         enqueueSnackbar('Dieser Rekord besteht nicht mehr (Wertung geändert).', { variant: 'warning' })
         await load()
         return
       }
-      setPlaying({ key, until: Date.now() + (celebration.until - serverTime) })
+      setPlaying({ key, until: Date.now() + (shown.until - serverTime) })
       setKept((keys) => (keys.includes(key) ? keys : [...keys, key]))
       if (key !== DEMO_KEY && !played.includes(key)) setPlayed([...played, key])
     } catch (err) {
-      stopJingle()
+      endJingle(0)
       enqueueSnackbar(`Die Anzeigen wurden nicht erreicht: ${parseError(err)}`, { variant: 'error' })
     }
   }
 
   async function stop () {
-    stopJingle(150)
+    // whoever started the jingle: it ends with the record on the displays
+    mine.current = true
+    endJingle(150)
     setPlaying(null)
     try {
       await stopCelebration(tournamentId)
@@ -158,7 +171,7 @@ export function NewRecordsPanel ({ tournamentId, slotNumber, all }: NewRecordsPa
   }
 
   const ofSlot = (r: NewCompetitionRecord) => r.slotNumber === slotNumber
-  const waiting = (r: NewCompetitionRecord) => !played.includes(r.key)
+  const waiting = (r: NewCompetitionRecord) => !played.includes(r.key) && !(celebrated ?? []).includes(r.key)
   // current slot first, then what was not played yet, newest slot first
   const listed = records
     .filter((r) => all || ofSlot(r) || waiting(r) || kept.includes(r.key))
@@ -232,7 +245,7 @@ export function NewRecordsPanel ({ tournamentId, slotNumber, all }: NewRecordsPa
 
       {playing && (
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }} aria-live="polite">
-          Der Rekord läuft auf den Anzeigen.
+          Der Rekord läuft auf den Anzeigen{deck.remote ? ', der Jingle am Ton-Pult' : ''}.
         </Typography>
       )}
     </Box>
