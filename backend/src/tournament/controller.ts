@@ -2,7 +2,8 @@ import Router from 'koa-router'
 import { inputValidation } from '../../api/inputValidation'
 import { applicationContext } from '../../applicationContext'
 import { getBodyParser, respondWith } from '../lib/common'
-import { Location, Performance, Performer, TournamentAndAddress, TournamentAthlete, TournamentJudge, TournamentPlan, TournamentQueueMode } from './interfaces'
+import { Location, Performance, Performer, PlanInput, TournamentAndAddress, TournamentAthlete, TournamentJudge, TournamentPlan, TournamentQueueMode } from './interfaces'
+import { PlannedPerformance } from './plan'
 
 export const tournamentController = new Router()
 
@@ -13,6 +14,43 @@ tournamentController
   })
   .post('/plan', inputValidation.validate, (ctx) => {
     return respondWith(ctx, () => applicationContext.tournament.planTournament(ctx.request.body as unknown as TournamentPlan[]))
+  })
+  // ---------- managing the plan of a tournament ----------
+  // the stored plan with what is needed to edit it
+  .get('/:tournamentId/plan/managed', (ctx) => {
+    return respondWith(ctx, () => applicationContext.tournament.getManagedPlan(ctx.params.tournamentId as string))
+  })
+  // what applying a plan would do: { csv | rows, removeMissing }
+  .post('/:tournamentId/plan/preview', (ctx) => {
+    return respondWith(ctx, () => applicationContext.tournament.previewPlan(ctx.params.tournamentId as string, ctx.request.body as PlanInput))
+  })
+  // apply a plan, completely or not at all: { csv | rows, removeMissing, confirmJudgements }
+  .post('/:tournamentId/plan/apply', (ctx) => {
+    return respondWith(ctx, () => applicationContext.tournament.applyPlan(ctx.params.tournamentId as string, ctx.request.body as PlanInput))
+  })
+  // the stored plan as a csv file in the format of a plan file
+  .get('/:tournamentId/plan/export', async (ctx) => {
+    const file = await applicationContext.tournament.exportPlanCsv(ctx.params.tournamentId as string)
+    if (!file) {
+      ctx.status = 404
+      return
+    }
+    ctx.set('Content-Type', 'text/csv; charset=utf-8')
+    ctx.set('Content-Disposition', `attachment; filename="${file.fileName}"`)
+    // the byte order mark makes Excel read the umlauts
+    ctx.body = '\uFEFF' + file.csv
+  })
+  // one performance of the plan: { performance, confirmJudgements }; POST adds one, PUT changes one
+  .post('/:tournamentId/plan/performances', (ctx) => {
+    const body = ctx.request.body as { performance?: Partial<PlannedPerformance>, confirmJudgements?: boolean }
+    return respondWith(ctx, () => applicationContext.tournament.savePlannedPerformance(ctx.params.tournamentId as string, null, body.performance ?? {}, body.confirmJudgements === true))
+  })
+  .put('/:tournamentId/plan/performances/:performanceId', (ctx) => {
+    const body = ctx.request.body as { performance?: Partial<PlannedPerformance>, confirmJudgements?: boolean }
+    return respondWith(ctx, () => applicationContext.tournament.savePlannedPerformance(ctx.params.tournamentId as string, ctx.params.performanceId as string, body.performance ?? {}, body.confirmJudgements === true))
+  })
+  .delete('/:tournamentId/plan/performances/:performanceId', (ctx) => {
+    return respondWith(ctx, () => applicationContext.tournament.removePlannedPerformance(ctx.params.tournamentId as string, ctx.params.performanceId as string, ctx.query.confirmJudgements === 'true'))
   })
   .get('/:tournamentId/plan', inputValidation.validate, (ctx) => {
     return respondWith(ctx, () => applicationContext.tournament.getTournamentPlan(ctx.params.tournamentId as string))

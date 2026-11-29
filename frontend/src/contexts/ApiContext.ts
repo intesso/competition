@@ -10,6 +10,10 @@ import {
   CurrentTournament,
   JudgingRule,
   LiveDisplayConfig,
+  ManagedPlan,
+  PlannedPerformance,
+  PlanPreview,
+  PlanResult,
   Organisation,
   OrganisationKind,
   RecordList,
@@ -78,6 +82,13 @@ export interface Api {
   // judging
   // rulesetId: only the categories of that ruleset (the ruleset of a tournament)
   listCategories: (rulesetId?: string | null) => Promise<Category[]>
+  // managing the plan of a tournament
+  getManagedPlan: (tournamentId: string) => Promise<ManagedPlan | null>
+  previewPlan: (tournamentId: string, csv: string, removeMissing: boolean) => Promise<PlanPreview>
+  applyPlan: (tournamentId: string, csv: string, removeMissing: boolean, confirmJudgements: boolean) => Promise<PlanResult>
+  savePlannedPerformance: (tournamentId: string, performanceId: string | null, performance: PlannedPerformance, confirmJudgements: boolean) => Promise<PlanResult>
+  removePlannedPerformance: (tournamentId: string, performanceId: string, confirmJudgements: boolean) => Promise<PlanResult>
+  getPlanExportUrl: (tournamentId: string) => string
   listRulesets: () => Promise<Ruleset[]>
   updateRuleset: (id: string, ruleset: { rulesetName?: string, rulesetVersion?: string, organiserId?: string | null }) => Promise<Ruleset | null>
   setTournamentRuleset: (tournamentId: string, rulesetId: string) => Promise<Tournament | null>
@@ -675,6 +686,32 @@ export function provideApiContext (): Api {
     return (await axios({ headers, url: `${serverBaseUrl}/api/records/lists/${id}`, method: 'PUT', data: recordList })).data as RecordList | null
   }
 
+  async function getManagedPlan (tournamentId: string) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/tournaments/${tournamentId}/plan/managed`, method: 'GET' })).data as ManagedPlan | null
+  }
+
+  async function previewPlan (tournamentId: string, csv: string, removeMissing: boolean) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/tournaments/${tournamentId}/plan/preview`, method: 'POST', data: { csv, removeMissing } })).data as PlanPreview
+  }
+
+  async function applyPlan (tournamentId: string, csv: string, removeMissing: boolean, confirmJudgements: boolean) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/tournaments/${tournamentId}/plan/apply`, method: 'POST', data: { csv, removeMissing, confirmJudgements } })).data as PlanResult
+  }
+
+  async function savePlannedPerformance (tournamentId: string, performanceId: string | null, performance: PlannedPerformance, confirmJudgements: boolean) {
+    const url = `${serverBaseUrl}/api/tournaments/${tournamentId}/plan/performances${performanceId ? `/${performanceId}` : ''}`
+    return (await axios({ headers, url, method: performanceId ? 'PUT' : 'POST', data: { performance, confirmJudgements } })).data as PlanResult
+  }
+
+  async function removePlannedPerformance (tournamentId: string, performanceId: string, confirmJudgements: boolean) {
+    const url = `${serverBaseUrl}/api/tournaments/${tournamentId}/plan/performances/${performanceId}${confirmJudgements ? '?confirmJudgements=true' : ''}`
+    return (await axios({ headers, url, method: 'DELETE' })).data as PlanResult
+  }
+
+  function getPlanExportUrl (tournamentId: string) {
+    return `${serverBaseUrl}/api/tournaments/${tournamentId}/plan/export`
+  }
+
   async function listRulesets () {
     return (await axios({ headers, url: `${serverBaseUrl}/api/judging/rulesets`, method: 'GET' })).data as Ruleset[]
   }
@@ -993,6 +1030,12 @@ export function provideApiContext (): Api {
     listRecordLists,
     updateRecordList,
     listOrganisations,
+    getManagedPlan,
+    previewPlan,
+    applyPlan,
+    savePlannedPerformance,
+    removePlannedPerformance,
+    getPlanExportUrl,
     listRulesets,
     updateRuleset,
     setTournamentRuleset,

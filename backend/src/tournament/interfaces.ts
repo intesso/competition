@@ -1,3 +1,4 @@
+import { PlannedPerformance, PlanPreview, StoredPerformance } from './plan'
 import { IGetApplicationContext } from '../../applicationContext'
 import { Id } from '../lib/common'
 import {
@@ -25,6 +26,32 @@ export interface TournamentPlan {
   judgeDevice: PerformanceJudgePlanImport['judgeDevice']
   judgeName: PerformanceJudgePlanImport['judgeName']
   criteriaName: PerformanceJudgePlanImport['criteriaName']
+}
+
+// a plan to preview or to apply: the rows of a plan file, or the text of the csv file itself
+export interface PlanInput {
+  rows?: Partial<TournamentPlan>[]
+  csv?: string
+  // true (default): performances that are stored but not in the plan are removed, the plan is the whole plan
+  removeMissing?: boolean
+  // judgements of performances that are removed or get another category may be deleted
+  confirmJudgements?: boolean
+}
+
+// what a change of the plan did: applied false means nothing was changed, the preview says why
+export interface PlanResult {
+  applied: boolean
+  // not applied because judgements would be deleted and that was not confirmed
+  needsConfirmation: boolean
+  preview: PlanPreview
+}
+
+export interface ManagedPlan {
+  tournamentId: string
+  tournamentName: string
+  // names of the categories of the ruleset the tournament is judged by
+  categories: string[]
+  performances: StoredPerformance[]
 }
 
 export interface PerformanceJudgePlanImport {
@@ -122,6 +149,13 @@ export type TournamentQueueMode = 'normal' | 'reset' | 'pause' | 'message'
 export interface ITournamentContext extends IGetApplicationContext {
   planTournament: (tournamentPlan: TournamentPlan[]) => Promise<TournamentPlan[] | null>
   getTournamentPlan: (tournamentId: string) => Promise<TournamentPlanDetails[] | null>
+  // managing the plan: see plan.ts
+  getManagedPlan: (tournamentId: string) => Promise<ManagedPlan | null>
+  previewPlan: (tournamentId: string, input: PlanInput) => Promise<PlanPreview | null>
+  applyPlan: (tournamentId: string, input: PlanInput) => Promise<PlanResult | null>
+  savePlannedPerformance: (tournamentId: string, performanceId: string | null, performance: Partial<PlannedPerformance>, confirmJudgements?: boolean) => Promise<PlanResult | null>
+  removePlannedPerformance: (tournamentId: string, performanceId: string, confirmJudgements?: boolean) => Promise<PlanResult | null>
+  exportPlanCsv: (tournamentId: string) => Promise<{ fileName: string, csv: string } | null>
   addTournament: (tournament: TournamentAndAddress) => Promise<TournamentAndAddress & Id>
   setTournamentOrganisations: (tournamentId: string, input: { organiserId?: string | null, hostId?: string | null }) => Promise<(Tournament & Id) | null>
   setTournamentRuleset: (tournamentId: string, rulesetId: string) => Promise<(Tournament & Id) | null>
