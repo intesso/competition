@@ -13,6 +13,27 @@
 - [./frontend/src/lib/reportDefinitions.ts](./frontend/src/lib/reportDefinitions.ts) (yes, that is ugly, but the pain to change it has not yet been high enough ;-) )
 
 
+## data of the organiser (not in this repository)
+
+Tournament plans and record lists of real competitions hold names of persons (athletes, judges). They belong to
+the organiser and are kept in a folder of their own outside of this public repository, e.g. next to it:
+
+```
+competition/                          <- this repository
+competition-ropeskipping-swiss/       <- data of the organiser (private)
+    events/2026-team-sm/Tournament_TeamSM26.csv
+    events/2026-team-sm/Tournament_TeamSM26.json
+    records/CompetitionRecord.csv
+```
+
+- `.gitignore` keeps `Tournament*` files in `dummy-data` (except the two test tournaments) and
+  `master-data/CompetitionRecord.csv` out of this repository, so they cannot be committed by mistake.
+- The test tournaments (`Tournament_SingleTest`, `Tournament_TeamTest`) and
+  `master-data/CompetitionRecord.example.csv` only hold invented names.
+- The definitions (`master-data/*.csv`: judging rules, criteria, categories, combinations) hold no names and are
+  still part of this repository.
+
+
 ## data at runtime (input and output data)
 
 - the data is stored in the postgresql database. you can use any postgres db tool e.g. dbeaver.
@@ -177,19 +198,35 @@ to the server the sound desk keeps playing what was started on it, but does not 
 - Keep the `music` and `jingle` folders when moving to another computer; they are not in the database backup.
 
 
+## import the record list
+
+The records a new result is compared with (e.g. the Swiss records) are a csv file of the organiser, in the format of
+[backend/src/lib/db-migrations/master-data/CompetitionRecord.example.csv](backend/src/lib/db-migrations/master-data/CompetitionRecord.example.csv).
+
+1. name the file in [backend/.env](backend/.env), seen from the `backend` folder:
+
+    ```sh
+    RECORDS_FILE=../../competition-ropeskipping-swiss/records/CompetitionRecord.csv
+    ```
+2. run `npm run db:records` (or `npm run db:update`, which does it as its last step)
+
+Rows are updated by their id; records that were confirmed during a tournament stay. Without `RECORDS_FILE` no
+records are loaded and the ones in the database are left as they are.
+
+
 ## import tournament data
 
 > NOTE: tournament updates should be possible before the event without having to DROP the whole DB Schema
 
 
 1. export the excel sheets to csv (example: https://docs.google.com/spreadsheets/d/1Ax-EIuKVjAHVa0QG8diFmNAYTSgnSU8DpqN1bcepXhg/edit?usp=sharing)
-2. copy the Tournament.csv files to the dummy-data folder: [backend/src/lib/db-migrations/dummy-data/](backend/src/lib/db-migrations/dummy-data/)
-    - [backend/src/lib/db-migrations/dummy-data/Tournament.csv](backend/src/lib/db-migrations/dummy-data/Tournament.csv)
-3. to transform to json, run the script:
+2. copy the Tournament.csv file to the data folder of the organiser (see "data of the organiser"), not into this repository:
+    - e.g. `../competition-ropeskipping-swiss/events/2026-team-sm/Tournament_TeamSM26.csv`
+3. to transform to json, run the script (paths seen from the `backend` folder):
 
     ```sh
-    cd backend/src/lib/db-migrations/dummy-data
-    ts-node csv-to-json.ts Tournament.csv Tournament.json
+    cd backend
+    npm run import:tournament -- ../../competition-ropeskipping-swiss/events/2026-team-sm/Tournament_TeamSM26.csv ../../competition-ropeskipping-swiss/events/2026-team-sm/Tournament_TeamSM26.json
     ```
 4. upload the Tournament:
 

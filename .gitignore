@@ -12,3 +12,10 @@ frontend/.env
 build
 *.local.json*
 backend/sounds
+
+# tournament plans and record lists of real competitions hold names of persons: they belong to the organiser
+# and are kept outside of this repository (see DATA_MANAGEMENT.md). Only the test tournaments are part of it.
+backend/src/lib/db-migrations/dummy-data/Tournament*
+!backend/src/lib/db-migrations/dummy-data/Tournament_SingleTest.*
+!backend/src/lib/db-migrations/dummy-data/Tournament_TeamTest.*
+backend/src/lib/db-migrations/master-data/CompetitionRecord.csv

@@ -3,7 +3,7 @@
 //   1. creates the tables and columns that were added after the initial setup (idempotent SQL files)
 //   2. updates the master data from src/lib/db-migrations/master-data/*.csv by id: existing rows are updated,
 //      new rows (e.g. a new category or criteria) are inserted, nothing is deleted
-//   3. loads the Swiss records
+//   3. loads the record list of the organiser, if RECORDS_FILE names one (see competition-records.ts)
 //
 //   npm run db:update
 //
