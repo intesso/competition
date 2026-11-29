@@ -1,15 +1,16 @@
-import { useContext, useEffect, useRef, useState } from 'react'
+import { FunctionComponent, useContext, useEffect, useRef, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { ApiContext } from '../../contexts/ApiContext'
-import { LiveDisplayTile, LiveDisplayView } from '../../contexts/ApiContextInterface'
+import { LiveDisplayTile, LiveDisplayView, LiveScreen } from '../../contexts/ApiContextInterface'
 import { getCategoryTitle } from '../../lib/reportUtils'
 import Logo from '../../themes/default/assets/ropeskipping_swiss_logo.png'
 
 // Public live display for a beamer (e.g. a Raspberry Pi with a browser in kiosk mode):
 //   /display/<key>   the fields set up for this display under /admin/live-displays
 //   /display         all fields of the current slot
-// It follows the tournament queue by itself. For speed disciplines it shows, per field, the combined score
-// live, the tempo and the comparison with the best of the slot. Nothing about single judges is shown (or received).
+// It follows the tournament queue by itself. Which screen a performance gets is set up per judging rule
+// (/admin/live-displays); the server sends the screen with every tile and only the data that screen may show.
+// Nothing about single judges is shown (or received).
 
 const RETRY_MS = 5000
 // a run counts as "in progress" while new jumps arrived within this many time buckets
@@ -115,10 +116,10 @@ export function LiveDisplay () {
       {tiles.length > 0
         ? (
         <main className="grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}>
-          {tiles.map((tile) =>
-            tile.speed
-              ? (
-              <SpeedTile
+          {tiles.map((tile) => {
+            const Tile = SCREENS[tile.screen] || InfoTile
+            return (
+              <Tile
                 key={tile.performanceId}
                 tile={tile}
                 active={isActive(tile)}
@@ -127,11 +128,8 @@ export function LiveDisplay () {
                 paceMax={paceMax}
                 paceLength={paceLength}
               />
-                )
-              : (
-              <InfoTile key={tile.performanceId} tile={tile} />
-                )
-          )}
+            )
+          })}
         </main>
           )
         : (
@@ -156,7 +154,8 @@ function Who ({ tile }: { tile: LiveDisplayTile }) {
   )
 }
 
-interface SpeedTileProps {
+// what every screen gets; a screen uses what it needs
+interface TileProps {
   tile: LiveDisplayTile
   // this skipper is jumping right now
   active: boolean
@@ -167,7 +166,8 @@ interface SpeedTileProps {
   paceLength: number
 }
 
-function SpeedTile ({ tile, active, running, bucketSeconds, paceMax, paceLength }: SpeedTileProps) {
+// Screen "speed": combined score live, tempo and comparison with the best of the slot.
+function SpeedTile ({ tile, active, running, bucketSeconds, paceMax, paceLength }: TileProps) {
   const leader = tile.rank === 1
   const tempo = getTempo(tile.pace, bucketSeconds, active)
   const status = { waiting: 'bereit', live: 'live', result: 'Resultat', review: 'wird geprüft' }[tile.status]
@@ -219,7 +219,32 @@ function SpeedTile ({ tile, active, running, bucketSeconds, paceMax, paceLength 
   )
 }
 
-function InfoTile ({ tile }: { tile: LiveDisplayTile }) {
+// Screen "total": who is on the field; the total score appears when every judge has submitted.
+function TotalTile ({ tile }: TileProps) {
+  const done = tile.status === 'result' && tile.score !== null
+  return (
+    <article className="tile info total">
+      <div className="head">
+        <Who tile={tile} />
+      </div>
+      <div className="totalScore">
+        {done
+          ? (
+          <>
+            <div className="score">{formatScore(tile.score as number)}</div>
+            <div className="caption">Punkte</div>
+          </>
+            )
+          : (
+          <div className="status">{tile.status === 'live' ? 'Wertung läuft' : 'bereit'}</div>
+            )}
+      </div>
+    </article>
+  )
+}
+
+// Screen "info": who is on the field, no points.
+function InfoTile ({ tile }: TileProps) {
   return (
     <article className="tile info">
       <div className="head">
@@ -227,6 +252,19 @@ function InfoTile ({ tile }: { tile: LiveDisplayTile }) {
       </div>
     </article>
   )
+}
+
+// The screen register: one tile component per screen of backend/src/live/screens.ts.
+// "none" never arrives here (the server leaves those performances out).
+const SCREENS: Partial<Record<LiveScreen, FunctionComponent<TileProps>>> = {
+  speed: SpeedTile,
+  total: TotalTile,
+  info: InfoTile
+}
+
+// points as the rankings show them: whole numbers as they are, otherwise one decimal with a comma
+function formatScore (score: number) {
+  return Number.isInteger(score) ? String(score) : score.toFixed(1).replace('.', ',')
 }
 
 // Jumps per second: during the run from the last two complete time buckets, afterwards the average of the run.
@@ -295,6 +333,11 @@ const css = `
 .live-display .paceCaption { margin-top: -0.6vh; }
 
 .live-display .tile.info { justify-content: center; }
+.live-display .tile.total { justify-content: space-between; }
+.live-display .totalScore { display: flex; align-items: baseline; gap: 2cqw; }
+.live-display .totalScore .score { font-size: min(40cqh, 26cqw); }
+.live-display .totalScore .caption { font-size: min(6cqh, 4cqw); }
+.live-display .totalScore .status { font-size: min(8cqh, 5cqw); justify-content: flex-start; margin-top: 0; }
 .live-display .tile.info .name { font-size: min(14cqh, 8cqw); white-space: normal; }
 .live-display .tile.info .club { font-size: min(8cqh, 5cqw); }
 .live-display .tile.info .field { font-size: min(9cqh, 6cqw); }

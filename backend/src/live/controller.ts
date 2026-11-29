@@ -31,6 +31,13 @@ liveController
   .put('/:tournamentId/displays', (ctx) => {
     return respondWith(ctx, () => applicationContext.live.saveDisplays(ctx.params.tournamentId, ctx.request.body as unknown as LiveDisplayConfig[]))
   })
+  // which screen the displays show per judging rule (see screens.ts); PUT body: { judgingRuleId: screen }
+  .get('/:tournamentId/screens', (ctx) => {
+    return respondWith(ctx, () => applicationContext.live.listScreens(ctx.params.tournamentId))
+  })
+  .put('/:tournamentId/screens', (ctx) => {
+    return respondWith(ctx, () => applicationContext.live.saveScreens(ctx.params.tournamentId, ctx.request.body as unknown as { [judgingRuleId: string]: string }))
+  })
   // what one display shows: combined scores and tempo of its fields, nothing about single judges.
   // displayKey "all" (or one that is not set up) shows every field of the slot.
   .get('/:tournamentId/displays/:displayKey/view', (ctx) => {

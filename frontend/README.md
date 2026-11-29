@@ -67,8 +67,15 @@ Set up which display shows which fields: <server>/admin/live-displays
 - <server>/display/1, <server>/display/2, … one address per display (beamer computer)
 - <server>/display shows all fields of the current slot
 
-The display follows the tournament queue by itself. For speed disciplines it shows the combined score live,
-the tempo and the comparison with the best of the slot; nothing about single judges.
+The display follows the tournament queue by itself. Which screen is shown is set up per judging rule on the
+same admin page:
+
+- "Live-Score mit Tempo" (default for speed): combined score live, tempo and comparison with the best of the slot
+- "Gesamtscore": name and club, the total score once every judge has submitted
+- "Nur Name und Verein"
+- "Nichts anzeigen" (default for everything else)
+
+Nothing about single judges is shown. New screens are added in `backend/src/live/screens.ts` (see the steps there).
 
 Raspberry Pi in kiosk mode, e.g.:
 

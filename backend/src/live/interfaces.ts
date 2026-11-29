@@ -1,4 +1,5 @@
 import { PerformanceJudge } from '../tournament/interfaces'
+import { LiveScreen } from './screens'
 
 // What a judge device shows for the judgement on its screen:
 //   open     nothing entered yet
@@ -50,8 +51,10 @@ export interface LivePerformanceContext {
   performerNumber: number | null
   clubName: string
   categoryName: string
+  // the judging rule of the category decides which screen the public display shows
+  judgingRuleId: string
   disqualified: boolean
-  // speed discipline (criteria speed or tripleUnders): counted by several judges, shown live to the audience
+  // counted discipline (criteria speed or tripleUnders): several judges count the same jumps
   speed: boolean
   judges: PerformanceJudge[]
   criteria: { [criteriaName: string]: LiveCriteria }
@@ -96,6 +99,7 @@ export interface LivePerformanceView {
   performerNumber: number | null
   clubName: string
   categoryName: string
+  judgingRuleId: string
   disqualified: boolean
   speed: boolean
   // all planned judges have submitted and nobody is changing anything
@@ -121,8 +125,18 @@ export interface LiveDisplayConfig {
   locations: string[]
 }
 
-//   waiting  nothing counted yet
-//   live     the run is being counted (score from the current inputs)
+// what is set up for one judging rule of a tournament, with the screens that can be chosen for it
+export interface LiveScreenSetting {
+  judgingRuleId: string
+  judgingRuleName: string
+  judgingRuleDescription: string
+  screen: LiveScreen
+  defaultScreen: LiveScreen
+  options: { key: LiveScreen, label: string, description: string }[]
+}
+
+//   waiting  nothing entered yet
+//   live     the judges are entering (speed: score from the current inputs)
 //   result   every judge has submitted
 //   review   every judge has submitted, but the counts are too far apart (the judges have to sort it out)
 export type LiveDisplayStatus = 'waiting' | 'live' | 'result' | 'review'
@@ -135,8 +149,9 @@ export interface LiveDisplayTile {
   performerNumber: number | null
   clubName: string
   categoryName: string
-  speed: boolean
-  // combined score (speed disciplines only)
+  // which screen draws this tile (see screens.ts)
+  screen: LiveScreen
+  // speed: combined score from the current inputs; total: the result once every judge has submitted
   score: number | null
   status: LiveDisplayStatus
   // place among all speed performances of the slot (also those on other displays), ties share a place
@@ -175,6 +190,8 @@ export interface ILiveContext {
   // public displays
   listDisplays: (tournamentId: string) => Promise<LiveDisplayConfig[]>
   saveDisplays: (tournamentId: string, displays: LiveDisplayConfig[]) => Promise<LiveDisplayConfig[]>
+  listScreens: (tournamentId: string) => Promise<LiveScreenSetting[]>
+  saveScreens: (tournamentId: string, screens: { [judgingRuleId: string]: string }) => Promise<LiveScreenSetting[]>
   getDisplayView: (tournamentId: string, displayKey: string) => Promise<LiveDisplayView | null>
   subscribeDisplay: (tournamentId: string, displayKey: string, listener: (view: LiveDisplayView) => void) => () => void
 }

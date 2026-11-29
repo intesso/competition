@@ -1,6 +1,12 @@
 import { LiveCriteriaView, LiveDisplayConfig, LivePerformanceView, LiveSlotView } from './interfaces'
 import { PACE_BUCKET_MS, PaceTracker, median } from './pace'
-import { buildDisplayView, normalizeDisplays } from './state'
+import { allowedScreens, defaultScreen, resolveScreen } from './screens'
+import { buildDisplayView as build, normalizeDisplays } from './state'
+
+// screens as they are without any setup: live scores for counted disciplines, nothing for the others
+const byDefault = (p: LivePerformanceView) => resolveScreen(undefined, p.speed)
+const buildDisplayView = (slot: LiveSlotView, pace: { [id: string]: number[] }, displays: LiveDisplayConfig[], key: string, screenOf = byDefault) =>
+  build(slot, pace, displays, key, screenOf)
 
 function criteria (points: number | null, hint: string, judges: number[]): LiveCriteriaView {
   return { points, raw: points, hint, error: hint === 'error' ? 'too far apart' : null, judges: judges.map((p, i) => ({ judgeId: `J${i + 1}`, points: p })) }
@@ -16,6 +22,7 @@ function performance (locationName: string, points: number | null, options: Part
     performerNumber: 1,
     clubName: 'Club',
     categoryName: 'single-u15-advanced-speed-30sSingleRope',
+    judgingRuleId: 'rule-speed',
     disqualified: false,
     speed: true,
     complete: false,
@@ -74,9 +81,46 @@ describe('public display view', () => {
     expect(tiles.map(t => [t.status, t.score])).toEqual([['result', 90], ['live', 52], ['review', null]])
   })
 
-  test('other disciplines get no score', () => {
-    const v = slot([performance('F1', 7.4, { speed: false, categoryName: 'single-u15-advanced-freestyle-singleRope' })])
-    expect(buildDisplayView(v, {}, [], 'all').tiles[0]).toMatchObject({ speed: false, score: null, rank: null, pace: [] })
+  test('judging rules without a screen do not appear (default for everything that is not counted)', () => {
+    const v = slot([performance('F1', 7.4, { speed: false, judgingRuleId: 'rule-freestyle' }), performance('F2', 80)])
+    expect(buildDisplayView(v, {}, [], 'all').tiles.map(t => [t.locationName, t.screen])).toEqual([['F2', 'speed']])
+  })
+})
+
+describe('screens per judging rule', () => {
+  const freestyle = (points: number | null, complete: boolean, judges: number[], location = 'F1') =>
+    performance(location, points, { speed: false, judgingRuleId: 'rule-freestyle', complete, judges, hint: 'average' })
+  const screenOf = (screen: string) => (p: LivePerformanceView) => resolveScreen(p.judgingRuleId === 'rule-freestyle' ? screen : undefined, p.speed)
+
+  test('total: the score appears only when every judge has submitted, never a partial one', () => {
+    const judging = buildDisplayView(slot([freestyle(5.1, false, [5.1])]), {}, [], 'all', screenOf('total')).tiles[0]
+    expect(judging).toMatchObject({ screen: 'total', score: null, status: 'live', rank: null, share: 0, pace: [] })
+    const done = buildDisplayView(slot([freestyle(7.4, true, [7, 7.8])]), {}, [], 'all', screenOf('total')).tiles[0]
+    expect(done).toMatchObject({ screen: 'total', score: 7.4, status: 'result' })
+    const waiting = buildDisplayView(slot([freestyle(null, false, [])]), {}, [], 'all', screenOf('total')).tiles[0]
+    expect(waiting).toMatchObject({ score: null, status: 'waiting' })
+  })
+
+  test('info: who is on the field, no points', () => {
+    const tile = buildDisplayView(slot([freestyle(7.4, true, [7, 7.8])]), {}, [], 'all', screenOf('info')).tiles[0]
+    expect(tile).toMatchObject({ screen: 'info', score: null, rank: null })
+  })
+
+  test('a slot can mix screens; only speed performances are ranked against each other', () => {
+    const v = slot([performance('F1', 90), freestyle(99, true, [99], 'F2'), performance('F3', 80)])
+    const tiles = buildDisplayView(v, {}, [], 'all', screenOf('total')).tiles
+    expect(tiles.map(t => [t.screen, t.score, t.rank])).toEqual([['speed', 90, 1], ['total', 99, null], ['speed', 80, 2]])
+  })
+
+  test('which screens can be chosen for a judging rule, and what applies without a setting', () => {
+    expect(allowedScreens(true).map(s => s.key)).toEqual(['speed', 'total', 'info', 'none'])
+    expect(allowedScreens(false).map(s => s.key)).toEqual(['total', 'info', 'none'])
+    expect(defaultScreen(true)).toBe('speed')
+    expect(defaultScreen(false)).toBe('none')
+    // a setting that does not fit the rule (speed screen for a freestyle) falls back to the default
+    expect(resolveScreen('speed', false)).toBe('none')
+    expect(resolveScreen('total', false)).toBe('total')
+    expect(resolveScreen('unknown', true)).toBe('speed')
   })
 })
 

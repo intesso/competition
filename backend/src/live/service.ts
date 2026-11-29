@@ -2,7 +2,7 @@ import { IGetApplicationContext } from '../../applicationContext'
 import { PerformanceJudge } from '../tournament/interfaces'
 // read-only access to the queue and the performances of a slot (same functions the tournament service uses)
 import { findPerformances, getTournamentQueueByTournamentId } from '../tournament/repository'
-import { findLiveDisplays, replaceLiveDisplays } from './displayRepository'
+import { findLiveDisplays, findLiveScreens, replaceLiveDisplays, replaceLiveScreens } from './displayRepository'
 import {
   ILiveContext,
   LiveCriteria,
@@ -10,12 +10,14 @@ import {
   LiveDisplayView,
   LiveJudgeInput,
   LivePerformanceContext,
+  LiveScreenSetting,
   LiveSentPoint,
   LiveSlotContext,
   LiveSlotView,
   LiveSubCriteriaPoints
 } from './interfaces'
 import { PaceTracker } from './pace'
+import { allowedScreens, defaultScreen, LIVE_SCREENS, resolveScreen } from './screens'
 import {
   buildDisplayView,
   buildSlotView,
@@ -45,6 +47,11 @@ interface Subscriber {
 }
 
 const BROADCAST_DELAY_MS = 100
+
+// counted disciplines: the criteria the calculation engine aggregates with the bandwidth rule
+function isSpeedRule (criteriaNames: string[]) {
+  return criteriaNames.includes('speed') || criteriaNames.includes('tripleUnders')
+}
 // devices that stop asking for the queue do not send anything: look regularly whether somebody dropped out
 const CONNECTION_CHECK_MS = 2000
 
@@ -60,6 +67,7 @@ export class LiveService implements ILiveContext {
   private timers = new Map<string, ReturnType<typeof setTimeout>>()
   private pace = new PaceTracker()
   private displays = new Map<string, Promise<LiveDisplayConfig[]>>() // tournamentId -> display setup
+  private screens = new Map<string, Promise<{ [judgingRuleId: string]: string }>>() // tournamentId -> screen per judging rule
   private lastSeen = new Map<string, Map<string, number>>() // tournamentId -> judgeId -> time
   private connectionCheck: ReturnType<typeof setInterval> | undefined
 
@@ -187,13 +195,49 @@ export class LiveService implements ILiveContext {
     return saved
   }
 
-  // what the audience sees on one display: the fields set up for it, combined scores only
+  // which screen the displays show for each judging rule that occurs in the tournament
+  async listScreens (tournamentId: string): Promise<LiveScreenSetting[]> {
+    const ctx = this.getApplicationContext()
+    const configured = await this.getScreens(tournamentId)
+    const categoryIds = await ctx.tournament.listTournamentCategories(tournamentId)
+    const settings = new Map<string, LiveScreenSetting>()
+    for (const categoryId of categoryIds) {
+      const category = await ctx.judging.getCategory(categoryId)
+      if (!category || settings.has(category.judgingRuleId)) continue
+      const rule = await ctx.judging.getJudgingRule(category.judgingRuleId)
+      const criteria = await ctx.judging.listCriteriaByCategoryId(categoryId)
+      const speed = isSpeedRule((criteria || []).map(c => c.criteriaName))
+      settings.set(category.judgingRuleId, {
+        judgingRuleId: category.judgingRuleId,
+        judgingRuleName: rule?.judgingRuleName || '',
+        judgingRuleDescription: rule?.judgingRuleDescription || rule?.judgingRuleName || '',
+        screen: resolveScreen(configured[category.judgingRuleId], speed),
+        defaultScreen: defaultScreen(speed),
+        options: allowedScreens(speed).map(({ key, label, description }) => ({ key, label, description }))
+      })
+    }
+    return [...settings.values()].sort((a, b) => a.judgingRuleDescription.localeCompare(b.judgingRuleDescription))
+  }
+
+  async saveScreens (tournamentId: string, screens: { [judgingRuleId: string]: string }) {
+    if (!screens || typeof screens !== 'object' || Array.isArray(screens)) throw new Error('screens must be an object: judgingRuleId -> screen')
+    for (const screen of Object.values(screens)) {
+      if (!LIVE_SCREENS.some(s => s.key === screen)) throw new Error(`unknown screen: ${screen}`)
+    }
+    const saved = await replaceLiveScreens(tournamentId, screens)
+    this.screens.set(tournamentId, Promise.resolve(saved))
+    this.scheduleBroadcast(tournamentId)
+    return await this.listScreens(tournamentId)
+  }
+
+  // what the audience sees on one display: the fields set up for it, with the screen of their judging rule
   async getDisplayView (tournamentId: string, displayKey: string): Promise<LiveDisplayView | null> {
     const slot = await this.getSlotView(tournamentId)
     if (!slot) return null
     const displays = await this.listDisplays(tournamentId)
+    const screens = await this.getScreens(tournamentId)
     const pace = this.pace.series(this.runKey(tournamentId, slot.slotNumber), slot.performances.map(p => p.performanceId))
-    return buildDisplayView(slot, pace, displays, displayKey)
+    return buildDisplayView(slot, pace, displays, displayKey, (p) => resolveScreen(screens[p.judgingRuleId], p.speed))
   }
 
   subscribeDisplay (tournamentId: string, displayKey: string, listener: (view: LiveDisplayView) => void) {
@@ -209,6 +253,16 @@ export class LiveService implements ILiveContext {
       this.devices.set(tournamentId, devices)
     }
     return devices
+  }
+
+  private getScreens (tournamentId: string) {
+    let screens = this.screens.get(tournamentId)
+    if (!screens) {
+      screens = findLiveScreens(tournamentId)
+      this.screens.set(tournamentId, screens)
+      screens.catch(() => { if (this.screens.get(tournamentId) === screens) this.screens.delete(tournamentId) })
+    }
+    return screens
   }
 
   private addSubscriber (tournamentId: string, subscriber: Subscriber) {
@@ -340,8 +394,9 @@ export class LiveService implements ILiveContext {
         performerNumber: performer?.performerNumber ?? null,
         clubName: club?.clubName || '',
         categoryName: category?.categoryName || '',
+        judgingRuleId: category?.judgingRuleId || '',
         disqualified: p.disqualified === true,
-        speed: !!(criteria.speed || criteria.tripleUnders),
+        speed: isSpeedRule(Object.keys(criteria)),
         judges: (p.judges || []) as PerformanceJudge[],
         criteria
       })
