@@ -59,6 +59,7 @@ http://localhost:8080/judging/start?tournamentName=Team%20SM%202022&id=J1
 
 <server>/admin/tournament?admin=true
 
+http://localhost:8080/admin/tournament?admin=true
 
 **Live display for the audience (beamer)**
 
