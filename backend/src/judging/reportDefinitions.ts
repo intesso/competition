@@ -3,6 +3,7 @@
 // They are stored per ruleset (table ReportDefinition) and managed in the administration as one JSON file. A
 // ruleset without stored definitions uses the ones built into the program (frontend/src/lib/reportDefinitions.ts).
 import * as builtIn from '../../build/reportDefinitions'
+import { Queryable } from '@databases/pg'
 import { db, sql } from '../lib/db/database'
 
 // name -> text
@@ -97,14 +98,14 @@ export function compareReportDefinitions (stored: ReportDefinitions, next: Repor
   return result
 }
 
-export async function findStoredReportDefinitions (rulesetId: string): Promise<ReportDefinitions | null> {
-  const [row] = (await db.query(sql`SELECT "definitions" FROM "ReportDefinition" WHERE "rulesetId" = ${rulesetId}`)) as { definitions: ReportDefinitions }[]
+export async function findStoredReportDefinitions (rulesetId: string, q: Queryable = db): Promise<ReportDefinitions | null> {
+  const [row] = (await q.query(sql`SELECT "definitions" FROM "ReportDefinition" WHERE "rulesetId" = ${rulesetId}`)) as { definitions: ReportDefinitions }[]
   return row?.definitions ?? null
 }
 
-export async function storeReportDefinitions (rulesetId: string, definitions: ReportDefinitions): Promise<void> {
+export async function storeReportDefinitions (rulesetId: string, definitions: ReportDefinitions, q: Queryable = db): Promise<void> {
   const now = new Date()
-  await db.query(sql`
+  await q.query(sql`
     INSERT INTO "ReportDefinition" ("rulesetId", "definitions", "createdAt") VALUES (${rulesetId}, ${JSON.stringify(definitions)}::jsonb, ${now})
     ON CONFLICT ("rulesetId") DO UPDATE SET "definitions" = EXCLUDED."definitions", "updatedAt" = ${now}
   `)

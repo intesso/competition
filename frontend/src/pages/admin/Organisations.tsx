@@ -74,6 +74,16 @@ export function Organisations () {
     }
   }
 
+  async function makeCurrent (ruleset: Ruleset) {
+    try {
+      await updateRuleset(ruleset.id, { current: true })
+      enqueueSnackbar(`Neue Wettkämpfe werden nach ${ruleset.rulesetName} ${ruleset.rulesetVersion} gewertet`, { variant: 'success' })
+      await load()
+    } catch (err) {
+      enqueueSnackbar(parseError(err), { variant: 'error' })
+    }
+  }
+
   function changeRuleset (id: string, values: Partial<Ruleset>) {
     setRulesets(rulesets.map((r) => (r.id === id ? { ...r, ...values } : r)))
   }
@@ -140,8 +150,9 @@ export function Organisations () {
       <Box sx={{ mt: 5 }}>
         <Typography variant="h5">Regelwerke</Typography>
         <Typography variant="body2" color="text.secondary">
-          Ein Regelwerk hat Versionen (z. B. pro Saison). Neue Wettkämpfe werden nach der aktuellen Version gewertet, bestehende bleiben bei ihrer. Eine neue
-          Version entsteht auf dem Server mit «npm run ruleset:new-version».
+          Ein Regelwerk hat Versionen (z. B. pro Saison). Neue Wettkämpfe werden nach dem aktuellen Regelwerk gewertet, bestehende bleiben bei ihrem. Eine neue
+          Version entsteht auf dem Server mit «npm run ruleset:new-version» und wird damit aktuell; ein eingelesenes Wettkampf-Paket ändert das aktuelle
+          Regelwerk nicht.
         </Typography>
         {rulesets.map((r) => (
           <Stack key={r.id} direction="row" gap={2} flexWrap="wrap" alignItems="center" sx={{ mt: 2 }}>
@@ -158,7 +169,13 @@ export function Organisations () {
             <Button variant="outlined" onClick={() => saveRuleset(r)}>
               Speichern
             </Button>
-            {r.current && <Typography variant="body2">aktuell</Typography>}
+            {r.current
+              ? <Typography variant="body2">aktuell</Typography>
+              : (
+              <Button onClick={() => makeCurrent(r)}>
+                Als aktuell setzen
+              </Button>
+                )}
           </Stack>
         ))}
       </Box>

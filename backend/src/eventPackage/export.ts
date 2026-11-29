@@ -74,8 +74,12 @@ export async function exportEventPackage (ctx: IApplicationContext, tournamentId
   const records = await ctx.records.listRecords()
   const recordLists: PackageManifest['recordLists'] = []
   const usedNames = new Set<string>()
+  // only the records of categories the ruleset of the tournament has: a list that belongs to nobody also holds
+  // records of other rulesets
+  const categoryNames = new Set(((await ctx.judging.listCategories(ruleset?.id ?? null)) ?? []).map(c => c.categoryName))
   for (const list of lists) {
-    const ofList = records.filter(r => r.recordListId === list.id)
+    const ofList = records.filter(r => r.recordListId === list.id && r.categoryName !== undefined && categoryNames.has(r.categoryName))
+    if (!ofList.length) continue
     let file = `records/${pathName(list.recordListName)}.csv`
     for (let n = 2; usedNames.has(file); n++) file = `records/${pathName(list.recordListName)} ${n}.csv`
     usedNames.add(file)

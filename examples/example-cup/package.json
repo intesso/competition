@@ -1,0 +1,38 @@
+{
+  "format": "competition-event-package",
+  "formatVersion": 1,
+  "exportedAt": "2026-11-29T00:00:00.000Z",
+  "tournament": {
+    "tournamentName": "Example Cup 2027",
+    "competition": "example",
+    "tournamentStartTime": "2027-01-16T08:00:00.000Z",
+    "tournamentEndTime": "2027-01-16T17:00:00.000Z"
+  },
+  "organiser": {
+    "organisationName": "Example Federation",
+    "organisationKind": "federation"
+  },
+  "host": {
+    "organisationName": "Example Club One",
+    "organisationKind": "club"
+  },
+  "ruleset": {
+    "rulesetName": "Example Rules",
+    "rulesetVersion": "2027"
+  },
+  "recordLists": [
+    {
+      "file": "records/Example Cup records.csv",
+      "recordListName": "Example Cup records",
+      "recordLabel": "Cup-Rekord",
+      "records": 2
+    }
+  ],
+  "music": [],
+  "contents": {
+    "performances": 16,
+    "rawPoints": 0,
+    "categoriesWithRanks": 0,
+    "soundFiles": 0
+  }
+}

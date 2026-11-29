@@ -1,3 +1,4 @@
+import { RulesetTestResult } from './rulesetTests'
 import { ReportDefinitions, ReportDefinitionsChange } from './reportDefinitions'
 import { DefinitionsPreview } from './definitions'
 import { IGetApplicationContext } from '../../applicationContext'
@@ -54,6 +55,15 @@ export type WeightedCombination = {
   }[]
 };
 
+export interface RulesetTestRun {
+  // what is wrong with the file; the tests that could be read are run anyway
+  errors: string[]
+  results: RulesetTestResult[]
+  passed: number
+  failed: number
+  unchecked: number
+}
+
 export interface ReportDefinitionsPreview {
   // why the file cannot be stored; empty: it can
   errors: string[]
@@ -75,6 +85,8 @@ export interface RulesetInput {
   rulesetName?: string
   rulesetVersion?: string
   organiserId?: string | null
+  // true: new tournaments are judged by this ruleset from now on
+  current?: boolean
 }
 
 // Interfaces (Ports)
@@ -96,6 +108,9 @@ export interface IJudgingRuleContext extends IGetApplicationContext {
   previewDefinitions: (rulesetId: string, texts: string[]) => Promise<DefinitionsPreview | null>
   applyDefinitions: (rulesetId: string, texts: string[]) => Promise<{ applied: boolean, preview: DefinitionsPreview } | null>
   exportDefinitions: (rulesetId: string, file: string) => Promise<{ fileName: string, csv: string } | null>
+  // tests of a ruleset per category (see rulesetTests.ts): the text of a JSON or csv file with test cases
+  runRulesetTests: (rulesetId: string, text: string) => Promise<RulesetTestRun | null>
+  getRulesetTestTemplate: (rulesetId: string) => Promise<string | null>
   // the report definitions of a ruleset (see reportDefinitions.ts); rulesetId null: the ones built into the program
   getReportDefinitions: (rulesetId: string | null) => Promise<ReportDefinitions>
   getReportDefinitionsInfo: (rulesetId: string) => Promise<{ stored: boolean, definitions: ReportDefinitions } | null>

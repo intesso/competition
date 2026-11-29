@@ -19,3 +19,6 @@ backend/src/lib/db-migrations/dummy-data/Tournament*
 !backend/src/lib/db-migrations/dummy-data/Tournament_SingleTest.*
 !backend/src/lib/db-migrations/dummy-data/Tournament_TeamTest.*
 backend/src/lib/db-migrations/master-data/CompetitionRecord.csv
+
+# event packages hold names of persons; the example package is built from its folder (npm run example:package)
+*.competition.zip

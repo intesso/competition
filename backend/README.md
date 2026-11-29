@@ -31,6 +31,10 @@ npm run generate:dbddl
 npm run db:update
 # creates a new version of the ruleset (new season) with ids of its own, see DATA_MANAGEMENT.md
 npm run ruleset:new-version -- <version>
+# packs the folder of an event package into the zip file that is read under /admin/package
+npm run package:zip -- <folder> [<zip file>]
+# the same for the example event in ../examples/example-cup
+npm run example:package
 # creates typescript types generated from db schema
 npm run generate:dbtypes
 # inserts test data (postman collection)

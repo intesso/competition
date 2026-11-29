@@ -1,0 +1,5 @@
+id,judgingRuleId,judgingRuleName,competition,group,level,type,discipline,categoryName,durationSeconds,sectionSeconds,soundFile,soundStartSeconds,rankingDirection,resultUnit,attributes
+e0000003-0000-4000-8000-000000000001,e0000001-0000-4000-8000-000000000001,exampleSpeed,example,u15,all,speed,30s,example-u15-speed-30s,30,,,,desc,jumps,"{""ageClass"": ""u15""}"
+e0000003-0000-4000-8000-000000000002,e0000001-0000-4000-8000-000000000002,exampleFreestyle,example,u15,all,freestyle,single,example-u15-freestyle-single,75,,,,desc,points,"{""ageClass"": ""u15""}"
+e0000003-0000-4000-8000-000000000003,e0000001-0000-4000-8000-000000000001,exampleSpeed,example,open,all,speed,30s,example-open-speed-30s,30,,,,desc,jumps,"{""ageClass"": ""open""}"
+e0000003-0000-4000-8000-000000000004,e0000001-0000-4000-8000-000000000002,exampleFreestyle,example,open,all,freestyle,single,example-open-freestyle-single,75,,,,desc,points,"{""ageClass"": ""open""}"

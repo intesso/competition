@@ -18,6 +18,7 @@ export const pages = {
   '/admin/tournament-plan': 'Turnier Plan',
   '/admin/plan': 'Turnier Plan verwalten',
   '/admin/ruleset': 'Regelwerk verwalten',
+  '/admin/package': 'Wettkampf-Paket einlesen',
   '/admin/select-raw-point': 'Wertung Auswählen',
 
   '/admin/latest-points': 'Neuste Punkte',

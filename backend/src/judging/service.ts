@@ -5,10 +5,11 @@ import { criteriaRuleFields, withSubCriteriaRules } from '../calculation/rules'
 import { Id, isNotNull, newRecordAttributes } from '../lib/common'
 import { Category as CategoryDAO } from '../lib/db/__generated__'
 import { DefinitionsPreview, exportDefinitionFile, previewOrApplyDefinitions } from './definitions'
+import { summariseTestRun, TestDefinitions, testTemplateCsv } from './rulesetTests'
 import { builtInReportDefinitions, compareReportDefinitions, findStoredReportDefinitions, ReportDefinitions, storeReportDefinitions, validateReportDefinitions } from './reportDefinitions'
 import { DEFINITION_FILES, DefinitionFile } from '../lib/db-tools/update-db'
-import { IJudgingRuleContext, Criteria, RawPoint, JudgingRule, Category, Combination, ReportDefinitionsPreview, RulesetInfo, RulesetInput, WeightedCategory } from './interfaces'
-import { listCategories, getCategoryByCategoryName, getCategoryById, findCriteriaByCategoryId, findJudgingRuleByCategoryId, findJudgingRuleById, findRawPoints, getCriteriaById, insertCategory, insertCategoryCombination, insertCombination, insertCriteria, insertJudgingRule, insertOrUpdateRawPoint, listCriteria, listCombinations, listCategoryCombinations, getCriteriaByCategoryIdAndName, deleteRawPointsForPerformance, deleteRawPoint, getRawPointById, backupRawPoint, getRawPoint, getCurrentRuleset, listRulesets, updateRuleset } from './repository'
+import { IJudgingRuleContext, Criteria, RawPoint, JudgingRule, Category, Combination, ReportDefinitionsPreview, RulesetInfo, RulesetInput, RulesetTestRun, WeightedCategory } from './interfaces'
+import { listCategories, getCategoryByCategoryName, getCategoryById, findCriteriaByCategoryId, findJudgingRuleByCategoryId, findJudgingRuleById, findRawPoints, getCriteriaById, insertCategory, insertCategoryCombination, insertCombination, insertCriteria, insertJudgingRule, insertOrUpdateRawPoint, listCriteria, listCombinations, listCategoryCombinations, getCriteriaByCategoryIdAndName, deleteRawPointsForPerformance, deleteRawPoint, getRawPointById, backupRawPoint, getRawPoint, getCurrentRuleset, listRulesets, setCurrentRuleset, updateRuleset } from './repository'
 
 let _categoriesLookup: {[key: string]: (Category & Id)} | null = null
 let _criteriaLookup: {[key: string]: (Criteria & Id)} | null = null
@@ -63,7 +64,9 @@ export class JudgingRuleService implements IJudgingRuleContext {
       if (input.organiserId !== null && !(await this.getApplicationContext().people.getOrganisationById(input.organiserId))) throw new Error('unknown organisation')
       change.organiserId = input.organiserId
     }
-    await updateRuleset(id, change)
+    const { current, ...values } = { ...change, current: input.current }
+    await updateRuleset(id, values)
+    if (current === true) await setCurrentRuleset(id)
     return (await this.listRulesets()).find(r => r.id === id) ?? null
   }
 
@@ -71,6 +74,27 @@ export class JudgingRuleService implements IJudgingRuleContext {
     _categoriesLookup = null
     _criteriaLookup = null
     _reportDefinitions.clear()
+  }
+
+  // ---------- tests of a ruleset per category (see rulesetTests.ts) ----------
+
+  private async getTestDefinitions (rulesetId: string): Promise<TestDefinitions | null> {
+    if (!(await listRulesets()).some(r => r.id === rulesetId)) return null
+    const categories = (await listCategories()).filter(c => c.rulesetId === rulesetId)
+    const judgingRuleIds = new Set(categories.map(c => c.judgingRuleId))
+    const criteria = (await listCriteria()).filter(c => judgingRuleIds.has(c.judgingRuleId))
+    return { categories, criteria }
+  }
+
+  async runRulesetTests (rulesetId: string, text: string): Promise<RulesetTestRun | null> {
+    const definitions = await this.getTestDefinitions(rulesetId)
+    if (!definitions) return null
+    return summariseTestRun(definitions, text)
+  }
+
+  async getRulesetTestTemplate (rulesetId: string): Promise<string | null> {
+    const definitions = await this.getTestDefinitions(rulesetId)
+    return definitions ? testTemplateCsv(definitions) : null
   }
 
   // ---------- report definitions (see reportDefinitions.ts) ----------

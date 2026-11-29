@@ -13,6 +13,8 @@
     "db:update": "ts-node --transpile-only src/lib/db-tools/update-db.ts",
     "db:records": "ts-node --transpile-only src/lib/db-tools/competition-records.ts",
     "ruleset:new-version": "ts-node --transpile-only src/lib/db-tools/ruleset-new-version.ts",
+    "package:zip": "ts-node --transpile-only src/eventPackage/zip-folder.ts",
+    "example:package": "ts-node --transpile-only src/eventPackage/zip-folder.ts ../examples/example-cup",
     "generate:dbtypes": "npx @databases/pg-schema-cli --database postgres://competition:comp1234@localhost:5432/competition --directory src/lib/db/__generated__",
     "start": "concurrently 'npm:start:*'",
     "start:server": "ts-node server.ts",

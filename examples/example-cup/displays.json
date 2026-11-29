@@ -1,0 +1,16 @@
+{
+  "displays": [
+    {
+      "displayKey": "1",
+      "displayName": "Hall",
+      "locations": [
+        "F1",
+        "F2"
+      ]
+    }
+  ],
+  "screens": {
+    "exampleSpeed": "speed",
+    "exampleFreestyle": "total"
+  }
+}

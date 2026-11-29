@@ -24,6 +24,35 @@ export interface Club extends Address {
   associationId?: string
 }
 
+// ---------- reading an event package ----------
+export interface PackageImportOptions {
+  confirmJudgements: boolean
+  restoreRawPoints: boolean
+  restoreSound: boolean
+}
+
+// what an event package changes (or changed)
+export interface PackageImportPreview {
+  errors: string[]
+  warnings: string[]
+  tournament: { tournamentName: string, exists: boolean } | null
+  ruleset: { rulesetName: string, rulesetVersion: string, exists: boolean } | null
+  definitions: DefinitionsPreview | null
+  reportDefinitions: { part: string, added: string[], removed: string[], changed: string[] }[]
+  tests: RulesetTestRun | null
+  plan: PlanPreview | null
+  records: { recordListName: string, exists: boolean, added: number, changed: number, unchanged: number }[]
+  displays: { displays: number, screens: number }
+  rawPoints: { inPackage: number, restored: number }
+  sound: { inPackage: number, restored: number }
+}
+
+export interface PackageImportResult {
+  applied: boolean
+  needsConfirmation: boolean
+  preview: PackageImportPreview
+}
+
 // ---------- managing the plan of a tournament ----------
 export interface PlanJudge {
   // the judge device (J1, J2 …)
@@ -81,6 +110,24 @@ export interface PlanResult {
   applied: boolean
   needsConfirmation: boolean
   preview: PlanPreview
+}
+
+// Tests of a ruleset per category and discipline: what the judges enter and what has to come out.
+export interface RulesetTestResult {
+  name: string
+  categoryName: string
+  // unchecked: the test expects nothing, it only shows what comes out
+  outcome: 'passed' | 'failed' | 'unchecked'
+  problems: string[]
+  actual: { categoryPoint: number | null, criteria: { [criteriaName: string]: number | null } }
+}
+
+export interface RulesetTestRun {
+  errors: string[]
+  results: RulesetTestResult[]
+  passed: number
+  failed: number
+  unchecked: number
 }
 
 // The report definitions of a ruleset: names, titles and orders of the rankings (see lib/reportDefinitions.ts).

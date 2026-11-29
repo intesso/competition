@@ -1,0 +1,3 @@
+id,categoryName,recordName,recordGroup,recordCondition,recordValue,recordUnit,teamName,clubName,athletes,eventName
+e0000005-0000-4000-8000-000000000001,example-u15-speed-30s,Speed 30 s,U15,,88,jumps,Ida Example,Example Club Three,Ida Example,Example Cup 2025
+e0000005-0000-4000-8000-000000000002,example-open-speed-30s,Speed 30 s,Open,,104,jumps,Jo Example,Example Club One,Jo Example,Example Cup 2026
