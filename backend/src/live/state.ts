@@ -218,7 +218,16 @@ export function buildSlotView (
       criteria: calculation.criteria
     }
   })
-  return { tournamentId: slot.tournamentId, slotNumber: slot.slotNumber, run: null, judges, performances }
+  return {
+    tournamentId: slot.tournamentId,
+    slotNumber: slot.slotNumber,
+    run: null,
+    sound: { desks: 0, playback: null, command: null },
+    celebration: null,
+    celebrated: [],
+    judges,
+    performances
+  }
 }
 
 // ---------- public displays ----------

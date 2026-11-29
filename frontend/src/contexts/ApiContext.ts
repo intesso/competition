@@ -12,7 +12,9 @@ import {
   LiveDisplayConfig,
   LiveJudgeInput,
   LiveCelebration,
+  LivePlayback,
   LiveRun,
+  LiveSoundCommand,
   LiveScreenSetting,
   Location,
   NewCompetitionRecord,
@@ -22,6 +24,7 @@ import {
   RawPoint,
   ReportFormat,
   SlotSound,
+  SoundLibrary,
   TorunamentAthlete,
   TorunamentJudge,
   Tournament,
@@ -107,6 +110,13 @@ export interface Api {
   getRecordJingle: () => Promise<{ file: string | null }>
   uploadRecordJingle: (file: File) => Promise<{ file: string }>
   removeRecordJingle: () => Promise<boolean>
+  // jingle board: the jingles of the event and the other sound files of the sounds folder
+  getSoundLibrary: () => Promise<SoundLibrary>
+  uploadJingle: (file: File) => Promise<{ file: string }>
+  removeJingle: (file: string) => Promise<boolean>
+  // a device tells what it plays (null: nothing any more) / sends a command to the sound desks
+  reportPlayback: (tournamentId: string, device: string, playback: Omit<LivePlayback, 'device' | 'reportedAt'> | null) => Promise<{ ok: boolean }>
+  sendSoundCommand: (tournamentId: string, command: Omit<LiveSoundCommand, 'id' | 'at'>) => Promise<{ command: LiveSoundCommand, desks: number }>
   startRun: (tournamentId: string, trackPositionSeconds: number) => Promise<{ run: LiveRun | null, serverTime: number }>
   stopRun: (tournamentId: string) => Promise<{ stopped: boolean, serverTime: number }>
   celebrateRecord: (tournamentId: string, recordKey: string) => Promise<{ celebration: LiveCelebration | null, serverTime: number }>
@@ -774,6 +784,59 @@ export function provideApiContext (): Api {
     ).data as { file: string }
   }
 
+  async function getSoundLibrary () {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/sounds/library`,
+        method: 'GET'
+      })
+    ).data as SoundLibrary
+  }
+
+  async function uploadJingle (file: File) {
+    return (
+      await axios({
+        headers: { 'Content-Type': 'application/octet-stream' },
+        url: `${serverBaseUrl}/api/sounds/jingles?name=${encodeURIComponent(file.name)}`,
+        method: 'PUT',
+        data: file
+      })
+    ).data as { file: string }
+  }
+
+  async function removeJingle (file: string) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/sounds/jingles?path=${encodeURIComponent(file)}`,
+        method: 'DELETE'
+      })
+    ).data as boolean
+  }
+
+  async function reportPlayback (tournamentId: string, device: string, playback: Omit<LivePlayback, 'device' | 'reportedAt'> | null) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/live/${tournamentId}/playback`,
+        method: 'POST',
+        data: { device, playback }
+      })
+    ).data as { ok: boolean }
+  }
+
+  async function sendSoundCommand (tournamentId: string, command: Omit<LiveSoundCommand, 'id' | 'at'>) {
+    return (
+      await axios({
+        headers,
+        url: `${serverBaseUrl}/api/live/${tournamentId}/sound`,
+        method: 'POST',
+        data: command
+      })
+    ).data as { command: LiveSoundCommand, desks: number }
+  }
+
   async function removeRecordJingle () {
     return (
       await axios({
@@ -895,6 +958,11 @@ export function provideApiContext (): Api {
     getRecordJingle,
     uploadRecordJingle,
     removeRecordJingle,
+    getSoundLibrary,
+    uploadJingle,
+    removeJingle,
+    reportPlayback,
+    sendSoundCommand,
     startRun,
     stopRun,
     celebrateRecord,

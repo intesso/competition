@@ -5,21 +5,24 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { useSnackbar } from 'notistack'
 import { useLocalStorage } from 'usehooks-ts'
 import { ApiContext } from '../../contexts/ApiContext'
-import { PerformanceMusic, Tournament } from '../../contexts/ApiContextInterface'
+import { PerformanceMusic, SoundFile, Tournament } from '../../contexts/ApiContextInterface'
 import { musicName } from '../../components/SlotSoundPanel'
 import { playJingle, stopJingle } from '../../lib/celebration'
 import { compareNatural, parseError } from '../../lib/common'
 import { getCategoryTitle } from '../../lib/reportUtils'
 
 const JINGLE = 'jingle'
+const JINGLES = 'jingles'
 
 // The sound the event brings along:
 //   - the jingle of a new record: the built-in fanfare, or a sound file of the event in its place
+//   - the jingles of the jingle board (walk-in, fanfare, anthem …), played from the dashboard or the sound desk
 //   - the music the teams hand in for freestyle and show: one file per performance, in the order of the tournament
 //     plan. The tournament queue dashboard plays it when the slot is on. Disciplines with a track of their own
 //     (speed, compulsory) are not listed.
 export function Music () {
-  const { listTournaments, listMusic, uploadMusic, removeMusic, getSoundUrl, getRecordJingle, uploadRecordJingle, removeRecordJingle } = useContext(ApiContext)
+  const { listTournaments, listMusic, uploadMusic, removeMusic, getSoundUrl, getRecordJingle, uploadRecordJingle, removeRecordJingle, getSoundLibrary, uploadJingle: uploadBoardJingle, removeJingle } =
+    useContext(ApiContext)
   const { enqueueSnackbar } = useSnackbar()
   const audio = useRef<HTMLAudioElement>(null)
   const [tournaments, setTournaments] = useState([] as Tournament[])
@@ -29,6 +32,42 @@ export function Music () {
   const [playing, setPlaying] = useState('')
   // the sound file of the event for the record jingle, null: the built-in fanfare
   const [jingle, setJingle] = useState(null as string | null)
+
+  // the jingles of the jingle board
+  const [jingles, setJingles] = useState([] as SoundFile[])
+
+  async function loadJingles () {
+    try {
+      setJingles((await getSoundLibrary()).jingles)
+    } catch (err) {
+      enqueueSnackbar(parseError(err), { variant: 'error' })
+    }
+  }
+
+  async function addJingles (files: FileList | null) {
+    if (!files || files.length === 0) return
+    setBusy(JINGLES)
+    for (const file of Array.from(files)) {
+      try {
+        await uploadBoardJingle(file)
+      } catch (err) {
+        enqueueSnackbar(`${file.name}: ${parseError(err)}`, { variant: 'error' })
+      }
+    }
+    await loadJingles()
+    setBusy('')
+  }
+
+  async function deleteJingle (sound: SoundFile) {
+    if (!window.confirm(`Jingle «${sound.name}» entfernen?`)) return
+    if (playing === sound.file) stop()
+    try {
+      await removeJingle(sound.file)
+      await loadJingles()
+    } catch (err) {
+      enqueueSnackbar(parseError(err), { variant: 'error' })
+    }
+  }
 
   async function loadJingle () {
     try {
@@ -40,6 +79,7 @@ export function Music () {
 
   useEffect(() => {
     loadJingle()
+    loadJingles()
     return () => stopJingle()
   }, [])
 
@@ -127,14 +167,15 @@ export function Music () {
     }
   }
 
-  async function play (item: PerformanceMusic) {
+  // key: what the Stopp button belongs to
+  async function listen (key: string, file: string | null) {
     const player = audio.current
-    if (!player || !item.file) return
+    if (!player || !file) return
     stopJingle()
     try {
-      player.src = getSoundUrl(item.file)
+      player.src = getSoundUrl(file)
       await player.play()
-      setPlaying(item.performanceId)
+      setPlaying(key)
     } catch (err) {
       setPlaying('')
       enqueueSnackbar(`Ton konnte nicht abgespielt werden: ${parseError(err)}`, { variant: 'error' })
@@ -200,6 +241,53 @@ export function Music () {
         </Stack>
       </Box>
 
+      <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" gap={1} sx={{ marginTop: '26px', marginBottom: '8px' }}>
+        <Typography variant={'h5'}>Jingles</Typography>
+        <Button component="label" variant="contained" disabled={busy === JINGLES}>
+          {busy === JINGLES ? 'Lädt hoch …' : 'Jingles hinzufügen'}
+          <input
+            type="file"
+            hidden
+            multiple
+            accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac"
+            onChange={(e) => {
+              addJingles(e.target.files)
+              e.target.value = ''
+            }}
+          />
+        </Button>
+      </Stack>
+      <Typography variant="body2" color="text.secondary" sx={{ marginBottom: '8px' }}>
+        Töne rund um den Wettkampf (Einmarsch, Fanfare, Hymne …). Sie erscheinen als Knöpfe im Turnier Queue Dashboard und am
+        Ton-Pult. Die übrigen Dateien des Ton-Ordners sind dort ebenfalls abspielbar.
+      </Typography>
+      {jingles.length === 0 && (
+        <Typography color="text.secondary" sx={{ marginBottom: '8px' }}>
+          Noch keine Jingles.
+        </Typography>
+      )}
+      {jingles.map((sound) => (
+        <Box key={sound.file} sx={box}>
+          <Stack direction="row" alignItems="center" gap={2} flexWrap="wrap">
+            <Typography sx={{ flex: 1, minWidth: '240px', fontWeight: 700 }}>{sound.name}</Typography>
+            {playing === sound.file
+              ? (
+              <Button color="error" startIcon={<StopIcon />} onClick={stop}>
+                Stopp
+              </Button>
+                )
+              : (
+              <Button startIcon={<PlayArrowIcon />} onClick={() => listen(sound.file, sound.file)}>
+                Anhören
+              </Button>
+                )}
+            <Button color="error" onClick={() => deleteJingle(sound)}>
+              Entfernen
+            </Button>
+          </Stack>
+        </Box>
+      ))}
+
       <Typography variant={'h5'} sx={{ marginTop: '26px' }}>
         Musik der Teams
       </Typography>
@@ -259,7 +347,7 @@ export function Music () {
                 </Button>
                   )
                 : (
-                <Button startIcon={<PlayArrowIcon />} onClick={() => play(item)}>
+                <Button startIcon={<PlayArrowIcon />} onClick={() => listen(item.performanceId, item.file)}>
                   Anhören
                 </Button>
                   ))}

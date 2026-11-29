@@ -37,6 +37,9 @@ import { sortBy } from 'lodash'
 import { TournamentPlanItems } from '../../components/TournamentPlanItems'
 import { NewRecordsPanel } from '../../components/NewRecordsPanel'
 import { SlotSoundPanel } from '../../components/SlotSoundPanel'
+import { SoundDeckProvider } from '../../components/SoundDeck'
+import { JingleBoard } from '../../components/JingleBoard'
+import { deviceId } from '../../lib/deviceId'
 import { JudgeState, judgeStateColors, judgeStateLabels } from '../../lib/judgeState'
 import { Link, useSearchParams } from 'react-router-dom'
 
@@ -64,6 +67,10 @@ export function TournamentQueueDashboard () {
   const [live, setLive] = useState(null as LiveSlotView | null)
   // how far the clock of the server is ahead of the clock of this device (ms), for the countdown of a run
   const [serverOffset, setServerOffset] = useState(0)
+  // counts how often the connection to the server was opened (the sound that plays here is told again)
+  const [connection, setConnection] = useState(0)
+  // a sound desk is connected, but the sound is to be played on this device anyway
+  const [soundHere, setSoundHere] = useState(false)
   // leaving the slot was asked for while not every judge has sent: wait for the confirmation
   const [pendingMove, setPendingMove] = useState(null as { slotNumber?: number } | null)
 
@@ -71,7 +78,8 @@ export function TournamentQueueDashboard () {
   useEffect(() => {
     setLive(null)
     if (!tournamentId || typeof EventSource === 'undefined') return
-    const events = new EventSource(`${serverBaseUrl}/api/live/${tournamentId}/events`)
+    const events = new EventSource(`${serverBaseUrl}/api/live/${tournamentId}/events?device=${deviceId}`)
+    events.onopen = () => setConnection((count) => count + 1)
     events.onmessage = (event) => {
       try {
         const view = JSON.parse(event.data) as LiveSlotView
@@ -233,8 +241,18 @@ export function TournamentQueueDashboard () {
     reset: 'Zeige Reset Screen'
   }
 
+  // a sound desk (/admin/sound on another notebook) is switched on: the sound plays there, unless asked otherwise
+  const soundDesk = (live?.sound?.desks ?? 0) > 0
+
   return (
     <Container>
+      <SoundDeckProvider
+        tournamentId={tournamentId}
+        remote={soundDesk && !soundHere}
+        playback={live?.sound?.playback ?? null}
+        serverOffset={serverOffset}
+        connection={connection}
+      >
       <form>
         <Typography variant={'h4'} sx={{ marginTop: '22px', textAlign: 'center' }}>
           Turnier Queue Dashboard
@@ -347,6 +365,18 @@ export function TournamentQueueDashboard () {
             slotNumber={queue.slotNumber}
             run={live && live.slotNumber === queue.slotNumber ? live.run : null}
             serverOffset={serverOffset}
+            note={
+              soundDesk
+                ? (
+                <span style={{ fontSize: '0.9em' }}>
+                  {soundHere ? 'Ton-Pult verbunden, der Ton läuft trotzdem auf diesem Gerät.' : 'Ton-Pult verbunden: der Ton läuft dort.'}
+                  <Button size="small" sx={{ marginLeft: '6px' }} onClick={() => setSoundHere(!soundHere)}>
+                    {soundHere ? 'Am Ton-Pult abspielen' : 'Hier abspielen'}
+                  </Button>
+                </span>
+                  )
+                : undefined
+            }
           />
         )}
 
@@ -430,8 +460,17 @@ export function TournamentQueueDashboard () {
         </Box>
 
         {tournamentId && queue.slotNumber !== undefined && (
-          <NewRecordsPanel tournamentId={tournamentId} slotNumber={queue.slotNumber} all={!!admin} />
+          <NewRecordsPanel
+            tournamentId={tournamentId}
+            slotNumber={queue.slotNumber}
+            all={!!admin}
+            celebration={live?.celebration ?? null}
+            celebrated={live?.celebrated}
+            serverOffset={serverOffset}
+          />
         )}
+
+        {tournamentId && <JingleBoard open={false} />}
 
         <Box component="div" sx={{ ...classes.queueElements, marginBottom: '10px' }}>
           <h2>Nächste</h2>
@@ -478,6 +517,7 @@ export function TournamentQueueDashboard () {
           </Button>
         </DialogActions>
       </Dialog>
+      </SoundDeckProvider>
     </Container>
   )
 }

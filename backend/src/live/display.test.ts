@@ -37,7 +37,7 @@ function performance (locationName: string, points: number | null, options: Part
 }
 
 function slot (performances: LivePerformanceView[]): LiveSlotView {
-  return { tournamentId: 't1', slotNumber: 3, run: null, judges: [], performances }
+  return { tournamentId: 't1', slotNumber: 3, run: null, sound: { desks: 0, playback: null, command: null }, celebration: null, celebrated: [], judges: [], performances }
 }
 
 const twoDisplays: LiveDisplayConfig[] = [

@@ -1,5 +1,6 @@
 import { PerformanceJudge } from '../tournament/interfaces'
 import { LiveScreen } from './screens'
+import { LiveSoundCommand, LiveSoundView } from './sound'
 
 // What a judge device shows for the judgement on its screen:
 //   open     nothing entered yet
@@ -138,6 +139,11 @@ export interface LiveSlotView {
   tournamentId: string
   slotNumber: number | null
   run: LiveRun | null
+  // who plays the sound and what is playing (see sound.ts)
+  sound: LiveSoundView
+  // the record on the public displays right now, and the keys of the records that were shown since the server started
+  celebration: LiveCelebration | null
+  celebrated: string[]
   judges: LiveJudgeView[]
   performances: LivePerformanceView[]
 }
@@ -235,11 +241,15 @@ export interface ILiveContext {
   // show a new record of the tournament (key of NewCompetitionRecord) on all public displays for a while
   celebrate: (tournamentId: string, recordKey: string) => Promise<LiveCelebration | null>
   stopCelebration: (tournamentId: string) => void
+  // sound: a device tells what it plays (null: nothing any more) / sends a command to the sound desks
+  reportPlayback: (tournamentId: string, device: string, playback: unknown) => boolean
+  soundCommand: (tournamentId: string, command: unknown) => { command: LiveSoundCommand | null, desks: number }
   invalidate: (tournamentId?: string) => void
   clear: (tournamentId: string) => void
   // dashboard / display
   getSlotView: (tournamentId: string) => Promise<LiveSlotView | null>
-  subscribe: (tournamentId: string, listener: (view: LiveSlotView) => void) => () => void
+  // client: the device that listens; desk: it is a sound desk and plays the commands of the others
+  subscribe: (tournamentId: string, listener: (view: LiveSlotView) => void, client?: { device: string, desk: boolean }) => () => void
   // public displays
   listDisplays: (tournamentId: string) => Promise<LiveDisplayConfig[]>
   saveDisplays: (tournamentId: string, displays: LiveDisplayConfig[]) => Promise<LiveDisplayConfig[]>

@@ -22,6 +22,7 @@ import {
 } from './interfaces'
 import { PaceTracker } from './pace'
 import { allowedScreens, defaultScreen, LIVE_SCREENS, resolveScreen } from './screens'
+import { SoundState } from './sound'
 import {
   buildDisplayView,
   buildSlotView,
@@ -102,6 +103,8 @@ export class LiveService implements ILiveContext {
   private displays = new Map<string, Promise<LiveDisplayConfig[]>>() // tournamentId -> display setup
   private runs = new Map<string, LiveRun>() // tournamentId|slotNumber -> timed run
   private celebrations = new Map<string, LiveCelebration>() // tournamentId -> record on the displays
+  private celebrated = new Map<string, Set<string>>() // tournamentId -> keys of the records that were shown
+  private sound = new SoundState()
   private screens = new Map<string, Promise<{ [judgingRuleId: string]: string }>>() // tournamentId -> screen per judging rule
   private lastSeen = new Map<string, Map<string, number>>() // tournamentId -> judgeId -> time
   private connectionCheck: ReturnType<typeof setInterval> | undefined
@@ -204,6 +207,9 @@ export class LiveService implements ILiveContext {
     const records = await this.getApplicationContext().records.listNewRecords(tournamentId)
     const record = records.find(r => r.key === recordKey)
     if (!record) return null
+    const shown = this.celebrated.get(tournamentId) ?? new Set<string>()
+    shown.add(record.key)
+    this.celebrated.set(tournamentId, shown)
     return this.showCelebration(tournamentId, {
       id: `${record.key}|${now}`,
       until: now + CELEBRATION_MS,
@@ -235,6 +241,20 @@ export class LiveService implements ILiveContext {
     if (this.celebrations.delete(tournamentId)) this.scheduleBroadcast(tournamentId)
   }
 
+  // ---------- sound ----------
+
+  reportPlayback (tournamentId: string, device: string, playback: unknown) {
+    const accepted = this.sound.report(tournamentId, device, playback, Date.now())
+    if (accepted) this.scheduleBroadcast(tournamentId)
+    return accepted
+  }
+
+  soundCommand (tournamentId: string, input: unknown) {
+    const command = this.sound.command(tournamentId, input, Date.now())
+    if (command) this.scheduleBroadcast(tournamentId)
+    return { command, desks: this.sound.desks(tournamentId) }
+  }
+
   async stopRun (tournamentId: string) {
     const { slot } = await this.loadSlot(tournamentId)
     const key = this.runKey(tournamentId, slot.slotNumber)
@@ -258,6 +278,8 @@ export class LiveService implements ILiveContext {
   // (devices that still hold inputs report them again with their next queue poll)
   clear (tournamentId: string) {
     this.devices.delete(tournamentId)
+    this.celebrated.delete(tournamentId)
+    this.sound.clear(tournamentId)
     this.pace.clear(`${tournamentId}|`)
     for (const key of [...this.runs.keys()]) {
       if (key.startsWith(`${tournamentId}|`)) this.runs.delete(key)
@@ -282,11 +304,24 @@ export class LiveService implements ILiveContext {
       return calculation
     }, (judgeId) => isConnected(lastSeen?.get(judgeId), now))
     view.run = this.runs.get(this.runKey(tournamentId, slot.slotNumber)) ?? null
+    view.sound = this.sound.view(tournamentId, now)
+    const celebration = this.celebrations.get(tournamentId)
+    view.celebration = celebration && celebration.until > now ? celebration : null
+    view.celebrated = [...(this.celebrated.get(tournamentId) ?? [])]
     return view
   }
 
-  subscribe (tournamentId: string, listener: (view: LiveSlotView) => void) {
-    return this.addSubscriber(tournamentId, { build: () => this.getSlotView(tournamentId), send: listener })
+  subscribe (tournamentId: string, listener: (view: LiveSlotView) => void, client?: { device: string, desk: boolean }) {
+    const unsubscribe = this.addSubscriber(tournamentId, { build: () => this.getSlotView(tournamentId), send: listener })
+    if (!client || !client.device) return unsubscribe
+    // the others see a sound desk come and go
+    const disconnect = this.sound.connect(tournamentId, client.device, client.desk)
+    this.scheduleBroadcast(tournamentId)
+    return () => {
+      unsubscribe()
+      disconnect()
+      this.scheduleBroadcast(tournamentId)
+    }
   }
 
   // ---------- public displays ----------
