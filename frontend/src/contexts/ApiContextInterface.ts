@@ -24,6 +24,16 @@ export interface Club extends Address {
   associationId?: string
 }
 
+// One version of the judging rules, criteria, categories and combinations of an organiser.
+// `current` marks the one new tournaments are judged by.
+export interface Ruleset {
+  id: string
+  organiserId: string | null
+  rulesetName: string
+  rulesetVersion: string
+  current?: boolean
+}
+
 // A club, a federation or another body that organises competitions.
 export type OrganisationKind = 'club' | 'federation' | 'other'
 export interface Organisation {
@@ -38,6 +48,8 @@ export interface Tournament extends Address {
   // the organisation the tournament, its rules and its records belong to, and the one that carries it out
   organiserId?: string | null
   hostId?: string | null
+  // the version of the ruleset the tournament is judged by
+  rulesetId?: string | null
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   tournamentCoordinates?: any
   competition?: string

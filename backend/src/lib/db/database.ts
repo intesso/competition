@@ -72,7 +72,8 @@ const {
   CategoryRank,
   CombinationRank,
   CompetitionRecord,
-  RecordList
+  RecordList,
+  Ruleset
 } = tables<DatabaseSchema>({
   databaseSchema: require('../../lib/db/__generated__/schema.json')
 })
@@ -101,7 +102,8 @@ export {
   CategoryRank,
   CombinationRank,
   CompetitionRecord,
-  RecordList
+  RecordList,
+  Ruleset
 }
 
 // Utility functions

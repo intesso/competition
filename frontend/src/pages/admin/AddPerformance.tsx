@@ -31,9 +31,6 @@ export function AddPerformance () {
       const t = await listTournaments()
       setTournaments(t)
 
-      const l = await listCategories()
-      setCategories(l)
-
       const c = await listClubs()
       setClubs(c)
     }
@@ -42,6 +39,8 @@ export function AddPerformance () {
 
   useEffect(() => {
     const fetchData = async () => {
+      // the categories of the ruleset the tournament is judged by
+      setCategories(await listCategories(tournaments.find((t) => t.id === tournamentId)?.rulesetId))
       if (tournamentId) {
         const l = await listLocations(tournamentId)
         setLocations(l)

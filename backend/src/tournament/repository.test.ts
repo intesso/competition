@@ -30,6 +30,7 @@ test('should insert/find tournament', async () => {
       addressId: null,
       organiserId: null,
       hostId: null,
+      rulesetId: null,
       logo: null,
       competition: null,
       createdBy: null,

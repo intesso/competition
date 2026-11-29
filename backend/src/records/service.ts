@@ -12,8 +12,9 @@ import {
   updateRecordList
 } from './repository'
 
-// a record group (e.g. "U15") of a category within one list
-const groupKey = (r: { recordListId: string | null, categoryId: string, recordGroup: string }) => `${r.recordListId ?? ''}|${r.categoryId}|${r.recordGroup}`
+// A record group (e.g. "U15") of a category within one list. The category is told by its name: a new version of
+// the ruleset has categories with ids of its own, the records of the category go on.
+const groupKey = (r: { recordListId: string | null, categoryName?: string, categoryId: string, recordGroup: string }) => `${r.recordListId ?? ''}|${r.categoryName ?? r.categoryId}|${r.recordGroup}`
 // how a record is called when its list does not say
 export const DEFAULT_RECORD_LABEL = 'Rekord'
 
@@ -26,20 +27,25 @@ export class RecordService implements IRecordContext {
   async listRecords (): Promise<CompetitionRecord[]> {
     const records = (await listCompetitionRecords()) as CompetitionRecord[]
     const lists = Object.fromEntries((await listRecordLists()).map(l => [l.id, l]))
-    const best = new Set(Object.values(groupBy(records, groupKey)).map(rs => maxBy(rs, 'recordValue')?.id))
     const result: CompetitionRecord[] = []
-    for (const r of records) {
-      const category = await this.getApplicationContext().judging.getCategory(r.categoryId)
+    for (const r of await this.withCategoryNames(records)) {
       const list = r.recordListId ? lists[r.recordListId] : undefined
       result.push({
         ...r,
-        categoryName: category?.categoryName,
         recordListName: list?.recordListName ?? '',
-        recordLabel: list?.recordLabel ?? DEFAULT_RECORD_LABEL,
-        current: best.has(r.id)
+        recordLabel: list?.recordLabel ?? DEFAULT_RECORD_LABEL
       })
     }
-    return result
+    const best = new Set(Object.values(groupBy(result, groupKey)).map(rs => maxBy(rs, 'recordValue')?.id))
+    return result.map(r => ({ ...r, current: best.has(r.id) }))
+  }
+
+  private async withCategoryNames (records: CompetitionRecord[]): Promise<CompetitionRecord[]> {
+    const names: { [categoryId: string]: string | undefined } = {}
+    for (const r of records) {
+      if (!(r.categoryId in names)) names[r.categoryId] = (await this.getApplicationContext().judging.getCategory(r.categoryId))?.categoryName
+    }
+    return records.map(r => ({ ...r, categoryName: names[r.categoryId] }))
   }
 
   async listRecordLists (): Promise<RecordList[]> {
@@ -89,8 +95,9 @@ export class RecordService implements IRecordContext {
       const list = r.recordListId ? lists[r.recordListId] : undefined
       return !organiserId || !list || !list.organiserId || list.organiserId === organiserId
     }
-    const records = ((await listCompetitionRecords()) as CompetitionRecord[]).filter(applies)
+    const records = await this.withCategoryNames(((await listCompetitionRecords()) as CompetitionRecord[]).filter(applies))
     const groups = groupBy(records, groupKey)
+    const rulesetId = (tournament as { rulesetId?: string | null }).rulesetId ?? null
 
     const result: NewCompetitionRecord[] = []
     const pointsByCategory: { [categoryId: string]: Awaited<ReturnType<typeof findCategoryPointByCategoryId>> } = {}
@@ -99,10 +106,13 @@ export class RecordService implements IRecordContext {
       // the record before this tournament
       const baseline = maxBy(groupRecords.filter(r => r.tournamentId !== tournamentId), 'recordValue')
       if (!baseline) continue
-      const { categoryId, recordGroup } = baseline
+      const { recordGroup } = baseline
       const recordListId = baseline.recordListId ?? null
       const list = recordListId ? lists[recordListId] : undefined
-      const category = await ctx.judging.getCategory(categoryId)
+      // the category of this name in the ruleset the tournament is judged by
+      const category = baseline.categoryName ? await ctx.judging.getCategoryByName(baseline.categoryName, rulesetId) : await ctx.judging.getCategory(baseline.categoryId)
+      if (!category) continue
+      const categoryId = category.id
       pointsByCategory[categoryId] = pointsByCategory[categoryId] || await findCategoryPointByCategoryId(tournamentId, categoryId)
 
       // in the order they were achieved

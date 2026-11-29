@@ -2,7 +2,7 @@ import Router from 'koa-router'
 import { inputValidation } from '../../api/inputValidation'
 import { applicationContext } from '../../applicationContext'
 import { getBodyParser, respondWith, respondWithError } from '../lib/common'
-import { RawPoint } from './interfaces'
+import { RawPoint, RulesetInput } from './interfaces'
 
 export const judgingController = new Router()
 
@@ -42,10 +42,21 @@ judgingController
     return respondWith(ctx, () => applicationContext.judging.removeRawPoints(ctx.params.performanceId as string))
   })
   .get('/categories', inputValidation.validate, (ctx) => {
+    // rulesetId: the categories of one ruleset (the ruleset of a tournament), else of all
+    const rulesetId = (ctx.query.rulesetId as string) || null
     if (ctx.query.categoryName) {
-      return respondWith(ctx, () => applicationContext.judging.getCategoryByName(ctx.query.categoryName as string))
+      return respondWith(ctx, () => applicationContext.judging.getCategoryByName(ctx.query.categoryName as string, rulesetId))
     }
-    return respondWith(ctx, () => applicationContext.judging.listCategories())
+    return respondWith(ctx, () => applicationContext.judging.listCategories(rulesetId))
+  })
+  // rulesets: the versions of the judging rules, criteria, categories and combinations; `current` marks the one
+  // new tournaments are judged by
+  .get('/rulesets', (ctx) => {
+    return respondWith(ctx, () => applicationContext.judging.listRulesets())
+  })
+  // name, version and organiser of a ruleset: { rulesetName, rulesetVersion, organiserId }
+  .put('/rulesets/:id', (ctx) => {
+    return respondWith(ctx, () => applicationContext.judging.updateRuleset(ctx.params.id as string, ctx.request.body as unknown as RulesetInput))
   })
   .get('/categories/:id', inputValidation.validate, (ctx) => {
     return respondWith(ctx, () => applicationContext.judging.getCategory(ctx.params.id as string))
@@ -72,7 +83,7 @@ judgingController
     )
   })
   .get('/combinations', inputValidation.validate, (ctx) => {
-    return respondWith(ctx, () => applicationContext.judging.listWeightedCombinations())
+    return respondWith(ctx, () => applicationContext.judging.listWeightedCombinations((ctx.query.rulesetId as string) || null))
   })
   .get('/judging-rule/:id', inputValidation.validate, (ctx) => {
     return respondWith(ctx, () => applicationContext.judging.getJudgingRule(ctx.params.id as string))

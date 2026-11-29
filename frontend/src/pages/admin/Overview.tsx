@@ -23,7 +23,7 @@ export const pages = {
   '/admin/category-ranks': 'Kategorie Rangliste',
   '/admin/combination-ranks': 'Kombination Rangliste',
   '/admin/records': 'Rekorde',
-  '/admin/organisations': 'Organisationen, Veranstalter und Host',
+  '/admin/organisations': 'Organisationen, Veranstalter, Host und Regelwerk',
   '/admin/live-displays': 'Live-Anzeigen (Beamer)',
   '/admin/music': 'Musik der Teams und Jingles',
   '/admin/sound': 'Ton-Pult (zweites Notebook)',

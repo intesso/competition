@@ -46,7 +46,7 @@ export async function insertOrUpdateTournament (tournament: Omit<Tournament_Inse
   return await insertTournament(tournament)
 }
 
-export async function updateTournamentOrganisations (id: string, change: { organiserId?: string | null, hostId?: string | null }) {
+export async function updateTournamentOrganisations (id: string, change: { organiserId?: string | null, hostId?: string | null, rulesetId?: string | null }) {
   const [updated] = await Tournament(db).update({ id }, { ...change, updatedAt: new Date() })
   return updated
 }

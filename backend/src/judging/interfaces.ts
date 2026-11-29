@@ -52,14 +52,37 @@ export type WeightedCombination = {
   }[]
 };
 
+// One version of the judging rules, criteria, categories and combinations of an organiser.
+export interface RulesetInfo {
+  id: string
+  organiserId: string | null
+  rulesetName: string
+  rulesetVersion: string
+  // the ruleset new tournaments are judged by
+  current?: boolean
+}
+
+export interface RulesetInput {
+  rulesetName?: string
+  rulesetVersion?: string
+  organiserId?: string | null
+}
+
 // Interfaces (Ports)
 export interface IJudgingRuleContext extends IGetApplicationContext {
   addCategory: (category: Omit<Category, 'id'>) => Promise<Category | null>
-  listCategories: () => Promise<(Category & Id)[] | null>
+  // rulesetId: only the categories of that ruleset (the ruleset of a tournament)
+  listCategories: (rulesetId?: string | null) => Promise<(Category & Id)[] | null>
   listWeightedCombination: (combinationId: string) => Promise<WeightedCombination>
-  listWeightedCombinations: () => Promise<WeightedCombination[]>
+  listWeightedCombinations: (rulesetId?: string | null) => Promise<WeightedCombination[]>
   getCategory: (id: string) => Promise<(Category & Id) | null>
-  getCategoryByName: (categoryName: string) => Promise<(Category & Id) | null>
+  // a name is unique within a ruleset; without one the category of the current ruleset is meant
+  getCategoryByName: (categoryName: string, rulesetId?: string | null) => Promise<(Category & Id) | null>
+  listRulesets: () => Promise<RulesetInfo[]>
+  getCurrentRuleset: () => Promise<RulesetInfo | null>
+  updateRuleset: (id: string, input: RulesetInput) => Promise<RulesetInfo | null>
+  // the definitions were changed in the database: read them again
+  resetDefinitions: () => void
   addCombination: (
     combinationName: string,
     weightedCategories: WeightedCategory[]

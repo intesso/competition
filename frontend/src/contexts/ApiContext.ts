@@ -13,6 +13,7 @@ import {
   Organisation,
   OrganisationKind,
   RecordList,
+  Ruleset,
   LiveJudgeInput,
   LiveCelebration,
   LivePlayback,
@@ -75,7 +76,11 @@ export interface Api {
   removeLocation: (location: Location) => Promise<void>
 
   // judging
-  listCategories: () => Promise<Category[]>
+  // rulesetId: only the categories of that ruleset (the ruleset of a tournament)
+  listCategories: (rulesetId?: string | null) => Promise<Category[]>
+  listRulesets: () => Promise<Ruleset[]>
+  updateRuleset: (id: string, ruleset: { rulesetName?: string, rulesetVersion?: string, organiserId?: string | null }) => Promise<Ruleset | null>
+  setTournamentRuleset: (tournamentId: string, rulesetId: string) => Promise<Tournament | null>
   getCategory: (id: string) => Promise<Category | null>
   listCriteria: (categoryId: string) => Promise<Criteria[]>
   getCriteria: (id: string) => Promise<Criteria | null>
@@ -468,11 +473,11 @@ export function provideApiContext (): Api {
     ).data as Category | null
   }
 
-  async function listCategories () {
+  async function listCategories (rulesetId?: string | null) {
     return (
       await axios({
         headers,
-        url: `${serverBaseUrl}/api/judging/categories`,
+        url: `${serverBaseUrl}/api/judging/categories${rulesetId ? `?rulesetId=${rulesetId}` : ''}`,
         method: 'GET'
       })
     ).data as Category[]
@@ -668,6 +673,18 @@ export function provideApiContext (): Api {
 
   async function updateRecordList (id: string, recordList: { recordListName?: string, recordLabel?: string, organiserId?: string | null }) {
     return (await axios({ headers, url: `${serverBaseUrl}/api/records/lists/${id}`, method: 'PUT', data: recordList })).data as RecordList | null
+  }
+
+  async function listRulesets () {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/judging/rulesets`, method: 'GET' })).data as Ruleset[]
+  }
+
+  async function updateRuleset (id: string, ruleset: { rulesetName?: string, rulesetVersion?: string, organiserId?: string | null }) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/judging/rulesets/${id}`, method: 'PUT', data: ruleset })).data as Ruleset | null
+  }
+
+  async function setTournamentRuleset (tournamentId: string, rulesetId: string) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/tournaments/${tournamentId}/ruleset`, method: 'PUT', data: { rulesetId } })).data as Tournament | null
   }
 
   async function listOrganisations () {
@@ -976,6 +993,9 @@ export function provideApiContext (): Api {
     listRecordLists,
     updateRecordList,
     listOrganisations,
+    listRulesets,
+    updateRuleset,
+    setTournamentRuleset,
     addOrganisation,
     setTournamentOrganisations,
     removeRecord,

@@ -124,6 +124,7 @@ export interface ITournamentContext extends IGetApplicationContext {
   getTournamentPlan: (tournamentId: string) => Promise<TournamentPlanDetails[] | null>
   addTournament: (tournament: TournamentAndAddress) => Promise<TournamentAndAddress & Id>
   setTournamentOrganisations: (tournamentId: string, input: { organiserId?: string | null, hostId?: string | null }) => Promise<(Tournament & Id) | null>
+  setTournamentRuleset: (tournamentId: string, rulesetId: string) => Promise<(Tournament & Id) | null>
   getTournament: (id: string) => Promise<(Tournament & Id) | null>
   listTournamentCategories: (tournamentId: string) =>Promise<string[]>
   getTournamentByName: (tournamentName: string) => Promise<(Tournament & Id) | null>

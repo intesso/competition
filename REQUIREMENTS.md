@@ -69,7 +69,7 @@
 - Das System bleibt allgemein: Der Kern (dieses Repository) enthält keine Daten eines bestimmten Veranstalters oder Wettkampfs
 - Die Daten eines Wettkampfs (Regelwerk, Turnierplan, Rekorde, Tests, Ton, Resultate) sind pro Meisterschaft oder Cup zusammengefasst und vom Kern getrennt
 - Für die Kategorien und Disziplinen eines Wettkampfs können Tests aufgesetzt und vor dem Wettkampf durchgeführt werden
-- Ein früherer Wettkampf muss mit dem Regelwerk neu gerechnet werden können, das damals galt
+- Ein früherer Wettkampf muss mit dem Regelwerk neu gerechnet werden können, das damals galt (umgesetzt: Regelwerk mit Versionen)
 - Änderungen an Regelwerk und Turnierplan müssen einfach und sicher sein: Updates über Excel/CSV waren schmerzhaft und wurden möglichst vermieden
 - Personendaten (Athleten, Vereinsverantwortliche, Wertungsrichter) stehen nicht im öffentlichen Repository; online sind sie nur für Berechtigte sichtbar
 

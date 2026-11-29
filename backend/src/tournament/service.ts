@@ -108,9 +108,32 @@ export class TournamentService implements ITournamentContext {
       tournamentStartTime: t.tournamentStartTime,
       tournamentEndTime: t.tournamentEndTime,
       organiserId: await this.checkOrganisation(t.organiserId),
-      hostId: await this.checkOrganisation(t.hostId)
+      hostId: await this.checkOrganisation(t.hostId),
+      rulesetId: await this.checkRuleset(t.rulesetId)
     })
     return { ...t, id: tournament.id }
+  }
+
+  // The ruleset a tournament is judged by. It can only be changed while the tournament has no performances:
+  // they belong to categories of its ruleset.
+  async setTournamentRuleset (tournamentId: string, rulesetId: string): Promise<(Tournament & Id) | null> {
+    const tournament = await getTournamentById(tournamentId)
+    if (!tournament) return null
+    const checked = await this.checkRuleset(rulesetId)
+    if (checked === (tournament as { rulesetId?: string | null }).rulesetId) return tournament
+    if ((await findPerformances({ tournamentId })).length > 0) {
+      throw new Error('the tournament has performances: they belong to categories of its ruleset, so the ruleset cannot be changed any more')
+    }
+    return await updateTournamentOrganisations(tournamentId, { rulesetId: checked })
+  }
+
+  // an unknown ruleset is refused; not given: the current ruleset
+  private async checkRuleset (id: string | null | undefined): Promise<string | null> {
+    const rulesets = await this.getApplicationContext().judging.listRulesets()
+    if (id === null || id === undefined || id === '') return rulesets.find(r => r.current)?.id ?? null
+    const ruleset = rulesets.find(r => r.id === id)
+    if (!ruleset) throw new Error(`unknown ruleset: ${id}`)
+    return ruleset.id
   }
 
   // The organiser owns the tournament, its ruleset and its records; the host carries it out at its venue.
@@ -261,9 +284,13 @@ export class TournamentService implements ITournamentContext {
       tournament = await insertTournament({
         tournamentName,
         tournamentEndTime: new Date(),
-        tournamentStartTime: new Date()
+        tournamentStartTime: new Date(),
+        // a new tournament is judged by the current ruleset
+        rulesetId: (await this.getApplicationContext().judging.getCurrentRuleset())?.id ?? null
       })
     }
+    // the categories of the plan are those of the ruleset the tournament is judged by
+    const rulesetId = (tournament as { rulesetId?: string | null }).rulesetId ?? null
 
     // iterate over grouped performance plan
     const ctx = this.getApplicationContext()
@@ -300,7 +327,7 @@ export class TournamentService implements ITournamentContext {
       })
 
       // category
-      const category = await ctx.judging.getCategoryByName(plan.categoryName)
+      const category = await ctx.judging.getCategoryByName(plan.categoryName, rulesetId)
       if (!category) {
         throw new Error(`no category found with name: ${plan.categoryName}`)
       }

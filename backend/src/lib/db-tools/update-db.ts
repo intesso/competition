@@ -2,7 +2,10 @@
 // Brings an existing database up to date without dropping it:
 //   1. creates the tables and columns that were added after the initial setup (idempotent SQL files)
 //   2. updates the master data from src/lib/db-migrations/master-data/*.csv by id: existing rows are updated,
-//      new rows (e.g. a new category or criteria) are inserted, nothing is deleted
+//      new rows (e.g. a new category or criteria) are inserted, nothing is deleted. The csv files are one version
+//      of a ruleset, named in backend/.env by RULESET_NAME and RULESET_VERSION (default: "Regelwerk", "1").
+//      A new version has ids of its own: `npm run ruleset:new-version -- <version>` creates it and writes the ids
+//      into the csv files.
 //   3. loads the record list of the organiser, if RECORDS_FILE names one (see competition-records.ts)
 //
 //   npm run db:update
@@ -12,12 +15,13 @@ import '../../../dotenv'
 import { readCsv } from '../db/csv-import'
 import { readFileSync } from 'fs'
 import { resolve } from 'path'
+import { v4 as uuidv4 } from 'uuid'
 import { Queryable } from '@databases/pg'
 import { db, sql } from '../db/database'
 import { applyCompetitionRecords } from './competition-records'
 
 const migrations = resolve(__dirname, '../db-migrations')
-const IDEMPOTENT_SQL = ['0004-competition-record.sql', '0005-live-display.sql', '0006-live-screen.sql', '0007-calculation-rules-and-times.sql', '0008-organisations-and-record-lists.sql']
+const IDEMPOTENT_SQL = ['0004-competition-record.sql', '0005-live-display.sql', '0006-live-screen.sql', '0007-calculation-rules-and-times.sql', '0008-organisations-and-record-lists.sql', '0009-ruleset.sql']
 
 type Row = { [column: string]: string }
 
@@ -41,12 +45,60 @@ function oneOf (value: string | null, allowed: string[], where: string) {
   return value
 }
 
-async function updateJudgingRules (q: Queryable) {
+export const DEFAULT_RULESET_NAME = 'Regelwerk'
+export const DEFAULT_RULESET_VERSION = '1'
+
+interface RulesetRow { id: string, rulesetName: string, rulesetVersion: string }
+
+// The version of the ruleset the csv files are. It is created for a database that has no ruleset yet; the
+// definitions and tournaments from before there were rulesets go into it.
+export async function getCsvRuleset (q: Queryable): Promise<RulesetRow> {
+  const rulesetName = (process.env.RULESET_NAME || '').trim() || DEFAULT_RULESET_NAME
+  const rulesetVersion = (process.env.RULESET_VERSION || '').trim() || DEFAULT_RULESET_VERSION
+  const all = (await q.query(sql`SELECT id, "rulesetName", "rulesetVersion" FROM "Ruleset" ORDER BY "createdAt"`)) as RulesetRow[]
+  let ruleset = all.find(r => r.rulesetName === rulesetName && r.rulesetVersion === rulesetVersion)
+  if (!ruleset && all.length === 1 && all[0].rulesetName === DEFAULT_RULESET_NAME && all[0].rulesetVersion === DEFAULT_RULESET_VERSION) {
+    // the ruleset created with the default name gets the configured name
+    await q.query(sql`UPDATE "Ruleset" SET "rulesetName" = ${rulesetName}, "rulesetVersion" = ${rulesetVersion}, "updatedAt" = ${new Date()} WHERE id = ${all[0].id}`)
+    ruleset = { id: all[0].id, rulesetName, rulesetVersion }
+  }
+  if (!ruleset && all.length > 0) {
+    throw new Error(`there is no ruleset "${rulesetName}" version "${rulesetVersion}" (RULESET_NAME, RULESET_VERSION in backend/.env). ` +
+      `Existing: ${all.map(r => `"${r.rulesetName}" version "${r.rulesetVersion}"`).join(', ')}. A new version is created with: npm run ruleset:new-version -- <version>`)
+  }
+  if (!ruleset) {
+    ruleset = { id: uuidv4(), rulesetName, rulesetVersion }
+    await q.query(sql`INSERT INTO "Ruleset" (id, "rulesetName", "rulesetVersion", "createdAt") VALUES (${ruleset.id}, ${rulesetName}, ${rulesetVersion}, ${new Date()})`)
+  }
+  await q.query(sql`UPDATE "JudgingRule" SET "rulesetId" = ${ruleset.id} WHERE "rulesetId" IS NULL`)
+  await q.query(sql`UPDATE "Category" SET "rulesetId" = ${ruleset.id} WHERE "rulesetId" IS NULL`)
+  await q.query(sql`UPDATE "Combination" SET "rulesetId" = ${ruleset.id} WHERE "rulesetId" IS NULL`)
+  await q.query(sql`UPDATE "Tournament" SET "rulesetId" = ${ruleset.id} WHERE "rulesetId" IS NULL`)
+  return ruleset
+}
+
+// The ids of the csv files must not belong to another version: that version would be changed, and with it the
+// tournaments that were judged by it.
+async function checkIds (q: Queryable, ruleset: RulesetRow) {
+  const ids = (file: string, column: string) => [...new Set(readMasterData(file).map(r => r[column] || r.Id).filter(Boolean))]
+  const foreign = [
+    ...(await q.query(sql`SELECT 'JudgingRule.csv' AS file, id FROM "JudgingRule" WHERE id = ANY(${ids('JudgingRule.csv', 'id')}::uuid[]) AND "rulesetId" <> ${ruleset.id}`)),
+    ...(await q.query(sql`SELECT 'Category.csv' AS file, id FROM "Category" WHERE id = ANY(${ids('Category.csv', 'id')}::uuid[]) AND "rulesetId" <> ${ruleset.id}`)),
+    ...(await q.query(sql`SELECT 'Combination.csv' AS file, id FROM "Combination" WHERE id = ANY(${ids('Combination.csv', 'combinationId')}::uuid[]) AND "rulesetId" <> ${ruleset.id}`))
+  ] as { file: string, id: string }[]
+  if (foreign.length) {
+    throw new Error(`${foreign.length} ids of the csv files belong to another version than "${ruleset.rulesetName}" version "${ruleset.rulesetVersion}" ` +
+      `(e.g. ${foreign[0].file} ${foreign[0].id}). Set RULESET_VERSION in backend/.env to the version the csv files are, ` +
+      'or create a new version with ids of its own: npm run ruleset:new-version -- <version>')
+  }
+}
+
+async function updateJudgingRules (q: Queryable, rulesetId: string) {
   const rows = readMasterData('JudgingRule.csv')
   for (const r of rows) {
     await q.query(sql`
-      INSERT INTO "JudgingRule" (id, "judgingRuleName", "judgingRuleDescription", "createdAt")
-      VALUES (${r.id}, ${r.judgingRuleName}, ${text(r.judgingRuleDescription)}, ${new Date()})
+      INSERT INTO "JudgingRule" (id, "judgingRuleName", "judgingRuleDescription", "createdAt", "rulesetId")
+      VALUES (${r.id}, ${r.judgingRuleName}, ${text(r.judgingRuleDescription)}, ${new Date()}, ${rulesetId})
       ON CONFLICT (id) DO UPDATE SET
         "judgingRuleName" = EXCLUDED."judgingRuleName", "judgingRuleDescription" = EXCLUDED."judgingRuleDescription", "updatedAt" = ${new Date()}
     `)
@@ -54,14 +106,14 @@ async function updateJudgingRules (q: Queryable) {
   return rows.length
 }
 
-async function updateCategories (q: Queryable) {
+async function updateCategories (q: Queryable, rulesetId: string) {
   const rows = readMasterData('Category.csv')
   for (const r of rows) {
     await q.query(sql`
       INSERT INTO "Category" (id, "judgingRuleId", "categoryName", "competition", "group", "level", "type", "discipline",
-        "durationSeconds", "sectionSeconds", "soundFile", "soundStartSeconds", "createdAt")
+        "durationSeconds", "sectionSeconds", "soundFile", "soundStartSeconds", "createdAt", "rulesetId")
       VALUES (${r.id}, ${r.judgingRuleId}, ${r.categoryName}, ${r.competition}, ${r.group}, ${r.level}, ${r.type}, ${r.discipline},
-        ${number(r.durationSeconds)}, ${number(r.sectionSeconds)}, ${text(r.soundFile)}, ${number(r.soundStartSeconds)}, ${new Date()})
+        ${number(r.durationSeconds)}, ${number(r.sectionSeconds)}, ${text(r.soundFile)}, ${number(r.soundStartSeconds)}, ${new Date()}, ${rulesetId})
       ON CONFLICT (id) DO UPDATE SET
         "judgingRuleId" = EXCLUDED."judgingRuleId", "categoryName" = EXCLUDED."categoryName", "competition" = EXCLUDED."competition",
         "group" = EXCLUDED."group", "level" = EXCLUDED."level", "type" = EXCLUDED."type", "discipline" = EXCLUDED."discipline",
@@ -118,12 +170,12 @@ async function updateCriteria (q: Queryable) {
   return byCriteria.size
 }
 
-async function updateCombinations (q: Queryable) {
+async function updateCombinations (q: Queryable, rulesetId: string) {
   const rows = readMasterData('Combination.csv')
   const combinations = new Map(rows.map(r => [r.combinationId, r.combinationName]))
   for (const [id, name] of combinations) {
     await q.query(sql`
-      INSERT INTO "Combination" (id, "combinationName", "createdAt") VALUES (${id}, ${name}, ${new Date()})
+      INSERT INTO "Combination" (id, "combinationName", "createdAt", "rulesetId") VALUES (${id}, ${name}, ${new Date()}, ${rulesetId})
       ON CONFLICT (id) DO UPDATE SET "combinationName" = EXCLUDED."combinationName", "updatedAt" = ${new Date()}
     `)
   }
@@ -142,12 +194,17 @@ export async function updateDatabase () {
     await db.query(sql.file(resolve(migrations, file)))
   }
   // everything or nothing: a wrong value in a csv file leaves the master data as it was
-  const counts = await db.tx(async (tx) => ({
-    judgingRules: await updateJudgingRules(tx),
-    categories: await updateCategories(tx),
-    criteria: await updateCriteria(tx),
-    combinations: await updateCombinations(tx)
-  }))
+  const counts = await db.tx(async (tx) => {
+    const ruleset = await getCsvRuleset(tx)
+    await checkIds(tx, ruleset)
+    return {
+      ruleset: `${ruleset.rulesetName} version ${ruleset.rulesetVersion}`,
+      judgingRules: await updateJudgingRules(tx, ruleset.id),
+      categories: await updateCategories(tx, ruleset.id),
+      criteria: await updateCriteria(tx),
+      combinations: await updateCombinations(tx, ruleset.id)
+    }
+  })
   console.log('master data updated:', counts)
   await applyCompetitionRecords()
 }

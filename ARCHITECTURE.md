@@ -25,7 +25,7 @@ The colors are the contexts the tables belong to:
 
 - **People Context**: persons, organisations (clubs, federations and other organisers), athletes and judges, independent of a tournament.
 - **Tournament Context**: a tournament with its organiser and its host (both an `Organisation`), its plan (slots, locations, performances), its queue and its public live displays (`LiveDisplay`, `LiveScreen`).
-- **Judging Context (master data)**: the definition a tournament is judged by: judging rules, criteria, categories, combinations and the records per category (`CompetitionRecord`), kept in record lists (`RecordList`, e.g. the Swiss records). The definitions are loaded from the csv files in `backend/src/lib/db-migrations/master-data`, the records from the file of the organiser; a record set during a tournament is added to `CompetitionRecord` with its tournament and performance.
+- **Judging Context (master data)**: the definition a tournament is judged by, as a version of a ruleset (`Ruleset`): judging rules, criteria, categories, combinations and the records per category (`CompetitionRecord`), kept in record lists (`RecordList`, e.g. the Swiss records). The definitions are loaded from the csv files in `backend/src/lib/db-migrations/master-data`, the records from the file of the organiser; a record set during a tournament is added to `CompetitionRecord` with its tournament and performance.
 - **Raw Result Context**: what the judges enter (`RawPoint`), one row per performance, judge and criteria. Nothing in it is calculated.
 - **Rank Context (calculation)**: what is calculated from the raw results: category points, category ranks and combination ranks.
 
@@ -77,15 +77,15 @@ The direction of the ranking, units and free attributes are part of the data mod
 
 **Ruleset and records**
 
-- The ruleset gets a version, and a tournament is bound to the version it was judged by. Today the definitions are global and `npm run db:update` changes them in place, so an earlier tournament is recalculated with the current criteria weights and calculation rules (the weights of the sub criteria are stored with each raw point).
+- The ruleset has versions (`Ruleset`), and a tournament is bound to the version it is judged by. A new version (`npm run ruleset:new-version`) is a copy with ids of its own; from then on the csv files are the new version and the old one stays as it was, so an earlier tournament is recalculated with the criteria weights and calculation rules that applied to it (the weights of the sub criteria are stored with each raw point anyway). Within a version `npm run db:update` still changes the definitions in place. Records follow their category through the versions by its name.
 - Records are kept in **record lists** with a name, the label of one record ("Schweizer Rekord", shown where a new record is announced) and an organiser (Swiss records, records of a cup). The lists of the organiser of a tournament apply to it, and the lists that belong to nobody; a tournament without an organiser is compared with every list. Built: `RecordList`, `/admin/records`.
 - The tests of a package are data: raw points per judge in, expected points and ranks out. They run against the calculation engine without a database and are the acceptance of a ruleset before the event.
 
 **Data model of package 2**
 
 - `Organisation` (from `Club`): name, kind (club, federation, other), address. Built.
-- `Tournament`: organiser and host (both an organisation; built) and the version of the ruleset it is judged by (open).
-- `Ruleset` (open): belongs to an organiser, has a name and a version (season). Judging rules, categories and combinations belong to one ruleset; their names are unique within it. A change of the rules for a new season is a new version, the old one stays for the tournaments judged by it.
+- `Tournament`: organiser and host (both an organisation) and the version of the ruleset it is judged by. Built.
+- `Ruleset` (built): belongs to an organiser, has a name and a version (season). Judging rules, categories and combinations belong to one ruleset; their names are unique within it. A change of the rules for a new season is a new version, the old one stays for the tournaments judged by it.
 - `RecordList` (built): belongs to an organiser, has a name and the label shown for a new record. A record belongs to one list.
 - `Category` (open): direction of the ranking, unit and precision of the result, free attributes.
 
@@ -120,7 +120,7 @@ The direction of the ranking, units and free attributes are part of the data mod
 | No | Package | State |
 | --- | --- | --- |
 | 1 | data of real competitions with names of persons out of the public repository and its history | done (November 2026) |
-| 2 | data model: organisations (organiser, host), ruleset with version, record lists, general category | organisations and record lists done; ruleset version and general category open |
+| 2 | data model: organisations (organiser, host), ruleset with version, record lists, general category | organisations, record lists and ruleset versions done; general category open |
 | 3 | managing the tournament plan | |
 | 4 | managing the ruleset and the report definitions | |
 | 5 | event package: export, import, example event, tests per category | |

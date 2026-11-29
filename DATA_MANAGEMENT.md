@@ -114,6 +114,36 @@ competition-ropeskipping-swiss/       <- data of the organiser (private)
 
 
 
+## rulesets and versions
+
+The definitions (judging rules, criteria, categories, combinations) are one version of a **ruleset**. A tournament is
+judged by the version it was created with; new tournaments get the current version. The csv files in `master-data`
+are one version, named in `backend/.env`:
+
+```sh
+RULESET_NAME=Rope Skipping Swiss   # default: Regelwerk
+RULESET_VERSION=2026               # default: 1
+```
+
+- An existing database gets its first ruleset with `npm run db:update`; all definitions and tournaments go into it.
+- Changes within a version (a weight, a new category) are made in the csv files and loaded with `npm run db:update`
+  as before. They apply to every tournament of that version.
+- New rules for a new season are a new version, so that the tournaments of the old season can still be calculated
+  with their rules:
+
+    ```sh
+    cd backend
+    npm run ruleset:new-version -- 2027
+    ```
+
+    This copies the current version in the database into a new one with ids of its own and writes these ids into the
+    csv files. Then set `RULESET_VERSION=2027` in `backend/.env`, restart the backend, change the csv files and run
+    `npm run db:update`. `db:update` refuses csv files whose ids belong to another version than the one in `.env`.
+- Name, version and organiser of a ruleset, and the ruleset of a tournament that has no performances yet, can be
+  changed under `/admin/organisations`.
+- Records follow their category through the versions by the name of the category.
+
+
 ## update master data
 
 Changes in the definitions (a new category or criteria, other weights, times, calculation building blocks) can be
