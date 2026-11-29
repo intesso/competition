@@ -10,6 +10,7 @@
     "build:all": "cd ../frontend/ && npm run build && cd ../backend && npm run build && pm2 restart competition",
     "generate": "concurrently 'npm:generate:*'",
     "generate:dbddl": "pg-migrations apply --database postgres://competition:comp1234@localhost:5432/competition --directory src/lib/db-migrations",
+    "db:setup": "ts-node --transpile-only src/lib/db-tools/setup-db.ts",
     "db:update": "ts-node --transpile-only src/lib/db-tools/update-db.ts",
     "db:records": "ts-node --transpile-only src/lib/db-tools/competition-records.ts",
     "ruleset:new-version": "ts-node --transpile-only src/lib/db-tools/ruleset-new-version.ts",

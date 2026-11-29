@@ -53,6 +53,41 @@ export interface PackageImportResult {
   preview: PackageImportPreview
 }
 
+// ---------- snapshots: the whole database as one file, for the backup folder and the spare computer ----------
+export interface SnapshotRun {
+  at: string
+  reason: string
+  file: string | null
+  bytes: number
+  rows: number
+  error: string | null
+  // 'none' there is no spare computer, 'ok' it took the snapshot over, 'refused' it is in use itself and keeps
+  // its data, 'failed' it could not be reached or could not read the snapshot
+  spare: 'none' | 'ok' | 'refused' | 'failed'
+  spareError: string | null
+}
+
+export interface SnapshotStatus {
+  source: string
+  directory: string | null
+  keep: number
+  spare: string | null
+  acceptsSnapshots: boolean
+  running: boolean
+  last: SnapshotRun | null
+  lastRestore: { restoredAt: string, snapshotCreatedAt: string, reason: string, source: string, changedSince: boolean } | null
+  files: { name: string, bytes: number, modifiedAt: string }[]
+}
+
+export interface SnapshotRestored {
+  restored: boolean
+  createdAt: string
+  reason: string
+  source: string
+  rows: number
+  tournaments: { tournamentName: string, slotNumber: number | null, rawPoints: number }[]
+}
+
 // ---------- managing the plan of a tournament ----------
 export interface PlanJudge {
   // the judge device (J1, J2 …)

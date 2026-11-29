@@ -12,6 +12,7 @@ import { liveController } from './src/live/controller'
 import { peopleController } from './src/people/controller'
 import { recordController } from './src/records/controller'
 import { eventPackageController } from './src/eventPackage/controller'
+import { snapshotController } from './src/snapshot/controller'
 import { soundController } from './src/sound/controller'
 import { tournamentController } from './src/tournament/controller'
 import { getBodyParser } from './src/lib/common'
@@ -25,6 +26,7 @@ const router = new Router()
   .use('/api/live', liveController.routes())
   .use('/api/sounds', soundController.routes())
   .use('/api/packages', eventPackageController.routes())
+  .use('/api/snapshots', snapshotController.routes())
 
 export const app = new Koa()
 

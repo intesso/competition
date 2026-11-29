@@ -13,15 +13,14 @@
 // Restart the backend afterwards (it keeps categories and criteria in memory).
 import '../../../dotenv'
 import { readCsv } from '../db/csv-import'
+import { optionalInteger, optionalNumber, requiredNumber } from '../csv'
 import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { v4 as uuidv4 } from 'uuid'
 import { Queryable } from '@databases/pg'
 import { db, sql } from '../db/database'
 import { applyCompetitionRecords } from './competition-records'
-
-const migrations = resolve(__dirname, '../db-migrations')
-const IDEMPOTENT_SQL = ['0004-competition-record.sql', '0005-live-display.sql', '0006-live-screen.sql', '0007-calculation-rules-and-times.sql', '0008-organisations-and-record-lists.sql', '0009-ruleset.sql', '0010-general-category.sql', '0011-report-definition.sql', '0012-current-ruleset.sql']
+import { applySchemaUpdates, migrations } from './schema'
 
 export type Row = { [column: string]: string }
 
@@ -36,10 +35,9 @@ export function readDefinitionFiles (): DefinitionFiles {
 }
 
 const text = (value: string | undefined) => (value === undefined || value.trim() === '' ? null : value.trim())
-const number = (value: string | undefined) => (text(value) === null ? null : parseFloat(value as string))
-function parseByType (valueType: string, input: string) {
-  if (valueType === 'integer' || valueType === 'int') return parseInt(input)
-  if (valueType === 'number' || valueType === 'float') return parseFloat(input)
+function parseByType (valueType: string, input: string, where: string) {
+  if (valueType === 'integer' || valueType === 'int') return optionalInteger(input, where)
+  if (valueType === 'number' || valueType === 'float') return optionalNumber(input, where)
   return input
 }
 
@@ -153,7 +151,7 @@ async function updateCategories (q: Queryable, rulesetId: string, rows: Row[]) {
         "durationSeconds", "sectionSeconds", "soundFile", "soundStartSeconds", "createdAt", "rulesetId",
         "rankingDirection", "resultUnit", "attributes")
       VALUES (${r.id}, ${r.judgingRuleId}, ${r.categoryName}, ${text(r.competition)}, ${text(r.group)}, ${text(r.level)}, ${text(r.type)}, ${text(r.discipline)},
-        ${number(r.durationSeconds)}, ${number(r.sectionSeconds)}, ${text(r.soundFile)}, ${number(r.soundStartSeconds)}, ${new Date()}, ${rulesetId},
+        ${optionalNumber(r.durationSeconds, `${where} durationSeconds`)}, ${optionalNumber(r.sectionSeconds, `${where} sectionSeconds`)}, ${text(r.soundFile)}, ${optionalNumber(r.soundStartSeconds, `${where} soundStartSeconds`)}, ${new Date()}, ${rulesetId},
         ${rankingDirection}, ${text(r.resultUnit)}, ${attributes(r.attributes, `${where} attributes`)}::jsonb)
       ON CONFLICT (id) DO UPDATE SET
         "rankingDirection" = EXCLUDED."rankingDirection", "resultUnit" = EXCLUDED."resultUnit", "attributes" = EXCLUDED."attributes",
@@ -181,11 +179,11 @@ async function updateCriteria (q: Queryable, rows: Row[]) {
       memo[r.subCriteriaName] = {
         subCriteriaName: r.subCriteriaName,
         subCriteriaDescription: r.subCriteriaDescription,
-        subCriteriaWeight: parseFloat(r.subCriteriaWeight),
+        subCriteriaWeight: optionalNumber(r.subCriteriaWeight, `${where}/${r.subCriteriaName} subCriteriaWeight`),
         valueType: r.subCriteriaValueType,
-        rangeStart: parseByType(r.subCriteriaValueType, r.subCriteriaRangeFrom),
-        rangeEnd: parseByType(r.subCriteriaValueType, r.subCriteriaRangeTo),
-        step: parseInt(r.subCriteriaStep),
+        rangeStart: parseByType(r.subCriteriaValueType, r.subCriteriaRangeFrom, `${where}/${r.subCriteriaName} subCriteriaRangeFrom`),
+        rangeEnd: parseByType(r.subCriteriaValueType, r.subCriteriaRangeTo, `${where}/${r.subCriteriaName} subCriteriaRangeTo`),
+        step: optionalInteger(r.subCriteriaStep, `${where}/${r.subCriteriaName} subCriteriaStep`),
         uiPosition: r.subCriteriaUiPosition,
         // only written when the definition says something, so sub criteria without it look as before
         ...(subCriteriaAggregation ? { subCriteriaAggregation } : {})
@@ -194,12 +192,13 @@ async function updateCriteria (q: Queryable, rows: Row[]) {
     }, {} as { [subCriteriaName: string]: unknown })
     const aggregation = oneOf(text(first.criteriaAggregation), AGGREGATIONS, `${where} criteriaAggregation`)
     const rounding = oneOf(text(first.criteriaRounding), ROUNDINGS, `${where} criteriaRounding`)
-    const tolerance = number(first.criteriaTolerance)
-    if (tolerance !== null && !(tolerance >= 0)) throw new Error(`${where} criteriaTolerance: "${first.criteriaTolerance}" is not a number`)
+    const tolerance = optionalNumber(first.criteriaTolerance, `${where} criteriaTolerance`)
+    if (tolerance !== null && tolerance < 0) throw new Error(`${where} criteriaTolerance: "${first.criteriaTolerance}" is below 0`)
+    const criteriaWeight = requiredNumber(first.criteriaWeight, `${where} criteriaWeight`)
     await q.query(sql`
       INSERT INTO "Criteria" (id, "judgingRuleId", "criteriaName", "criteriaDescription", "criteriaWeight", "criteriaUiLayout",
         "subCriteriaDefinition", "criteriaAggregation", "criteriaTolerance", "criteriaRounding", "createdAt")
-      VALUES (${id}, ${first.judgingRuleId}, ${first.criteriaName}, ${first.criteriaDescription}, ${parseFloat(first.criteriaWeight)},
+      VALUES (${id}, ${first.judgingRuleId}, ${first.criteriaName}, ${first.criteriaDescription}, ${criteriaWeight},
         ${text(first.criteriaUiLayout)}, ${JSON.stringify(subCriteriaDefinition)}::jsonb, ${aggregation}, ${tolerance}, ${rounding}, ${new Date()})
       ON CONFLICT (id) DO UPDATE SET
         "judgingRuleId" = EXCLUDED."judgingRuleId", "criteriaName" = EXCLUDED."criteriaName", "criteriaDescription" = EXCLUDED."criteriaDescription",
@@ -220,9 +219,10 @@ async function updateCombinations (q: Queryable, rulesetId: string, rows: Row[])
     `)
   }
   for (const r of rows) {
+    const categoryWeight = requiredNumber(r.categoryWeight, `Combination.csv ${r.combinationName} categoryWeight`)
     await q.query(sql`
       INSERT INTO "CategoryCombination" ("categoryId", "combinationId", "categoryWeight", "createdAt")
-      VALUES (${r.categoryId}, ${r.combinationId}, ${parseFloat(r.categoryWeight)}, ${new Date()})
+      VALUES (${r.categoryId}, ${r.combinationId}, ${categoryWeight}, ${new Date()})
       ON CONFLICT ("categoryId", "combinationId") DO UPDATE SET "categoryWeight" = EXCLUDED."categoryWeight", "updatedAt" = ${new Date()}
     `)
   }
@@ -246,9 +246,7 @@ export async function applyDefinitionFiles (q: Queryable, ruleset: RulesetRow, f
 }
 
 export async function updateDatabase () {
-  for (const file of IDEMPOTENT_SQL) {
-    await db.query(sql.file(resolve(migrations, file)))
-  }
+  await applySchemaUpdates(db)
   // everything or nothing: a wrong value in a csv file leaves the master data as it was
   const counts = await db.tx(async (tx) => await applyDefinitionFiles(tx, await getCsvRuleset(tx), readDefinitionFiles()))
   console.log('master data updated:', counts)

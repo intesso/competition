@@ -1,0 +1,3 @@
+# scripts that run in the container need line ends of Linux, also when the repository is cloned on Windows
+*.sh text eol=lf
+Dockerfile text eol=lf

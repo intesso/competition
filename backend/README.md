@@ -26,6 +26,9 @@ npm start
 ```sh
 # creates database schema, inserts masterdata, updates db
 npm run generate:dbddl
+# for a computer that only runs the program (what the container does at its start): waits for the database,
+# creates the tables in an empty one and brings an existing one up to date. Loads no definitions.
+npm run db:setup
 # brings an existing database up to date without dropping it: new tables and columns, master data from
 # master-data/*.csv (updated by id, nothing deleted) and the record list named in RECORDS_FILE. Safe to run again.
 npm run db:update

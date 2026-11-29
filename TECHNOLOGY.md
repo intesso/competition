@@ -21,6 +21,12 @@
 - CalculationRule Engine to calculate points/ranks: in-process TypeScript (`backend/src/calculation/engine.ts`), formerly Node-RED
 
 
+## Running
+
+- on site: Docker with two containers, the program (Node 26) and PostgreSQL 17 (`docker-compose.yml`); or Node, pm2 and PostgreSQL installed by hand
+- snapshots of the database for the backup folder and the spare computer: zip files written by the program itself, no `pg_dump` needed
+
+
 ## Reporting: 
 
 - https://jsreport.net/

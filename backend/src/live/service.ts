@@ -282,6 +282,15 @@ export class LiveService implements ILiveContext {
     this.calculations.clear()
   }
 
+  // the whole database was replaced (a snapshot was restored): forget everything that was read from it
+  resetAll () {
+    const ids = new Set([...this.devices.keys(), ...this.slots.keys(), ...this.displays.keys(), ...this.celebrations.keys(), ...this.celebrated.keys(), ...this.subscribers.keys()])
+    this.displays.clear()
+    this.celebrations.clear()
+    this.resetDefinitions()
+    for (const id of ids) this.clear(id)
+  }
+
   // all points of a tournament were deleted: forget the interim states too
   // (devices that still hold inputs report them again with their next queue poll)
   clear (tournamentId: string) {

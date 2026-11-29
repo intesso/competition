@@ -10,6 +10,8 @@ import { IRecordContext } from './src/records/interfaces'
 import { RecordService } from './src/records/service'
 import { ISoundContext } from './src/sound/interfaces'
 import { SoundService } from './src/sound/service'
+import { ISnapshotContext } from './src/snapshot/interfaces'
+import { SnapshotService } from './src/snapshot/service'
 import { ITournamentContext } from './src/tournament/interfaces'
 import { TournamentService } from './src/tournament/service'
 
@@ -25,6 +27,7 @@ export interface IApplicationContext {
   records: IRecordContext
   live: ILiveContext
   sound: ISoundContext
+  snapshots: ISnapshotContext
 }
 
 export const applicationContext: IApplicationContext = {
@@ -34,7 +37,8 @@ export const applicationContext: IApplicationContext = {
   calculation: new CalculationService(getApplicationContext),
   records: new RecordService(getApplicationContext),
   live: new LiveService(getApplicationContext),
-  sound: new SoundService(getApplicationContext)
+  sound: new SoundService(getApplicationContext),
+  snapshots: new SnapshotService(getApplicationContext)
 }
 
 export function getApplicationContext () {

@@ -15,6 +15,9 @@ import {
   PackageImportOptions,
   PackageImportPreview,
   PackageImportResult,
+  SnapshotRestored,
+  SnapshotRun,
+  SnapshotStatus,
   PlannedPerformance,
   PlanPreview,
   PlanResult,
@@ -99,6 +102,13 @@ export interface Api {
   // reading an event package (a zip file): what it would change, and reading it completely or not at all
   previewEventPackage: (file: Blob, options: PackageImportOptions) => Promise<PackageImportPreview>
   importEventPackage: (file: Blob, options: PackageImportOptions) => Promise<PackageImportResult>
+  // snapshots of the whole database: where they go and the last one, one now (force: the spare computer takes it
+  // even when it is in use), one as a download, a stored one, and replacing the database of this computer by one
+  getSnapshotStatus: () => Promise<SnapshotStatus>
+  createSnapshot: (force?: boolean) => Promise<SnapshotRun>
+  getSnapshotDownloadUrl: () => string
+  getSnapshotFileUrl: (name: string) => string
+  restoreSnapshot: (file: Blob) => Promise<SnapshotRestored>
   // the event package of a tournament as a zip file (ruleset, plan, records, displays, results; sound when asked for)
   getEventPackageUrl: (tournamentId: string, sound: boolean) => string
   listRulesets: () => Promise<Ruleset[]>
@@ -743,6 +753,27 @@ export function provideApiContext (): Api {
     return (await axios({ headers: { 'Content-Type': 'application/zip' }, url: `${serverBaseUrl}/api/packages/import?${packageQuery(options)}`, method: 'POST', data: file })).data as PackageImportResult
   }
 
+  async function getSnapshotStatus () {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/snapshots`, method: 'GET' })).data as SnapshotStatus
+  }
+
+  async function createSnapshot (force = false) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/snapshots${force ? '?force=true' : ''}`, method: 'POST' })).data as SnapshotRun
+  }
+
+  function getSnapshotDownloadUrl () {
+    return `${serverBaseUrl}/api/snapshots/download`
+  }
+
+  function getSnapshotFileUrl (name: string) {
+    return `${serverBaseUrl}/api/snapshots/files/${encodeURIComponent(name)}`
+  }
+
+  // by hand, with a confirmation on the page: the snapshot replaces the data whatever was done here since the last one
+  async function restoreSnapshot (file: Blob) {
+    return (await axios({ headers: { 'Content-Type': 'application/zip' }, url: `${serverBaseUrl}/api/snapshots/restore?force=true`, method: 'POST', data: file })).data as SnapshotRestored
+  }
+
   function getEventPackageUrl (tournamentId: string, sound: boolean) {
     return `${serverBaseUrl}/api/tournaments/${tournamentId}/package${sound ? '?sound=true' : ''}`
   }
@@ -1114,6 +1145,11 @@ export function provideApiContext (): Api {
     getEventPackageUrl,
     previewEventPackage,
     importEventPackage,
+    getSnapshotStatus,
+    createSnapshot,
+    getSnapshotDownloadUrl,
+    getSnapshotFileUrl,
+    restoreSnapshot,
     listRulesets,
     previewDefinitions,
     applyDefinitions,

@@ -504,6 +504,8 @@ export class TournamentService implements ITournamentContext {
       const runs = await this.prepareRuns(tournamentId, tournamentQueue, newSlot)
       const updatedTournamentQueue = await insertOrUpdateTournamentQueue({ ...tournamentQueue, slotNumber: newSlot, runs })
       this.getApplicationContext().live.onQueueChanged(tournamentId)
+      // a slot is over: the state goes to the backup folder and to the spare computer
+      this.getApplicationContext().snapshots.onSlotChanged(tournamentId, newSlot)
       return updatedTournamentQueue
     } catch (error) {
       console.error(error)
@@ -526,6 +528,8 @@ export class TournamentService implements ITournamentContext {
       const runs = await this.prepareRuns(tournamentId, tournamentQueue, newSlot)
       const updatedTournamentQueue = await insertOrUpdateTournamentQueue({ ...tournamentQueue, slotNumber: newSlot, runs })
       this.getApplicationContext().live.onQueueChanged(tournamentId)
+      // a slot is over: the state goes to the backup folder and to the spare computer
+      this.getApplicationContext().snapshots.onSlotChanged(tournamentId, newSlot)
       return updatedTournamentQueue
     } catch (error) {
       console.error(error)
