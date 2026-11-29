@@ -18,18 +18,20 @@ import { useContext, useEffect, useState } from 'react'
 import { useSnackbar } from 'notistack'
 import { useLocalStorage } from 'usehooks-ts'
 import { ApiContext } from '../../contexts/ApiContext'
-import { LiveDisplayConfig, Location, Tournament } from '../../contexts/ApiContextInterface'
+import { LiveDisplayConfig, LiveScreen, LiveScreenSetting, Location, Tournament } from '../../contexts/ApiContextInterface'
 import { compareNatural, parseError } from '../../lib/common'
 
-// Sets up the public live displays (beamers) of a tournament: which display shows which fields.
-// Every display is opened on its beamer computer with its own address (/display/<key>).
+// Sets up the public live displays (beamers) of a tournament:
+//   - which display shows which fields; every display is opened on its beamer computer with its own address (/display/<key>)
+//   - which screen is shown for which disciplines (per judging rule)
 export function LiveDisplays () {
-  const { listTournaments, listLocations, listLiveDisplays, saveLiveDisplays } = useContext(ApiContext)
+  const { listTournaments, listLocations, listLiveDisplays, saveLiveDisplays, listLiveScreens, saveLiveScreens } = useContext(ApiContext)
   const { enqueueSnackbar } = useSnackbar()
   const [tournaments, setTournaments] = useState([] as Tournament[])
   const [tournamentId, setTournamentId] = useLocalStorage('tournamentId', '')
   const [fields, setFields] = useState([] as string[])
   const [displays, setDisplays] = useState([] as LiveDisplayConfig[])
+  const [screens, setScreens] = useState([] as LiveScreenSetting[])
   const [dirty, setDirty] = useState(false)
 
   useEffect(() => {
@@ -44,6 +46,7 @@ export function LiveDisplays () {
       const locations: Location[] = await listLocations(tournamentId)
       setFields(locations.map((l) => l.locationName).sort(compareNatural))
       setDisplays(await listLiveDisplays(tournamentId))
+      setScreens(await listLiveScreens(tournamentId))
       setDirty(false)
     }
     fetchData().catch((err) => enqueueSnackbar(parseError(err), { variant: 'error' }))
@@ -83,9 +86,17 @@ export function LiveDisplays () {
     update(index, { locations })
   }
 
+  function changeScreen (judgingRuleId: string, screen: LiveScreen) {
+    setScreens(screens.map((s) => (s.judgingRuleId === judgingRuleId ? { ...s, screen } : s)))
+    setDirty(true)
+  }
+
   async function save () {
     try {
       setDisplays(await saveLiveDisplays(tournamentId, displays))
+      // only what differs from the default of a judging rule is stored
+      const changed = Object.fromEntries(screens.filter((s) => s.screen !== s.defaultScreen).map((s) => [s.judgingRuleId, s.screen]))
+      setScreens(await saveLiveScreens(tournamentId, changed))
       setDirty(false)
       enqueueSnackbar('Anzeigen gespeichert', { variant: 'success' })
     } catch (err) {
@@ -114,9 +125,12 @@ export function LiveDisplays () {
         </Select>
       </FormControl>
 
+      <Typography variant="h6" sx={{ marginTop: '10px' }}>
+        Anzeigen und Felder
+      </Typography>
       <Typography sx={{ marginBottom: '10px' }} color="text.secondary">
-        Jede Anzeige zeigt die Performances des aktuellen Slots auf ihren Feldern: beim Speed den kombinierten Score live, das
-        Tempo und den Vergleich. Ohne Einrichtung zeigt <b>/display</b> alle Felder.
+        Jede Anzeige zeigt die Performances des aktuellen Slots auf ihren Feldern. Ohne Einrichtung zeigt <b>/display</b> alle
+        Felder.
       </Typography>
 
       <Stack direction="row" gap={1} flexWrap="wrap" sx={{ marginBottom: '10px' }}>
@@ -196,6 +210,41 @@ export function LiveDisplays () {
           Auf mehreren Anzeigen: {twice.join(', ')}
         </Typography>
       )}
+
+      <Typography variant="h6" sx={{ marginTop: '20px' }}>
+        Was wird gezeigt
+      </Typography>
+      <Typography sx={{ marginBottom: '10px' }} color="text.secondary">
+        Pro Wertungsregel dieses Wettkampfs: welcher Screen auf den Anzeigen erscheint.
+      </Typography>
+      {screens.map((setting) => (
+        <Box key={setting.judgingRuleId} sx={box}>
+          <Stack direction="row" gap={2} alignItems="center" flexWrap="wrap">
+            <Box sx={{ flex: 1, minWidth: '240px' }}>
+              <Typography sx={{ fontWeight: 700 }}>{setting.judgingRuleDescription}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {setting.options.find((o) => o.key === setting.screen)?.description}
+              </Typography>
+            </Box>
+            <FormControl size="small" sx={{ minWidth: '240px' }}>
+              <InputLabel id={`screen-${setting.judgingRuleId}`}>Screen</InputLabel>
+              <Select
+                labelId={`screen-${setting.judgingRuleId}`}
+                label="Screen"
+                value={setting.screen}
+                onChange={(e) => changeScreen(setting.judgingRuleId, e.target.value as LiveScreen)}
+              >
+                {setting.options.map((option) => (
+                  <MenuItem key={option.key} value={option.key}>
+                    {option.label}
+                    {option.key === setting.defaultScreen ? ' (Standard)' : ''}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Stack>
+        </Box>
+      ))}
 
       <Button variant="contained" color={dirty ? 'warning' : 'primary'} onClick={save} disabled={!tournamentId} sx={{ marginBottom: '30px' }}>
         Speichern

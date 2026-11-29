@@ -380,6 +380,18 @@ export interface LiveDisplayConfig {
 
 export type LiveDisplayStatus = 'waiting' | 'live' | 'result' | 'review'
 
+// screens of the public display, chosen per judging rule (defined in backend/src/live/screens.ts)
+export type LiveScreen = 'speed' | 'total' | 'info' | 'none'
+
+export interface LiveScreenSetting {
+  judgingRuleId: string
+  judgingRuleName: string
+  judgingRuleDescription: string
+  screen: LiveScreen
+  defaultScreen: LiveScreen
+  options: { key: LiveScreen, label: string, description: string }[]
+}
+
 // what the audience sees for one field (combined score only, nothing about single judges)
 export interface LiveDisplayTile {
   performanceId: string
@@ -388,7 +400,8 @@ export interface LiveDisplayTile {
   performerNumber: number | null
   clubName: string
   categoryName: string
-  speed: boolean
+  // which screen draws this tile
+  screen: LiveScreen
   score: number | null
   status: LiveDisplayStatus
   rank: number | null

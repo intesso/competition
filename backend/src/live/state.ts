@@ -1,6 +1,7 @@
 // Pure functions of the live module (no database, no I/O), see state.test.ts.
 import { runCalculationEngine } from '../calculation/engine'
 import { median, PACE_BUCKET_MS } from './pace'
+import { LiveScreen } from './screens'
 import {
   LiveCriteria,
   LiveCriteriaView,
@@ -201,6 +202,7 @@ export function buildSlotView (
       performerNumber: performance.performerNumber,
       clubName: performance.clubName,
       categoryName: performance.categoryName,
+      judgingRuleId: performance.judgingRuleId,
       disqualified: performance.disqualified,
       speed: performance.speed,
       complete: views.length > 0 && views.every(v => v.state === 'sent'),
@@ -222,10 +224,15 @@ export function medianCount (contributions: Contribution[]): number {
   return median(counts)
 }
 
-// The one number the audience sees for a speed performance.
-function displayScore (performance: LivePerformanceView): Pick<LiveDisplayTile, 'score' | 'status'> {
+// The one number the audience sees for a performance, depending on the screen.
+function displayScore (performance: LivePerformanceView, screen: LiveScreen): Pick<LiveDisplayTile, 'score' | 'status'> {
   const criteria = Object.values(performance.criteria)
-  if (!performance.speed || criteria.length === 0) return { score: null, status: 'waiting' }
+  if (screen === 'total') {
+    // points from a part of the judges say nothing: the score appears when everybody has submitted
+    if (performance.complete) return { score: performance.points, status: 'result' }
+    return { score: null, status: criteria.length > 0 ? 'live' : 'waiting' }
+  }
+  if (screen !== 'speed' || criteria.length === 0) return { score: null, status: 'waiting' }
   const failed = criteria.some(c => c.hint === 'error')
   if (!failed) return { score: performance.points, status: performance.complete ? 'result' : 'live' }
   // the counts are too far apart for the rule
@@ -249,17 +256,23 @@ export function normalizeDisplays (input: unknown): LiveDisplayConfig[] {
   })
 }
 
+// screenOf: the screen set up for the judging rule of a performance (resolveScreen in screens.ts)
 export function buildDisplayView (
   slot: LiveSlotView,
   pace: { [performanceId: string]: number[] },
   displays: LiveDisplayConfig[],
-  displayKey: string
+  displayKey: string,
+  screenOf: (performance: LivePerformanceView) => LiveScreen
 ): LiveDisplayView {
   const display = displays.find(d => d.displayKey === displayKey)
 
   // score, place and share over the whole slot, so two displays with four fields each agree on who leads
-  const scored = slot.performances.map(p => ({ p, ...displayScore(p) }))
-  const ranked = scored.filter(s => s.p.speed && typeof s.score === 'number' && s.score > 0).sort((a, b) => (b.score as number) - (a.score as number))
+  const scored = slot.performances
+    .map(p => ({ p, screen: screenOf(p) }))
+    // judging rules without a screen do not appear at all
+    .filter(s => s.screen !== 'none')
+    .map(s => ({ ...s, ...displayScore(s.p, s.screen) }))
+  const ranked = scored.filter(s => s.screen === 'speed' && typeof s.score === 'number' && s.score > 0).sort((a, b) => (b.score as number) - (a.score as number))
   const best = ranked.length ? (ranked[0].score as number) : 0
   const rankById: { [performanceId: string]: number } = {}
   ranked.forEach((s, i) => {
@@ -272,19 +285,19 @@ export function buildDisplayView (
       .flat()
     : scored
 
-  const tiles: LiveDisplayTile[] = shown.map(({ p, score, status }) => ({
+  const tiles: LiveDisplayTile[] = shown.map(({ p, screen, score, status }) => ({
     performanceId: p.performanceId,
     locationName: p.locationName,
     performerName: p.performerName,
     performerNumber: p.performerNumber,
     clubName: p.clubName,
     categoryName: p.categoryName,
-    speed: p.speed,
+    screen,
     score,
     status,
     rank: rankById[p.performanceId] ?? null,
-    share: best > 0 && typeof score === 'number' ? Math.max(0, Math.min(1, score / best)) : 0,
-    pace: p.speed ? (pace[p.performanceId] ?? []) : []
+    share: screen === 'speed' && best > 0 && typeof score === 'number' ? Math.max(0, Math.min(1, score / best)) : 0,
+    pace: screen === 'speed' ? (pace[p.performanceId] ?? []) : []
   }))
 
   return {
