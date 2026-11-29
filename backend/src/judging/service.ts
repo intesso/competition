@@ -5,12 +5,15 @@ import { criteriaRuleFields, withSubCriteriaRules } from '../calculation/rules'
 import { Id, isNotNull, newRecordAttributes } from '../lib/common'
 import { Category as CategoryDAO } from '../lib/db/__generated__'
 import { DefinitionsPreview, exportDefinitionFile, previewOrApplyDefinitions } from './definitions'
+import { builtInReportDefinitions, compareReportDefinitions, findStoredReportDefinitions, ReportDefinitions, storeReportDefinitions, validateReportDefinitions } from './reportDefinitions'
 import { DEFINITION_FILES, DefinitionFile } from '../lib/db-tools/update-db'
-import { IJudgingRuleContext, Criteria, RawPoint, JudgingRule, Category, Combination, RulesetInfo, RulesetInput, WeightedCategory } from './interfaces'
+import { IJudgingRuleContext, Criteria, RawPoint, JudgingRule, Category, Combination, ReportDefinitionsPreview, RulesetInfo, RulesetInput, WeightedCategory } from './interfaces'
 import { listCategories, getCategoryByCategoryName, getCategoryById, findCriteriaByCategoryId, findJudgingRuleByCategoryId, findJudgingRuleById, findRawPoints, getCriteriaById, insertCategory, insertCategoryCombination, insertCombination, insertCriteria, insertJudgingRule, insertOrUpdateRawPoint, listCriteria, listCombinations, listCategoryCombinations, getCriteriaByCategoryIdAndName, deleteRawPointsForPerformance, deleteRawPoint, getRawPointById, backupRawPoint, getRawPoint, getCurrentRuleset, listRulesets, updateRuleset } from './repository'
 
 let _categoriesLookup: {[key: string]: (Category & Id)} | null = null
 let _criteriaLookup: {[key: string]: (Criteria & Id)} | null = null
+// rulesetId ('' for none) -> report definitions
+const _reportDefinitions = new Map<string, ReportDefinitions>()
 
 export class JudgingRuleService implements IJudgingRuleContext {
   getApplicationContext
@@ -67,6 +70,43 @@ export class JudgingRuleService implements IJudgingRuleContext {
   resetDefinitions () {
     _categoriesLookup = null
     _criteriaLookup = null
+    _reportDefinitions.clear()
+  }
+
+  // ---------- report definitions (see reportDefinitions.ts) ----------
+
+  async getReportDefinitions (rulesetId: string | null): Promise<ReportDefinitions> {
+    const key = rulesetId ?? ''
+    let definitions = _reportDefinitions.get(key)
+    if (!definitions) {
+      definitions = (rulesetId ? await findStoredReportDefinitions(rulesetId) : null) ?? builtInReportDefinitions()
+      _reportDefinitions.set(key, definitions)
+    }
+    return definitions
+  }
+
+  async getReportDefinitionsInfo (rulesetId: string): Promise<{ stored: boolean, definitions: ReportDefinitions } | null> {
+    if (!(await listRulesets()).some(r => r.id === rulesetId)) return null
+    const stored = await findStoredReportDefinitions(rulesetId)
+    return { stored: !!stored, definitions: stored ?? builtInReportDefinitions() }
+  }
+
+  async previewReportDefinitions (rulesetId: string, input: unknown): Promise<ReportDefinitionsPreview | null> {
+    const info = await this.getReportDefinitionsInfo(rulesetId)
+    if (!info) return null
+    const { definitions, errors } = validateReportDefinitions(input)
+    return { errors, changes: definitions ? compareReportDefinitions(info.definitions, definitions) : [] }
+  }
+
+  // stored for the ruleset; the calculation and the rankings use them at once
+  async saveReportDefinitions (rulesetId: string, input: unknown): Promise<{ applied: boolean, preview: ReportDefinitionsPreview } | null> {
+    const preview = await this.previewReportDefinitions(rulesetId, input)
+    if (!preview) return null
+    const { definitions } = validateReportDefinitions(input)
+    if (!definitions) return { applied: false, preview }
+    await storeReportDefinitions(rulesetId, definitions)
+    _reportDefinitions.delete(rulesetId)
+    return { applied: true, preview }
   }
 
   async previewDefinitions (rulesetId: string, texts: string[]): Promise<DefinitionsPreview | null> {

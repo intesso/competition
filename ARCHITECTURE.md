@@ -93,7 +93,7 @@ The direction of the ranking, the unit and free attributes are part of the data 
 
 - What is read from Excel/CSV today (ruleset, tournament plan, report definitions) is managed in the system. Updates through csv were painful: the plan import adds and updates by name but never removes, the ruleset needs `npm run db:update` and a restart, the report definitions need a build.
 - Excel/CSV is uploaded in the administration with a preview of what is new, what changes and what is dropped; it is applied all or nothing. Single entries are edited directly. Changes to performances that are already judged are shown and need a confirmation. The state can be exported back to Excel/CSV.
-- Built for the tournament plan (`/admin/plan`, `backend/src/tournament/plan.ts`): a csv file with a preview, one transaction, single performances, export as csv. The ruleset is read the same way (`/admin/ruleset`, `backend/src/judging/definitions.ts`): the preview is the update of `npm run db:update`, rolled back. The report definitions are still code.
+- Built for the tournament plan (`/admin/plan`, `backend/src/tournament/plan.ts`): a csv file with a preview, one transaction, single performances, export as csv. The ruleset is read the same way (`/admin/ruleset`, `backend/src/judging/definitions.ts`): the preview is the update of `npm run db:update`, rolled back. The report definitions are stored per ruleset as one JSON file (`backend/src/judging/reportDefinitions.ts`); a ruleset without its own uses the ones built into the program.
 
 **Running it**
 
@@ -123,7 +123,7 @@ The direction of the ranking, the unit and free attributes are part of the data 
 | 1 | data of real competitions with names of persons out of the public repository and its history | done (November 2026) |
 | 2 | data model: organisations (organiser, host), ruleset with version, record lists, general category | done |
 | 3 | managing the tournament plan | done: csv file with preview, single performances, export (`/admin/plan`); reading an Excel file directly is open |
-| 4 | managing the ruleset and the report definitions | ruleset: csv files with a preview, applied without restart, export (`/admin/ruleset`); open: editing single definitions, the report definitions (still code) |
+| 4 | managing the ruleset and the report definitions | ruleset: csv files with a preview, applied without restart, export; report definitions per ruleset as a JSON file, without a build (`/admin/ruleset`); open: editing single definitions in a form |
 | 5 | event package: export, import, example event, tests per category | |
 | 6 | portability: container, backup after every slot, spare computer (to be pulled before the next competition) | |
 | 7 | login and roles | |

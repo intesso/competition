@@ -18,6 +18,8 @@ import {
   Organisation,
   OrganisationKind,
   RecordList,
+  ReportDefinitionsInfo,
+  ReportDefinitionsPreview,
   Ruleset,
   LiveJudgeInput,
   LiveCelebration,
@@ -95,6 +97,11 @@ export interface Api {
   previewDefinitions: (rulesetId: string, files: string[]) => Promise<DefinitionsPreview>
   applyDefinitions: (rulesetId: string, files: string[]) => Promise<{ applied: boolean, preview: DefinitionsPreview }>
   getDefinitionsExportUrl: (rulesetId: string, file: string) => string
+  // the report definitions of a ruleset as one JSON object
+  getReportDefinitions: (rulesetId: string) => Promise<ReportDefinitionsInfo | null>
+  getReportDefinitionsExportUrl: (rulesetId: string) => string
+  previewReportDefinitions: (rulesetId: string, definitions: unknown) => Promise<ReportDefinitionsPreview>
+  saveReportDefinitions: (rulesetId: string, definitions: unknown) => Promise<{ applied: boolean, preview: ReportDefinitionsPreview }>
   updateRuleset: (id: string, ruleset: { rulesetName?: string, rulesetVersion?: string, organiserId?: string | null }) => Promise<Ruleset | null>
   setTournamentRuleset: (tournamentId: string, rulesetId: string) => Promise<Tournament | null>
   getCategory: (id: string) => Promise<Category | null>
@@ -729,6 +736,22 @@ export function provideApiContext (): Api {
     return `${serverBaseUrl}/api/judging/rulesets/${rulesetId}/definitions/${file}`
   }
 
+  async function getReportDefinitions (rulesetId: string) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/judging/rulesets/${rulesetId}/report-definitions`, method: 'GET' })).data as ReportDefinitionsInfo | null
+  }
+
+  function getReportDefinitionsExportUrl (rulesetId: string) {
+    return `${serverBaseUrl}/api/judging/rulesets/${rulesetId}/report-definitions?download=true`
+  }
+
+  async function previewReportDefinitions (rulesetId: string, definitions: unknown) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/judging/rulesets/${rulesetId}/report-definitions/preview`, method: 'POST', data: definitions })).data as ReportDefinitionsPreview
+  }
+
+  async function saveReportDefinitions (rulesetId: string, definitions: unknown) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/judging/rulesets/${rulesetId}/report-definitions`, method: 'PUT', data: definitions })).data as { applied: boolean, preview: ReportDefinitionsPreview }
+  }
+
   async function listRulesets () {
     return (await axios({ headers, url: `${serverBaseUrl}/api/judging/rulesets`, method: 'GET' })).data as Ruleset[]
   }
@@ -1057,6 +1080,10 @@ export function provideApiContext (): Api {
     previewDefinitions,
     applyDefinitions,
     getDefinitionsExportUrl,
+    getReportDefinitions,
+    getReportDefinitionsExportUrl,
+    previewReportDefinitions,
+    saveReportDefinitions,
     updateRuleset,
     setTournamentRuleset,
     addOrganisation,

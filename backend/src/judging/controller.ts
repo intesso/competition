@@ -73,6 +73,26 @@ judgingController
     ctx.set('Content-Disposition', `attachment; filename="${file.fileName}"`)
     ctx.body = '\uFEFF' + file.csv
   })
+  // the report definitions of a ruleset as one JSON object: { stored, definitions }; stored false: the ones built
+  // into the program are used. ?download=true: the definitions alone as a file
+  .get('/rulesets/:id/report-definitions', async (ctx) => {
+    if (ctx.query.download !== 'true') return respondWith(ctx, () => applicationContext.judging.getReportDefinitionsInfo(ctx.params.id as string))
+    const info = await applicationContext.judging.getReportDefinitionsInfo(ctx.params.id as string)
+    if (!info) {
+      ctx.status = 404
+      return
+    }
+    ctx.set('Content-Type', 'application/json; charset=utf-8')
+    ctx.set('Content-Disposition', 'attachment; filename="reportDefinitions.json"')
+    ctx.body = JSON.stringify(info.definitions, null, 2)
+  })
+  // what a JSON file of report definitions changes, and storing it: the body is the JSON object
+  .post('/rulesets/:id/report-definitions/preview', (ctx) => {
+    return respondWith(ctx, () => applicationContext.judging.previewReportDefinitions(ctx.params.id as string, ctx.request.body))
+  })
+  .put('/rulesets/:id/report-definitions', (ctx) => {
+    return respondWith(ctx, () => applicationContext.judging.saveReportDefinitions(ctx.params.id as string, ctx.request.body))
+  })
   // name, version and organiser of a ruleset: { rulesetName, rulesetVersion, organiserId }
   .put('/rulesets/:id', (ctx) => {
     return respondWith(ctx, () => applicationContext.judging.updateRuleset(ctx.params.id as string, ctx.request.body as unknown as RulesetInput))

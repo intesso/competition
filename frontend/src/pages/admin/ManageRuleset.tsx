@@ -2,7 +2,8 @@ import { Alert, Box, Button, Container, MenuItem, Stack, TextField, Typography }
 import { useSnackbar } from 'notistack'
 import { useContext, useEffect, useState } from 'react'
 import { ApiContext } from '../../contexts/ApiContext'
-import { DefinitionChange, DefinitionKind, DefinitionsPreview, Ruleset } from '../../contexts/ApiContextInterface'
+import { DefinitionChange, DefinitionKind, DefinitionsPreview, ReportDefinitionsInfo, ReportDefinitionsPreview, Ruleset } from '../../contexts/ApiContextInterface'
+import { applyReportDefinitions } from '../../lib/reportDefinitions'
 import { parseError } from '../../lib/common'
 
 const FILES = ['JudgingRule.csv', 'Category.csv', 'Criteria.csv', 'Combination.csv']
@@ -33,13 +34,16 @@ function Changes ({ title, items }: { title: string, items: DefinitionChange[] }
 // The definitions of a ruleset (judging rules, criteria, categories, combinations), managed here instead of
 // `npm run db:update` and a restart: read the csv files with a preview of what changes, export them again.
 export function ManageRuleset () {
-  const { listRulesets, previewDefinitions, applyDefinitions, getDefinitionsExportUrl } = useContext(ApiContext)
+  const { listRulesets, previewDefinitions, applyDefinitions, getDefinitionsExportUrl, getReportDefinitions, getReportDefinitionsExportUrl, previewReportDefinitions, saveReportDefinitions } = useContext(ApiContext)
   const { enqueueSnackbar } = useSnackbar()
   const [rulesets, setRulesets] = useState([] as Ruleset[])
   const [rulesetId, setRulesetId] = useState('')
   // the csv files that were read, and what they would change
   const [files, setFiles] = useState(null as { names: string[], texts: string[] } | null)
   const [preview, setPreview] = useState(null as DefinitionsPreview | null)
+  // the report definitions of the ruleset, and a JSON file of them that was read
+  const [report, setReport] = useState(null as ReportDefinitionsInfo | null)
+  const [reportFile, setReportFile] = useState(null as { name: string, definitions: unknown, preview: ReportDefinitionsPreview } | null)
 
   const fail = (err: unknown) => enqueueSnackbar(parseError(err), { variant: 'error' })
 
@@ -55,7 +59,45 @@ export function ManageRuleset () {
   useEffect(() => {
     setFiles(null)
     setPreview(null)
+    setReport(null)
+    setReportFile(null)
+    if (rulesetId) getReportDefinitions(rulesetId).then(setReport).catch(fail)
   }, [rulesetId])
+
+  async function readReport (selected: File | undefined) {
+    if (!selected) return
+    try {
+      let definitions: unknown
+      try {
+        definitions = JSON.parse((await selected.text()).replace(/^\uFEFF/, ''))
+      } catch (err) {
+        setReportFile({ name: selected.name, definitions: null, preview: { errors: ['Die Datei ist kein JSON.'], changes: [] } })
+        return
+      }
+      setReportFile({ name: selected.name, definitions, preview: await previewReportDefinitions(rulesetId, definitions) })
+    } catch (err) {
+      fail(err)
+    }
+  }
+
+  async function saveReport () {
+    if (!reportFile) return
+    try {
+      const result = await saveReportDefinitions(rulesetId, reportFile.definitions)
+      if (result.applied) {
+        enqueueSnackbar('Ranglisten-Definition gespeichert', { variant: 'success' })
+        setReportFile(null)
+        const info = await getReportDefinitions(rulesetId)
+        setReport(info)
+        // this window shows the rankings with them at once, the others after loading the page again
+        if (info && rulesets.find((r) => r.id === rulesetId)?.current) applyReportDefinitions(info.definitions)
+      } else {
+        setReportFile({ ...reportFile, preview: result.preview })
+      }
+    } catch (err) {
+      fail(err)
+    }
+  }
 
   async function read (selected: FileList | null) {
     if (!selected || !selected.length) return
@@ -136,7 +178,7 @@ export function ManageRuleset () {
       )}
 
       {files && preview && (
-        <Box sx={{ mt: 3, mb: 6, p: 2, border: '1px dashed grey', borderRadius: 1 }}>
+        <Box sx={{ mt: 3, p: 2, border: '1px dashed grey', borderRadius: 1 }}>
           <Typography variant="h6">Vorschau: {files.names.join(', ')}</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
             Noch ist nichts geändert. Übernommen wird alles oder nichts.
@@ -170,6 +212,61 @@ export function ManageRuleset () {
               Verwerfen
             </Button>
           </Stack>
+        </Box>
+      )}
+
+      {rulesetId && report && (
+        <Box sx={{ mt: 5, mb: 6 }}>
+          <Typography variant="h5">Ranglisten-Definition</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Titel und Namen von Kategorien, Kombinationen und Kriterien, die Reihenfolge der Spalten in den Ranglisten, die Reihenfolge bei gleichem
+            Kombinationsrang und die gemischten Kategorien, als eine JSON-Datei. {report.stored ? 'Dieses Regelwerk hat eine eigene Definition.' : 'Dieses Regelwerk verwendet die im Programm eingebaute Definition.'}
+          </Typography>
+          <Stack direction="row" gap={2} flexWrap="wrap" alignItems="center" sx={{ mt: 2 }}>
+            <Button variant="outlined" href={getReportDefinitionsExportUrl(rulesetId)}>
+              Als JSON herunterladen
+            </Button>
+            <Button component="label" variant="contained">
+              JSON-Datei einlesen
+              <input
+                type="file"
+                hidden
+                accept=".json,application/json"
+                onChange={(e) => {
+                  readReport(e.target.files?.[0])
+                  e.target.value = ''
+                }}
+              />
+            </Button>
+          </Stack>
+          {reportFile && (
+            <Box sx={{ mt: 2, p: 2, border: '1px dashed grey', borderRadius: 1 }}>
+              <Typography variant="h6">Vorschau: {reportFile.name}</Typography>
+              {reportFile.preview.errors.length > 0 && (
+                <Alert severity="error" sx={{ mb: 1 }}>
+                  <strong>Die Datei kann so nicht gespeichert werden:</strong>
+                  <ul style={{ margin: '4px 0 0', paddingLeft: '18px' }}>
+                    {reportFile.preview.errors.map((e, i) => (
+                      <li key={i}>{e}</li>
+                    ))}
+                  </ul>
+                </Alert>
+              )}
+              {reportFile.preview.errors.length === 0 && reportFile.preview.changes.length === 0 && <Typography>Keine Unterschiede zur verwendeten Definition.</Typography>}
+              {reportFile.preview.changes.map((c) => (
+                <Typography key={c.part} variant="body2">
+                  <strong>{c.part}</strong>: {c.added.length} neu, {c.changed.length} geändert, {c.removed.length} entfernt
+                  {[...c.added, ...c.changed, ...c.removed].length > 0 && ` (${[...c.added, ...c.changed, ...c.removed].slice(0, 6).join(', ')}${[...c.added, ...c.changed, ...c.removed].length > 6 ? ' …' : ''})`}
+                </Typography>
+              ))}
+              <Stack direction="row" gap={2} sx={{ mt: 2 }}>
+                <Button variant="contained" color="success" disabled={reportFile.preview.errors.length > 0 || (report.stored && reportFile.preview.changes.length === 0)} onClick={saveReport}>
+                  Speichern
+                </Button>
+                <Button onClick={() => setReportFile(null)}>Verwerfen</Button>
+              </Stack>
+            </Box>
+          )}
         </Box>
       )}
     </Container>

@@ -1,3 +1,4 @@
+import { ReportDefinitions, ReportDefinitionsChange } from './reportDefinitions'
 import { DefinitionsPreview } from './definitions'
 import { IGetApplicationContext } from '../../applicationContext'
 import { CalculationPointsInput } from '../calculation/interfaces'
@@ -53,6 +54,13 @@ export type WeightedCombination = {
   }[]
 };
 
+export interface ReportDefinitionsPreview {
+  // why the file cannot be stored; empty: it can
+  errors: string[]
+  // the entries that differ from what is used now, per part
+  changes: ReportDefinitionsChange[]
+}
+
 // One version of the judging rules, criteria, categories and combinations of an organiser.
 export interface RulesetInfo {
   id: string
@@ -88,6 +96,11 @@ export interface IJudgingRuleContext extends IGetApplicationContext {
   previewDefinitions: (rulesetId: string, texts: string[]) => Promise<DefinitionsPreview | null>
   applyDefinitions: (rulesetId: string, texts: string[]) => Promise<{ applied: boolean, preview: DefinitionsPreview } | null>
   exportDefinitions: (rulesetId: string, file: string) => Promise<{ fileName: string, csv: string } | null>
+  // the report definitions of a ruleset (see reportDefinitions.ts); rulesetId null: the ones built into the program
+  getReportDefinitions: (rulesetId: string | null) => Promise<ReportDefinitions>
+  getReportDefinitionsInfo: (rulesetId: string) => Promise<{ stored: boolean, definitions: ReportDefinitions } | null>
+  previewReportDefinitions: (rulesetId: string, input: unknown) => Promise<ReportDefinitionsPreview | null>
+  saveReportDefinitions: (rulesetId: string, input: unknown) => Promise<{ applied: boolean, preview: ReportDefinitionsPreview } | null>
   addCombination: (
     combinationName: string,
     weightedCategories: WeightedCategory[]

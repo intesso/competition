@@ -21,7 +21,7 @@ import { db, sql } from '../db/database'
 import { applyCompetitionRecords } from './competition-records'
 
 const migrations = resolve(__dirname, '../db-migrations')
-const IDEMPOTENT_SQL = ['0004-competition-record.sql', '0005-live-display.sql', '0006-live-screen.sql', '0007-calculation-rules-and-times.sql', '0008-organisations-and-record-lists.sql', '0009-ruleset.sql', '0010-general-category.sql']
+const IDEMPOTENT_SQL = ['0004-competition-record.sql', '0005-live-display.sql', '0006-live-screen.sql', '0007-calculation-rules-and-times.sql', '0008-organisations-and-record-lists.sql', '0009-ruleset.sql', '0010-general-category.sql', '0011-report-definition.sql']
 
 export type Row = { [column: string]: string }
 

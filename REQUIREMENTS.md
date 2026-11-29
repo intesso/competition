@@ -109,7 +109,7 @@ An anderen Wettkämpfen (z. B. Cups ohne eigenes Tablet-Set):
 - Ein Wettkampf hat einen Veranstalter und einen Host
 - Einlesen vor dem Wettkampf, Sichern der Rohpunkte und Resultate danach
 
-**Verwaltung (statt Excel/CSV-Import)** (umgesetzt für Turnierplan und Regelwerk mit csv-Dateien; einzelne Definitionen bearbeiten, Ranglisten-Definition und Excel-Dateien direkt noch nicht)
+**Verwaltung (statt Excel/CSV-Import)** (umgesetzt für Turnierplan und Regelwerk mit csv-Dateien und für die Ranglisten-Definition als JSON-Datei; einzelne Definitionen in einem Formular bearbeiten und Excel-Dateien direkt noch nicht)
 
 - Was heute aus Excel/CSV eingelesen wird (Regelwerk, Turnierplan, Ranglisten-Definition), wird im System verwaltet
 - Einlesen aus Excel/CSV direkt in der Verwaltung, mit Vorschau: was ist neu, was ändert sich, was fällt weg; übernommen wird alles oder nichts

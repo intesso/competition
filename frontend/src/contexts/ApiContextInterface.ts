@@ -83,6 +83,19 @@ export interface PlanResult {
   preview: PlanPreview
 }
 
+// The report definitions of a ruleset: names, titles and orders of the rankings (see lib/reportDefinitions.ts).
+export interface ReportDefinitionsInfo {
+  // false: the ruleset has none of its own, the ones built into the program are used
+  stored: boolean
+  definitions: { [part: string]: unknown }
+}
+
+export interface ReportDefinitionsPreview {
+  errors: string[]
+  // the entries that differ from what is used now, per part
+  changes: { part: string, added: string[], removed: string[], changed: string[] }[]
+}
+
 // ---------- managing the definitions of a ruleset ----------
 export type DefinitionKind = 'judgingRules' | 'criteria' | 'categories' | 'combinations' | 'categoryWeights'
 
