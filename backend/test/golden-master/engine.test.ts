@@ -39,7 +39,7 @@ function compare (cases: GoldenCase[]) {
       if (meta?.target !== 'common' || typeof meta?.timestamp !== 'number') mismatches.push(`${c.source}: meta ${JSON.stringify(meta)}`)
       if (!isEqual(rest, c.output)) mismatches.push(`${c.source}: ${JSON.stringify(rest).slice(0, 300)} != ${JSON.stringify(c.output).slice(0, 300)}`)
     } else {
-      // Node-RED answered after a 30 s link-call timeout with message "timeout"; the inputs must match
+      // Node-RED answered after a 3 s link-call timeout with message "timeout"; the inputs must match
       if (!isEqual(body.inputs, c.output.inputs)) mismatches.push(`${c.source}: error inputs differ`)
     }
   }

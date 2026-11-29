@@ -160,7 +160,7 @@ export function runCalculationEngine (input: unknown): EngineResponse {
     calculateAggregatedCriteriaPoints(msg)
     calculateCategoryPoints(msg)
   } catch (error) {
-    // Node-RED: the error inside the linked flow was not caught there, the link call timed out (after 30 s)
+    // Node-RED: the error inside the linked flow was not caught there, the link call timed out (after 3 s)
     // and the REST flow answered 400 with { error, meta, inputs }. Same status and shape, without the wait.
     const message = error instanceof Error ? error.message : String(error)
     return {
