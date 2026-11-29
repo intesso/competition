@@ -141,6 +141,10 @@ RULESET_VERSION=2026               # default: 1
     `npm run db:update`. `db:update` refuses csv files whose ids belong to another version than the one in `.env`.
 - Name, version and organiser of a ruleset, and the ruleset of a tournament that has no performances yet, can be
   changed under `/admin/organisations`.
+- One ruleset is the **current** one: new tournaments (plan import by script, new tournament in the administration)
+  are judged by it. `npm run ruleset:new-version` makes the new version the current one; a ruleset that comes with
+  an event package only becomes the current one in a database that has none. "Als aktuell setzen" under
+  `/admin/organisations` changes it.
 - Records follow their category through the versions by the name of the category.
 
 
@@ -177,6 +181,33 @@ which the categories decide between equal combination ranks (`combinationPriorit
    No build.
 
 `npm run ruleset:new-version` takes the stored report definitions along into the new version.
+
+
+### tests per category
+
+What the judges enter and what has to come out, as data: the acceptance of a ruleset before a competition. Under
+"Tests pro Kategorie" on `/admin/ruleset`:
+
+1. "Vorlage herunterladen" gives a csv file with one test per category, one judge per criteria and every sub
+   criteria at 0.
+2. Fill it in with Excel: one row per value a judge enters. More judges are more rows with another `judgeId`,
+   more tests of a category are rows with another name in `test`.
+
+    ```
+    test,categoryName,judgeId,criteriaName,subCriteriaName,value,expectedCategoryPoint,expectedCriteriaPoint
+    U15 speed close together,single-u15-speed,J1,speed,count,100,101,101
+    U15 speed close together,single-u15-speed,J2,speed,count,101,,
+    U15 speed close together,single-u15-speed,J3,speed,count,102,,
+    ```
+
+    The expected numbers stand on any row of the test (`expectedCategoryPoint`) and of the criteria
+    (`expectedCriteriaPoint`). A test without expected numbers only shows what comes out.
+3. "Tests einlesen und laufen lassen" runs the file through the calculation engine with the stored definitions of
+   the ruleset and shows per test what was calculated and what differs. Nothing is stored and no result of a
+   tournament is touched.
+
+The same file as JSON is read too (see `backend/src/judging/rulesetTests.ts`). The tests of an organiser belong
+into the folder `tests/` of the event package, where the import runs them (see below).
 
 
 ## update master data (command line)
@@ -308,6 +339,81 @@ an organiser is compared with every list.
 Clubs, federations and other organisers are organisations (table `Organisation`, the former `Club`;
 `npm run db:update` renames it). Under `/admin/organisations` you add a federation or another organiser and set the
 organiser and the host of each tournament. Clubs are still created with the tournament plan.
+
+
+## event package
+
+Everything that belongs to one competition as one zip file. It is exported under `/admin/plan`
+("Wettkampf-Paket") and read under `/admin/package` ("Wettkampf-Paket einlesen").
+
+```
+package.json                     what the package is and holds
+ruleset/JudgingRule.csv …        the definitions of the version of the ruleset the tournament is judged by
+ruleset/reportDefinitions.json   names, titles and orders of the rankings
+plan/Tournament.csv              the plan
+records/<list>.csv               the record lists that apply, with the records set in the tournament
+displays.json                    the public displays and what they show per judging rule
+results/raw-points.json          what the judges entered
+results/category-ranks.json|csv  the rankings per category
+results/combination-ranks.json   the overall rankings
+sound/…                          tracks, music of the teams, jingles ("Mit Ton exportieren")
+tests/*.csv|json                 tests per category (not exported, written by the organiser)
+```
+
+Only the record lists of the organiser and the records of categories the ruleset of the tournament has are
+exported.
+
+- **After the competition** it is the archive of the event: keep it in the data folder of the organiser. The
+  record list in it holds the records that were confirmed in the tournament.
+- **Before the competition** it is what goes to the organiser for checking, and what moves to another computer.
+- The files in it have the formats that the pages read: the plan under `/admin/plan`, the definitions and the
+  report definitions under `/admin/ruleset`.
+- A package holds names of persons. It does not belong into a public repository.
+
+### reading a package
+
+Under `/admin/package`: choose the zip file. The preview tells what the package would change: whether the ruleset
+and the tournament exist, the definitions field by field, the plan (new, changed, removed performances), the
+record lists, the displays and the outcome of the tests of the package. Nothing is changed until "Einlesen".
+
+- Everything in the database is applied or nothing. A package with an error (a definition that does not fit, a
+  plan row without category, a file that is not what it should be) is refused with the list of what is wrong.
+- A ruleset that does not exist is created (name and version from `package.json`), with the organiser and the
+  host. An existing one is updated by the ids of its rows, as on `/admin/ruleset`.
+- A tournament that does not exist is created. An existing one gets the plan of the package: performances that are
+  missing in the package are removed. If judgements would be lost with them, the import asks before it does so.
+  A tournament that is judged by another ruleset than the one of the package is refused.
+- Records are added and updated by their id. Records of categories the ruleset does not have are left out, with a
+  warning.
+- "Rohpunkte mitnehmen" takes `results/raw-points.json` along, only into a tournament that has no raw points yet
+  (a spare computer, an archive that is looked at again). The results are then calculated from them; the result
+  files of the package are not read.
+- "Tondateien mitnehmen" writes the files of `sound/` into the sounds folder.
+- Reading the same package again changes nothing.
+
+### building a package from a folder
+
+A package can be kept unzipped, as a folder with the files above (in the repository of the organiser, with the
+tests in `tests/`):
+
+```sh
+cd backend
+npm run package:zip -- <folder> [<zip file>]
+```
+
+### example event
+
+`examples/example-cup` is such a folder: the "Example Cup 2027" with invented rules ("Example Rules": a counted
+and a judged discipline, four categories), invented clubs and persons, a record list of its own ("Cup-Rekord"),
+displays and eight tests. It shows an organiser what a package needs and is what to try the system with:
+
+```sh
+cd backend
+npm run example:package     # writes examples/example-cup.competition.zip
+```
+
+Then read the zip file under `/admin/package`. The files of the folder are written by
+`python3 examples/build-example.py`; change the definitions there, not the csv files.
 
 
 ## manage the tournament plan

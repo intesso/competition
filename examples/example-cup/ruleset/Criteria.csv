@@ -1,0 +1,7 @@
+Id,judgingRuleId,judgingRuleName,criteriaName,criteriaDescription,criteriaWeight,subCriteriaName,subCriteriaDescription,subCriteriaWeight,subCriteriaValueType,subCriteriaRangeFrom,subCriteriaRangeTo,subCriteriaStep,criteriaUiLayout,subCriteriaUiPosition,Kontrollspalte,criteriaAggregation,criteriaTolerance,criteriaRounding,subCriteriaAggregation
+e0000002-0000-4000-8000-000000000001,e0000001-0000-4000-8000-000000000001,exampleSpeed,jumps,Jumps in the time of the discipline,100,count,Number of jumps,100,integer,0,500,1,1-3x1,1,,bandwidth,2,ceil,sum
+e0000002-0000-4000-8000-000000000001,e0000001-0000-4000-8000-000000000001,exampleSpeed,jumps,Jumps in the time of the discipline,100,falseStart,False start,-500,integer,0,2,1,1-3x1,2,,bandwidth,2,ceil,sum
+e0000002-0000-4000-8000-000000000002,e0000001-0000-4000-8000-000000000002,exampleFreestyle,difficulty,Difficulty of the elements,60,basic,Basic elements,100,integer,0,20,1,3x2,1,,average,,decimal1,sum
+e0000002-0000-4000-8000-000000000002,e0000001-0000-4000-8000-000000000002,exampleFreestyle,difficulty,Difficulty of the elements,60,advanced,Advanced elements,200,integer,0,20,1,3x2,2,,average,,decimal1,sum
+e0000002-0000-4000-8000-000000000003,e0000001-0000-4000-8000-000000000002,exampleFreestyle,presentation,Presentation,40,rhythm,On the rhythm of the music,100,integer,0,10,1,3x2,1,,average,,decimal1,sum
+e0000002-0000-4000-8000-000000000003,e0000001-0000-4000-8000-000000000002,exampleFreestyle,presentation,Presentation,40,mistakes,Mistakes,-100,integer,0,10,1,3x2,2,,average,,decimal1,sum

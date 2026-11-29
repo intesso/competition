@@ -73,6 +73,22 @@ judgingController
     ctx.set('Content-Disposition', `attachment; filename="${file.fileName}"`)
     ctx.body = '\uFEFF' + file.csv
   })
+  // tests per category and discipline: { text } is the text of a JSON or csv file with test cases (rulesetTests.ts).
+  // They run through the calculation engine with the definitions of the ruleset; nothing is stored.
+  .post('/rulesets/:id/tests', (ctx) => {
+    return respondWith(ctx, () => applicationContext.judging.runRulesetTests(ctx.params.id as string, String((ctx.request.body as { text?: string }).text ?? '')))
+  })
+  // a csv file to start from: one test per category with every sub criteria
+  .get('/rulesets/:id/tests/template', async (ctx) => {
+    const csv = await applicationContext.judging.getRulesetTestTemplate(ctx.params.id as string)
+    if (csv === null) {
+      ctx.status = 404
+      return
+    }
+    ctx.set('Content-Type', 'text/csv; charset=utf-8')
+    ctx.set('Content-Disposition', 'attachment; filename="ruleset-tests.csv"')
+    ctx.body = '\uFEFF' + csv
+  })
   // the report definitions of a ruleset as one JSON object: { stored, definitions }; stored false: the ones built
   // into the program are used. ?download=true: the definitions alone as a file
   .get('/rulesets/:id/report-definitions', async (ctx) => {

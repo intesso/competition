@@ -1,0 +1,96 @@
+{
+  "reportAttributes": {
+    "categoryName": "Category",
+    "clubName": "Club",
+    "performerName": "Athlete",
+    "combinationName": "Combination",
+    "performerNumber": "No.",
+    "combinationRankPoints": "Rank points TOTAL",
+    "combinationRank": "Final rank",
+    "categoryRank": "Rank",
+    "categoryRankPoints": "Rank points",
+    "categoryPoint": "Points"
+  },
+  "criteriaNames": {
+    "jumps": "Jumps",
+    "difficulty": "Difficulty",
+    "presentation": "Presentation"
+  },
+  "categoryTitles": {
+    "example-u15-speed-30s": "U15 Speed 30 s",
+    "example-u15-freestyle-single": "U15 Freestyle",
+    "example-open-speed-30s": "Open Speed 30 s",
+    "example-open-freestyle-single": "Open Freestyle"
+  },
+  "categoryNames": {
+    "example-u15-speed-30s": "U15 Speed 30 s",
+    "example-u15-freestyle-single": "U15 Freestyle",
+    "example-open-speed-30s": "Open Speed 30 s",
+    "example-open-freestyle-single": "Open Freestyle"
+  },
+  "combinationNames": {
+    "example-u15-overall": "U15 Overall",
+    "example-open-overall": "Open Overall"
+  },
+  "categoryOrder": {
+    "example-u15-speed-30s": {
+      "performerNumber": 0,
+      "performerName": 1,
+      "clubName": 2,
+      "categoryPoint": 3,
+      "categoryRank": 4
+    },
+    "example-u15-freestyle-single": {
+      "performerNumber": 0,
+      "performerName": 1,
+      "clubName": 2,
+      "categoryPoint": 3,
+      "categoryRank": 4
+    },
+    "example-open-speed-30s": {
+      "performerNumber": 0,
+      "performerName": 1,
+      "clubName": 2,
+      "categoryPoint": 3,
+      "categoryRank": 4
+    },
+    "example-open-freestyle-single": {
+      "performerNumber": 0,
+      "performerName": 1,
+      "clubName": 2,
+      "categoryPoint": 3,
+      "categoryRank": 4
+    }
+  },
+  "combinationOrder": {
+    "example-u15-overall": {
+      "performerNumber": 0,
+      "performerName": 1,
+      "clubName": 2,
+      "example-u15-speed-30s": 3,
+      "example-u15-freestyle-single": 4,
+      "combinationRankPoints": 5,
+      "combinationRank": 6
+    },
+    "example-open-overall": {
+      "performerNumber": 0,
+      "performerName": 1,
+      "clubName": 2,
+      "example-open-speed-30s": 3,
+      "example-open-freestyle-single": 4,
+      "combinationRankPoints": 5,
+      "combinationRank": 6
+    }
+  },
+  "combinationPriority": {
+    "example-u15-overall": {
+      "example-u15-freestyle-single": 0,
+      "example-u15-speed-30s": 1
+    },
+    "example-open-overall": {
+      "example-open-freestyle-single": 0,
+      "example-open-speed-30s": 1
+    }
+  },
+  "combinationMixed": {}
+}

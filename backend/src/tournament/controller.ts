@@ -4,6 +4,7 @@ import { applicationContext } from '../../applicationContext'
 import { getBodyParser, respondWith } from '../lib/common'
 import { Location, Performance, Performer, PlanInput, TournamentAndAddress, TournamentAthlete, TournamentJudge, TournamentPlan, TournamentQueueMode } from './interfaces'
 import { PlannedPerformance } from './plan'
+import { exportEventPackage } from '../eventPackage/export'
 
 export const tournamentController = new Router()
 
@@ -14,6 +15,18 @@ tournamentController
   })
   .post('/plan', inputValidation.validate, (ctx) => {
     return respondWith(ctx, () => applicationContext.tournament.planTournament(ctx.request.body as unknown as TournamentPlan[]))
+  })
+  // The event package of the tournament as a zip file: ruleset, plan, records, displays and results (see
+  // eventPackage/export.ts). ?sound=true: with tracks, music and jingles
+  .get('/:tournamentId/package', async (ctx) => {
+    const exported = await exportEventPackage(applicationContext, ctx.params.tournamentId as string, { sound: ctx.query.sound === 'true' })
+    if (!exported) {
+      ctx.status = 404
+      return
+    }
+    ctx.set('Content-Type', 'application/zip')
+    ctx.set('Content-Disposition', `attachment; filename="${encodeURIComponent(exported.fileName)}"; filename*=UTF-8''${encodeURIComponent(exported.fileName)}`)
+    ctx.body = exported.zip
   })
   // ---------- managing the plan of a tournament ----------
   // the stored plan with what is needed to edit it

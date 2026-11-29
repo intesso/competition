@@ -79,13 +79,14 @@ The direction of the ranking, the unit and free attributes are part of the data 
 
 - The ruleset has versions (`Ruleset`), and a tournament is bound to the version it is judged by. A new version (`npm run ruleset:new-version`) is a copy with ids of its own; from then on the csv files are the new version and the old one stays as it was, so an earlier tournament is recalculated with the criteria weights and calculation rules that applied to it (the weights of the sub criteria are stored with each raw point anyway). Within a version `npm run db:update` still changes the definitions in place. Records follow their category through the versions by its name.
 - Records are kept in **record lists** with a name, the label of one record ("Schweizer Rekord", shown where a new record is announced) and an organiser (Swiss records, records of a cup). The lists of the organiser of a tournament apply to it, and the lists that belong to nobody; a tournament without an organiser is compared with every list. Built: `RecordList`, `/admin/records`.
-- The tests of a package are data: raw points per judge in, expected points and ranks out. They run against the calculation engine without a database and are the acceptance of a ruleset before the event.
+- The tests of a package are data: what the judges enter per category in, expected points out (`backend/src/judging/rulesetTests.ts`, csv or JSON). They run through the calculation engine with the definitions of the ruleset and without touching a tournament, on `/admin/ruleset` and when a package is read, and are the acceptance of a ruleset before the event. Expected ranks over several performances are not part of them yet.
+- One ruleset is marked as the current one (`Ruleset.current`): new tournaments get it. It is set explicitly, so that reading the package of another organiser does not change the rules of the next tournament.
 
 **Data model of package 2**
 
 - `Organisation` (from `Club`): name, kind (club, federation, other), address. Built.
 - `Tournament`: organiser and host (both an organisation) and the version of the ruleset it is judged by. Built.
-- `Ruleset` (built): belongs to an organiser, has a name and a version (season). Judging rules, categories and combinations belong to one ruleset; their names are unique within it. A change of the rules for a new season is a new version, the old one stays for the tournaments judged by it.
+- `Ruleset` (built): belongs to an organiser, has a name and a version (season). Judging rules, categories and combinations belong to one ruleset; their names are unique within it. A change of the rules for a new season is a new version, the old one stays for the tournaments judged by it. `ReportDefinition` holds the names, titles and orders of its rankings as one JSON document.
 - `RecordList` (built): belongs to an organiser, has a name and the label shown for a new record. A record belongs to one list.
 - `Category` (built): direction of the ranking, unit of the result, free attributes.
 
@@ -111,7 +112,7 @@ The direction of the ranking, the unit and free attributes are part of the data 
 
 **Open decisions**
 
-- how a package looks in detail (folder layout, formats) and where organisers keep it
+- where organisers keep their packages (the layout and the formats are decided: `DATA_MANAGEMENT.md`, "event package", and `examples/example-cup`)
 - container only, or also a package that brings Node and PostgreSQL along for notebooks without Docker (not checked on Windows)
 - the kind of login (link by e-mail, or the directory that exists in Azure) and the Azure region
 - who owns the private repository with the data of Rope Skipping Swiss
@@ -124,8 +125,8 @@ The direction of the ranking, the unit and free attributes are part of the data 
 | 2 | data model: organisations (organiser, host), ruleset with version, record lists, general category | done |
 | 3 | managing the tournament plan | done: csv file with preview, single performances, export (`/admin/plan`); reading an Excel file directly is open |
 | 4 | managing the ruleset and the report definitions | ruleset: csv files with a preview, applied without restart, export; report definitions per ruleset as a JSON file, without a build (`/admin/ruleset`); open: editing single definitions in a form |
-| 5 | event package: export, import, example event, tests per category | |
-| 6 | portability: container, backup after every slot, spare computer (to be pulled before the next competition) | |
+| 5 | event package: export, import, example event, tests per category | done: export as a zip file (`/admin/plan`), reading a whole package with a preview, all or nothing (`/admin/package`, `backend/src/eventPackage`), the example event (`examples/example-cup`), tests per category (`/admin/ruleset`); open: expected ranks in the tests, the data of Rope Skipping Swiss as packages in their own repository |
+| 6 | portability: container, backup after every slot, spare computer | has to be ready and rehearsed before the next competition, the Einzel SM on 20 March 2027 (Team SM: 27 November 2027) |
 | 7 | login and roles | |
 | 8 | online portal for the clubs | |
 | 9 | running on Azure | |

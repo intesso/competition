@@ -12,6 +12,9 @@ import {
   DefinitionsPreview,
   LiveDisplayConfig,
   ManagedPlan,
+  PackageImportOptions,
+  PackageImportPreview,
+  PackageImportResult,
   PlannedPerformance,
   PlanPreview,
   PlanResult,
@@ -20,6 +23,7 @@ import {
   RecordList,
   ReportDefinitionsInfo,
   ReportDefinitionsPreview,
+  RulesetTestRun,
   Ruleset,
   LiveJudgeInput,
   LiveCelebration,
@@ -92,17 +96,26 @@ export interface Api {
   savePlannedPerformance: (tournamentId: string, performanceId: string | null, performance: PlannedPerformance, confirmJudgements: boolean) => Promise<PlanResult>
   removePlannedPerformance: (tournamentId: string, performanceId: string, confirmJudgements: boolean) => Promise<PlanResult>
   getPlanExportUrl: (tournamentId: string) => string
+  // reading an event package (a zip file): what it would change, and reading it completely or not at all
+  previewEventPackage: (file: Blob, options: PackageImportOptions) => Promise<PackageImportPreview>
+  importEventPackage: (file: Blob, options: PackageImportOptions) => Promise<PackageImportResult>
+  // the event package of a tournament as a zip file (ruleset, plan, records, displays, results; sound when asked for)
+  getEventPackageUrl: (tournamentId: string, sound: boolean) => string
   listRulesets: () => Promise<Ruleset[]>
   // csv files of the definitions of a ruleset: what they change, applying them, and the stored definitions as csv
   previewDefinitions: (rulesetId: string, files: string[]) => Promise<DefinitionsPreview>
   applyDefinitions: (rulesetId: string, files: string[]) => Promise<{ applied: boolean, preview: DefinitionsPreview }>
   getDefinitionsExportUrl: (rulesetId: string, file: string) => string
+  // tests per category: the text of a JSON or csv file with test cases, run through the calculation engine
+  runRulesetTests: (rulesetId: string, text: string) => Promise<RulesetTestRun>
+  getRulesetTestTemplateUrl: (rulesetId: string) => string
   // the report definitions of a ruleset as one JSON object
   getReportDefinitions: (rulesetId: string) => Promise<ReportDefinitionsInfo | null>
   getReportDefinitionsExportUrl: (rulesetId: string) => string
   previewReportDefinitions: (rulesetId: string, definitions: unknown) => Promise<ReportDefinitionsPreview>
   saveReportDefinitions: (rulesetId: string, definitions: unknown) => Promise<{ applied: boolean, preview: ReportDefinitionsPreview }>
-  updateRuleset: (id: string, ruleset: { rulesetName?: string, rulesetVersion?: string, organiserId?: string | null }) => Promise<Ruleset | null>
+  // current true: new tournaments are judged by this ruleset from now on
+  updateRuleset: (id: string, ruleset: { rulesetName?: string, rulesetVersion?: string, organiserId?: string | null, current?: boolean }) => Promise<Ruleset | null>
   setTournamentRuleset: (tournamentId: string, rulesetId: string) => Promise<Tournament | null>
   getCategory: (id: string) => Promise<Category | null>
   listCriteria: (categoryId: string) => Promise<Criteria[]>
@@ -720,6 +733,20 @@ export function provideApiContext (): Api {
     return (await axios({ headers, url, method: 'DELETE' })).data as PlanResult
   }
 
+  const packageQuery = (options: PackageImportOptions) => `confirmJudgements=${options.confirmJudgements}&restoreRawPoints=${options.restoreRawPoints}&restoreSound=${options.restoreSound}`
+
+  async function previewEventPackage (file: Blob, options: PackageImportOptions) {
+    return (await axios({ headers: { 'Content-Type': 'application/zip' }, url: `${serverBaseUrl}/api/packages/preview?${packageQuery(options)}`, method: 'POST', data: file })).data as PackageImportPreview
+  }
+
+  async function importEventPackage (file: Blob, options: PackageImportOptions) {
+    return (await axios({ headers: { 'Content-Type': 'application/zip' }, url: `${serverBaseUrl}/api/packages/import?${packageQuery(options)}`, method: 'POST', data: file })).data as PackageImportResult
+  }
+
+  function getEventPackageUrl (tournamentId: string, sound: boolean) {
+    return `${serverBaseUrl}/api/tournaments/${tournamentId}/package${sound ? '?sound=true' : ''}`
+  }
+
   function getPlanExportUrl (tournamentId: string) {
     return `${serverBaseUrl}/api/tournaments/${tournamentId}/plan/export`
   }
@@ -734,6 +761,14 @@ export function provideApiContext (): Api {
 
   function getDefinitionsExportUrl (rulesetId: string, file: string) {
     return `${serverBaseUrl}/api/judging/rulesets/${rulesetId}/definitions/${file}`
+  }
+
+  async function runRulesetTests (rulesetId: string, text: string) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/judging/rulesets/${rulesetId}/tests`, method: 'POST', data: { text } })).data as RulesetTestRun
+  }
+
+  function getRulesetTestTemplateUrl (rulesetId: string) {
+    return `${serverBaseUrl}/api/judging/rulesets/${rulesetId}/tests/template`
   }
 
   async function getReportDefinitions (rulesetId: string) {
@@ -756,7 +791,7 @@ export function provideApiContext (): Api {
     return (await axios({ headers, url: `${serverBaseUrl}/api/judging/rulesets`, method: 'GET' })).data as Ruleset[]
   }
 
-  async function updateRuleset (id: string, ruleset: { rulesetName?: string, rulesetVersion?: string, organiserId?: string | null }) {
+  async function updateRuleset (id: string, ruleset: { rulesetName?: string, rulesetVersion?: string, organiserId?: string | null, current?: boolean }) {
     return (await axios({ headers, url: `${serverBaseUrl}/api/judging/rulesets/${id}`, method: 'PUT', data: ruleset })).data as Ruleset | null
   }
 
@@ -1076,10 +1111,15 @@ export function provideApiContext (): Api {
     savePlannedPerformance,
     removePlannedPerformance,
     getPlanExportUrl,
+    getEventPackageUrl,
+    previewEventPackage,
+    importEventPackage,
     listRulesets,
     previewDefinitions,
     applyDefinitions,
     getDefinitionsExportUrl,
+    runRulesetTests,
+    getRulesetTestTemplateUrl,
     getReportDefinitions,
     getReportDefinitionsExportUrl,
     previewReportDefinitions,

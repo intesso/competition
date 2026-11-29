@@ -21,7 +21,7 @@ import { db, sql } from '../db/database'
 import { applyCompetitionRecords } from './competition-records'
 
 const migrations = resolve(__dirname, '../db-migrations')
-const IDEMPOTENT_SQL = ['0004-competition-record.sql', '0005-live-display.sql', '0006-live-screen.sql', '0007-calculation-rules-and-times.sql', '0008-organisations-and-record-lists.sql', '0009-ruleset.sql', '0010-general-category.sql', '0011-report-definition.sql']
+const IDEMPOTENT_SQL = ['0004-competition-record.sql', '0005-live-display.sql', '0006-live-screen.sql', '0007-calculation-rules-and-times.sql', '0008-organisations-and-record-lists.sql', '0009-ruleset.sql', '0010-general-category.sql', '0011-report-definition.sql', '0012-current-ruleset.sql']
 
 export type Row = { [column: string]: string }
 
@@ -87,7 +87,8 @@ export async function getCsvRuleset (q: Queryable): Promise<RulesetRow> {
   }
   if (!ruleset) {
     ruleset = { id: uuidv4(), rulesetName, rulesetVersion }
-    await q.query(sql`INSERT INTO "Ruleset" (id, "rulesetName", "rulesetVersion", "createdAt") VALUES (${ruleset.id}, ${rulesetName}, ${rulesetVersion}, ${new Date()})`)
+    // the first ruleset of a database is the current one
+    await q.query(sql`INSERT INTO "Ruleset" (id, "rulesetName", "rulesetVersion", "createdAt", "current") VALUES (${ruleset.id}, ${rulesetName}, ${rulesetVersion}, ${new Date()}, true)`)
   }
   await q.query(sql`UPDATE "JudgingRule" SET "rulesetId" = ${ruleset.id} WHERE "rulesetId" IS NULL`)
   await q.query(sql`UPDATE "Category" SET "rulesetId" = ${ruleset.id} WHERE "rulesetId" IS NULL`)

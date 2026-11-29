@@ -22,14 +22,19 @@ export async function updateRuleset (id: string, change: { rulesetName?: string,
   return updated
 }
 
-// The ruleset new tournaments are judged by: the one named in backend/.env (RULESET_NAME, RULESET_VERSION),
-// else the newest. null: a database without rulesets (not updated yet).
+// The ruleset new tournaments are judged by: the one marked as current (set when a new version is created, or
+// under /admin/organisations); reading an event package does not change it.
+// null: a database without rulesets (not updated yet).
 export async function getCurrentRuleset () {
   const rulesets = await listRulesets()
-  const rulesetName = (process.env.RULESET_NAME || '').trim()
-  const rulesetVersion = (process.env.RULESET_VERSION || '').trim()
-  const named = rulesets.filter(r => (!rulesetName || r.rulesetName === rulesetName) && (!rulesetVersion || r.rulesetVersion === rulesetVersion))
-  return (rulesetName || rulesetVersion ? named[named.length - 1] : undefined) ?? rulesets[rulesets.length - 1] ?? null
+  return rulesets.find(r => r.current) ?? rulesets[rulesets.length - 1] ?? null
+}
+
+export async function setCurrentRuleset (id: string) {
+  await db.tx(async (tx) => {
+    await Ruleset(tx).update({ current: true }, { current: false })
+    await Ruleset(tx).update({ id }, { current: true, updatedAt: new Date() })
+  })
 }
 
 // a name is unique within a ruleset: without a ruleset the row of the current ruleset is meant

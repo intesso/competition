@@ -1,6 +1,7 @@
 /* eslint-disable camelcase */
 // Reading and changing the plan of a tournament in the database. A change is one transaction: it is applied
 // completely or not at all.
+import { Queryable } from '@databases/pg'
 import { v4 as uuidv4 } from 'uuid'
 import { Category, db, Location, Organisation, Performance, Performer, Slot, sql } from '../lib/db/database'
 import { PerformanceJudge } from './interfaces'
@@ -62,9 +63,10 @@ export interface PlanChangeSet {
   remove: string[]
 }
 
-export async function applyPlanChanges (changes: PlanChangeSet): Promise<void> {
+// outer: the transaction this change is a step of; without one it is a transaction of its own
+export async function applyPlanChanges (changes: PlanChangeSet, outer?: Queryable): Promise<void> {
   const { tournamentId, rulesetId } = changes
-  await db.tx(async (tx) => {
+  const run = async (tx: Queryable) => {
     const now = new Date()
     const deleteJudgements = async (performanceId: string) => {
       await tx.query(sql`DELETE FROM "CategoryRank" WHERE "categoryPointId" IN (SELECT id FROM "CategoryPoint" WHERE "performanceId" = ${performanceId})`)
@@ -106,5 +108,7 @@ export async function applyPlanChanges (changes: PlanChangeSet): Promise<void> {
         await Performance(tx).insert({ id: uuidv4(), tournamentId, performanceName: p.performanceName, ...values, createdAt: now })
       }
     }
-  })
+  }
+  if (outer) await run(outer)
+  else await db.tx(run)
 }

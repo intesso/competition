@@ -21,6 +21,7 @@
 - [backend](./backend/README.md)
 - [frontend](./frontend/README.md)
 - [data management (input data)](./DATA_MANAGEMENT.md)
+- [example event](./examples/example-cup): a small competition with invented rules, clubs and persons as an event package, to try the system with (see "event package" in the data management)
 
 
 ## impressions

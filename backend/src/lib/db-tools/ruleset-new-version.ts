@@ -31,7 +31,9 @@ export async function createRulesetVersion (rulesetVersion: string) {
     }
     const now = new Date()
     const audit = { createdAt: now, createdBy: null, updatedAt: null, updatedBy: null }
-    const [target] = await Ruleset(tx).insert({ id: uuidv4(), organiserId: sourceRow?.organiserId ?? null, rulesetName: source.rulesetName, rulesetVersion, ...audit })
+    // new tournaments are judged by the new version from now on
+    await tx.query(sql`UPDATE "Ruleset" SET "current" = false WHERE "current"`)
+    const [target] = await Ruleset(tx).insert({ id: uuidv4(), organiserId: sourceRow?.organiserId ?? null, rulesetName: source.rulesetName, rulesetVersion, current: true, ...audit })
 
     // the report definitions of the version, if it has some of its own
     if (((await tx.query(sql`SELECT to_regclass('"ReportDefinition"') AS t`)) as { t: string | null }[])[0].t) {

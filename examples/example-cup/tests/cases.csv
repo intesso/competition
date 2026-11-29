@@ -1,0 +1,53 @@
+test,categoryName,judgeId,criteriaName,subCriteriaName,value,expectedCategoryPoint,expectedCriteriaPoint
+speed: all judges agree,example-u15-speed-30s,J1,jumps,count,80,80,80
+speed: all judges agree,example-u15-speed-30s,J1,jumps,falseStart,0,,
+speed: all judges agree,example-u15-speed-30s,J2,jumps,count,80,,
+speed: all judges agree,example-u15-speed-30s,J2,jumps,falseStart,0,,
+speed: all judges agree,example-u15-speed-30s,J3,jumps,count,80,,
+speed: all judges agree,example-u15-speed-30s,J3,jumps,falseStart,0,,
+"speed: within the tolerance, rounded up",example-u15-speed-30s,J1,jumps,count,80,81,81
+"speed: within the tolerance, rounded up",example-u15-speed-30s,J1,jumps,falseStart,0,,
+"speed: within the tolerance, rounded up",example-u15-speed-30s,J2,jumps,count,81,,
+"speed: within the tolerance, rounded up",example-u15-speed-30s,J2,jumps,falseStart,0,,
+"speed: within the tolerance, rounded up",example-u15-speed-30s,J3,jumps,count,82,,
+"speed: within the tolerance, rounded up",example-u15-speed-30s,J3,jumps,falseStart,0,,
+"speed: two judges agree, their count is taken",example-open-speed-30s,J1,jumps,count,80,80,80
+"speed: two judges agree, their count is taken",example-open-speed-30s,J1,jumps,falseStart,0,,
+"speed: two judges agree, their count is taken",example-open-speed-30s,J2,jumps,count,80,,
+"speed: two judges agree, their count is taken",example-open-speed-30s,J2,jumps,falseStart,0,,
+"speed: two judges agree, their count is taken",example-open-speed-30s,J3,jumps,count,81,,
+"speed: two judges agree, their count is taken",example-open-speed-30s,J3,jumps,falseStart,0,,
+speed: an average with decimals is rounded up,example-open-speed-30s,J1,jumps,count,90,92,92
+speed: an average with decimals is rounded up,example-open-speed-30s,J1,jumps,falseStart,0,,
+speed: an average with decimals is rounded up,example-open-speed-30s,J2,jumps,count,91,,
+speed: an average with decimals is rounded up,example-open-speed-30s,J2,jumps,falseStart,0,,
+speed: an average with decimals is rounded up,example-open-speed-30s,J3,jumps,count,93,,
+speed: an average with decimals is rounded up,example-open-speed-30s,J3,jumps,falseStart,0,,
+speed: one judge far away is dropped,example-open-speed-30s,J1,jumps,count,90,91,91
+speed: one judge far away is dropped,example-open-speed-30s,J1,jumps,falseStart,0,,
+speed: one judge far away is dropped,example-open-speed-30s,J2,jumps,count,91,,
+speed: one judge far away is dropped,example-open-speed-30s,J2,jumps,falseStart,0,,
+speed: one judge far away is dropped,example-open-speed-30s,J3,jumps,count,99,,
+speed: one judge far away is dropped,example-open-speed-30s,J3,jumps,falseStart,0,,
+speed: a false start costs five jumps,example-u15-speed-30s,J1,jumps,count,80,75,75
+speed: a false start costs five jumps,example-u15-speed-30s,J1,jumps,falseStart,1,,
+speed: a false start costs five jumps,example-u15-speed-30s,J2,jumps,count,80,,
+speed: a false start costs five jumps,example-u15-speed-30s,J2,jumps,falseStart,1,,
+speed: a false start costs five jumps,example-u15-speed-30s,J3,jumps,count,80,,
+speed: a false start costs five jumps,example-u15-speed-30s,J3,jumps,falseStart,1,,
+freestyle: weighted difficulty and presentation,example-u15-freestyle-single,J1,difficulty,basic,10,15.8,21
+freestyle: weighted difficulty and presentation,example-u15-freestyle-single,J1,difficulty,advanced,5,,
+freestyle: weighted difficulty and presentation,example-u15-freestyle-single,J2,difficulty,basic,12,,
+freestyle: weighted difficulty and presentation,example-u15-freestyle-single,J2,difficulty,advanced,5,,
+freestyle: weighted difficulty and presentation,example-u15-freestyle-single,J3,presentation,rhythm,8,,8
+freestyle: weighted difficulty and presentation,example-u15-freestyle-single,J3,presentation,mistakes,1,,
+freestyle: weighted difficulty and presentation,example-u15-freestyle-single,J4,presentation,rhythm,9,,
+freestyle: weighted difficulty and presentation,example-u15-freestyle-single,J4,presentation,mistakes,0,,
+freestyle: half points,example-open-freestyle-single,J1,difficulty,basic,10,16.1,20.5
+freestyle: half points,example-open-freestyle-single,J1,difficulty,advanced,5,,
+freestyle: half points,example-open-freestyle-single,J2,difficulty,basic,11,,
+freestyle: half points,example-open-freestyle-single,J2,difficulty,advanced,5,,
+freestyle: half points,example-open-freestyle-single,J3,presentation,rhythm,10,,9.5
+freestyle: half points,example-open-freestyle-single,J3,presentation,mistakes,0,,
+freestyle: half points,example-open-freestyle-single,J4,presentation,rhythm,9,,
+freestyle: half points,example-open-freestyle-single,J4,presentation,mistakes,0,,

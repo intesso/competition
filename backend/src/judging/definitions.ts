@@ -120,6 +120,36 @@ function ids (files: DefinitionFiles): { [kind: string]: Set<string> | undefined
 
 class Rollback extends Error {}
 
+// Applies the files within a transaction and fills the preview with what that changed. A wrong value throws.
+export async function applyDefinitionsInTransaction (tx: Queryable, ruleset: { id: string, rulesetName: string, rulesetVersion: string }, files: DefinitionFiles, preview: DefinitionsPreview) {
+  const before = await snapshot(tx, ruleset.id)
+  await applyDefinitionFiles(tx, ruleset, files)
+  const after = await snapshot(tx, ruleset.id)
+  const given = ids(files)
+  for (const kind of Object.keys(after) as DefinitionKind[]) {
+    for (const [key, row] of Object.entries(after[kind])) {
+      const old = before[kind][key]
+      const now = flatten(row.values)
+      if (!old) {
+        preview.added.push({ kind, name: row.name, changes: [] })
+        continue
+      }
+      const was = flatten(old.values)
+      const changes = [...new Set([...Object.keys(was), ...Object.keys(now)])]
+        .filter(field => (was[field] ?? '') !== (now[field] ?? ''))
+        .map(field => ({ field, from: was[field] ?? '', to: now[field] ?? '' }))
+      if (changes.length) preview.changed.push({ kind, name: row.name, changes })
+      else if (given[kind]?.has(key)) preview.unchanged++
+    }
+    const inFiles = given[kind]
+    if (inFiles) {
+      for (const [key, row] of Object.entries(before[kind])) {
+        if (!inFiles.has(key)) preview.notInFiles.push({ kind, name: row.name })
+      }
+    }
+  }
+}
+
 // What the csv files change in the definitions of a ruleset. apply false: only tell, nothing is changed.
 export async function previewOrApplyDefinitions (rulesetId: string, texts: string[], apply: boolean): Promise<{ applied: boolean, preview: DefinitionsPreview } | null> {
   const [ruleset] = (await db.query(sql`SELECT id, "rulesetName", "rulesetVersion" FROM "Ruleset" WHERE id = ${rulesetId}`)) as { id: string, rulesetName: string, rulesetVersion: string }[]
@@ -132,32 +162,7 @@ export async function previewOrApplyDefinitions (rulesetId: string, texts: strin
   let applied = false
   try {
     await db.tx(async (tx) => {
-      const before = await snapshot(tx, rulesetId)
-      await applyDefinitionFiles(tx, ruleset, files)
-      const after = await snapshot(tx, rulesetId)
-      const given = ids(files)
-      for (const kind of Object.keys(after) as DefinitionKind[]) {
-        for (const [key, row] of Object.entries(after[kind])) {
-          const old = before[kind][key]
-          const now = flatten(row.values)
-          if (!old) {
-            preview.added.push({ kind, name: row.name, changes: [] })
-            continue
-          }
-          const was = flatten(old.values)
-          const changes = [...new Set([...Object.keys(was), ...Object.keys(now)])]
-            .filter(field => (was[field] ?? '') !== (now[field] ?? ''))
-            .map(field => ({ field, from: was[field] ?? '', to: now[field] ?? '' }))
-          if (changes.length) preview.changed.push({ kind, name: row.name, changes })
-          else if (given[kind]?.has(key)) preview.unchanged++
-        }
-        const inFiles = given[kind]
-        if (inFiles) {
-          for (const [key, row] of Object.entries(before[kind])) {
-            if (!inFiles.has(key)) preview.notInFiles.push({ kind, name: row.name })
-          }
-        }
-      }
+      await applyDefinitionsInTransaction(tx, ruleset, files, preview)
       if (!apply) throw new Rollback()
       applied = true
     })
