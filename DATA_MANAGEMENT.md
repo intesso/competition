@@ -275,7 +275,30 @@ Clubs, federations and other organisers are organisations (table `Organisation`,
 organiser and the host of each tournament. Clubs are still created with the tournament plan.
 
 
-## import tournament data
+## manage the tournament plan
+
+The plan of a tournament is managed under `/admin/plan` ("Turnier Plan verwalten"), no script and no Postman:
+
+- **Read a plan file (csv):** export the plan sheet of the Excel file as csv and choose it. A preview shows what is
+  new, what changes and what is removed, and what is wrong with the file (a category the ruleset of the tournament
+  does not have, two performances on the same field in the same slot, the plan of another tournament …). Nothing
+  is changed until "Übernehmen"; then everything is applied or nothing.
+- **"Starts entfernen, die in der Datei fehlen":** on by default, the file is the whole plan. Switch it off to
+  read a file that only holds a part.
+- **Single performances:** add one, move it to another slot or field, replace the athlete or team, change the
+  club, the category or the judges, remove it.
+- **Judged performances are protected:** removing one, or giving it another category, deletes its judgements and
+  has to be confirmed; its name cannot be changed any more. Moving it or changing its judges keeps the judgements.
+  A performance that holds a confirmed record cannot be removed.
+- **Export:** "Als csv exportieren" gives the stored plan in the format of a plan file (opens in Excel).
+
+The tournament itself is created under `/admin/add-tournament` (or with the first import by script, below). The
+csv file of a real competition holds names of persons: keep it in the data folder of the organiser.
+A performance is told by its `performanceName`: a new name in the file is a new performance and the old one is
+removed. Slots that are left without a performance stay in the queue.
+
+
+## import tournament data (by script)
 
 > NOTE: tournament updates should be possible before the event without having to DROP the whole DB Schema
 

@@ -21,8 +21,14 @@ import {
   QueueRun,
   QueueRunPerformanceJudge,
   CurrentTournamentQueue,
-  TournamentQueueMode
+  TournamentQueueMode,
+  ManagedPlan,
+  PlanInput,
+  PlanResult
 } from './interfaces'
+import { readCsv } from '../lib/db/csv-import'
+import { comparePlan, groupPlanRows, PlannedPerformance, PlanPreview, planToCsv } from './plan'
+import { applyPlanChanges, findPerformancesWithRecords, findStoredPlan, PlanChangeSet } from './planRepository'
 import {
   deleteLocation,
   deleteTournamentQueueForTournamentId,
@@ -348,6 +354,131 @@ export class TournamentService implements ITournamentContext {
     // the plan of the current slot may have changed
     ctx.live.invalidate(tournament.id)
     return tournamentPlan
+  }
+
+  // ---------- managing the plan (see plan.ts) ----------
+
+  private async planContext (tournamentId: string) {
+    const tournament = await getTournamentById(tournamentId)
+    if (!tournament) return null
+    const rulesetId = (tournament as { rulesetId?: string | null }).rulesetId ?? null
+    const categories = ((await this.getApplicationContext().judging.listCategories(rulesetId)) ?? []).map(c => c.categoryName)
+    return { tournament, rulesetId, categories, stored: await findStoredPlan(tournamentId) }
+  }
+
+  async getManagedPlan (tournamentId: string): Promise<ManagedPlan | null> {
+    const context = await this.planContext(tournamentId)
+    if (!context) return null
+    return { tournamentId, tournamentName: context.tournament.tournamentName, categories: context.categories.sort(), performances: context.stored }
+  }
+
+  private readPlanInput (input: PlanInput, tournamentName: string) {
+    let rows: Partial<TournamentPlan>[] = []
+    const errors: string[] = []
+    if (typeof input.csv === 'string') {
+      try {
+        rows = readCsv<Partial<TournamentPlan>[]>(input.csv.replace(/^\uFEFF/, ''))
+      } catch (error) {
+        errors.push(`the file is not a csv file: ${error instanceof Error ? error.message : error}`)
+      }
+    } else if (Array.isArray(input.rows)) {
+      rows = input.rows
+    }
+    const grouped = groupPlanRows(rows)
+    errors.push(...grouped.errors)
+    if (!grouped.performances.length && !errors.length) errors.push('the plan holds no performance')
+    // a plan of another tournament is not applied to this one
+    const others = [...new Set(rows.map(r => String(r.tournamentName ?? '').trim()).filter(name => name && name !== tournamentName))]
+    if (others.length) errors.push(`the file is the plan of "${others.join('", "')}", not of "${tournamentName}"`)
+    return { performances: grouped.performances, errors }
+  }
+
+  async previewPlan (tournamentId: string, input: PlanInput): Promise<PlanPreview | null> {
+    const context = await this.planContext(tournamentId)
+    if (!context) return null
+    const { performances, errors } = this.readPlanInput(input, context.tournament.tournamentName)
+    const preview = comparePlan(context.stored, performances, { categories: new Set(context.categories), removeMissing: input.removeMissing !== false, errors })
+    // a record that was confirmed in the tournament belongs to its performance
+    const withRecords = await findPerformancesWithRecords(preview.removed.map(p => p.performanceId))
+    for (const p of preview.removed.filter(r => withRecords.includes(r.performanceId))) {
+      preview.errors.push(`"${p.performanceName}" holds a confirmed record: remove the record before the performance`)
+    }
+    return preview
+  }
+
+  async applyPlan (tournamentId: string, input: PlanInput): Promise<PlanResult | null> {
+    const context = await this.planContext(tournamentId)
+    if (!context) return null
+    const { performances } = this.readPlanInput(input, context.tournament.tournamentName)
+    const preview = (await this.previewPlan(tournamentId, input)) as PlanPreview
+    return await this.applyPreview(tournamentId, context.rulesetId, preview, performances, [], input.confirmJudgements === true)
+  }
+
+  private async applyPreview (tournamentId: string, rulesetId: string | null, preview: PlanPreview, planned: PlannedPerformance[], rename: PlanChangeSet['rename'], confirmJudgements: boolean): Promise<PlanResult> {
+    if (preview.errors.length) return { applied: false, needsConfirmation: false, preview }
+    if (preview.losingJudgements.length && !confirmJudgements) return { applied: false, needsConfirmation: true, preview }
+    const byName = new Map(planned.map(p => [p.performanceName, p]))
+    await applyPlanChanges({
+      tournamentId,
+      rulesetId,
+      rename,
+      save: [...preview.added, ...preview.changed.map(c => byName.get(c.performanceName) as PlannedPerformance)],
+      resetJudgements: preview.changed.filter(c => c.losesJudgements).map(c => c.performanceId),
+      remove: preview.removed.map(p => p.performanceId)
+    })
+    // the plan of the current slot may have changed
+    this.getApplicationContext().live.invalidate(tournamentId)
+    return { applied: true, needsConfirmation: false, preview }
+  }
+
+  // One performance of the plan: a new one (performanceId null) or a change of a stored one.
+  async savePlannedPerformance (tournamentId: string, performanceId: string | null, performance: Partial<PlannedPerformance>, confirmJudgements = false): Promise<PlanResult | null> {
+    const context = await this.planContext(tournamentId)
+    if (!context) return null
+    const judges = Array.isArray(performance.judges) ? performance.judges : []
+    const base = { ...performance, tournamentName: context.tournament.tournamentName } as unknown as Partial<TournamentPlan>
+    const rows: Partial<TournamentPlan>[] = judges.length
+      ? judges.map(j => ({ ...base, judgeDevice: j.judgeId, judgeName: j.judgeName, criteriaName: j.criteriaName }))
+      : [base]
+    const { performances, errors } = this.readPlanInput({ rows }, context.tournament.tournamentName)
+    const planned = performances[0]
+    let stored = context.stored
+    const rename: PlanChangeSet['rename'] = []
+    if (performanceId) {
+      const current = stored.find(s => s.performanceId === performanceId)
+      if (!current) return null
+      if (planned && planned.performanceName !== current.performanceName) {
+        if (current.judged) errors.push(`"${current.performanceName}" has judgements: its name cannot be changed any more`)
+        if (stored.some(s => s.performanceName === planned.performanceName)) errors.push(`a performance with the name "${planned.performanceName}" exists already`)
+        rename.push({ performanceId, performanceName: planned.performanceName })
+        stored = stored.map(s => (s.performanceId === performanceId ? { ...s, performanceName: planned.performanceName } : s))
+      }
+    } else if (planned && stored.some(s => s.performanceName === planned.performanceName)) {
+      errors.push(`a performance with the name "${planned.performanceName}" exists already`)
+    }
+    const preview = comparePlan(stored, performances, { categories: new Set(context.categories), removeMissing: false, errors })
+    // a new name alone is a change too
+    if (rename.length && planned && !preview.errors.length && !preview.changed.length) {
+      preview.unchanged = 0
+      preview.changed.push({ performanceName: planned.performanceName, performanceId: performanceId as string, judged: false, changes: [], losesJudgements: false })
+    }
+    return await this.applyPreview(tournamentId, context.rulesetId, preview, performances, rename, confirmJudgements)
+  }
+
+  async removePlannedPerformance (tournamentId: string, performanceId: string, confirmJudgements = false): Promise<PlanResult | null> {
+    const context = await this.planContext(tournamentId)
+    const current = context?.stored.find(s => s.performanceId === performanceId)
+    if (!context || !current) return null
+    const preview: PlanPreview = { errors: [], added: [], changed: [], removed: [current], unchanged: 0, losingJudgements: current.judged ? [current.performanceName] : [] }
+    if ((await findPerformancesWithRecords([performanceId])).length) preview.errors.push(`"${current.performanceName}" holds a confirmed record: remove the record before the performance`)
+    return await this.applyPreview(tournamentId, context.rulesetId, preview, [], [], confirmJudgements)
+  }
+
+  async exportPlanCsv (tournamentId: string): Promise<{ fileName: string, csv: string } | null> {
+    const context = await this.planContext(tournamentId)
+    if (!context) return null
+    const name = context.tournament.tournamentName
+    return { fileName: `Tournament_${name.replace(/[^A-Za-z0-9äöüÄÖÜ_-]+/g, '_')}.csv`, csv: planToCsv(name, context.stored) }
   }
 
   async getTournamentPlan (tournamentId: string): Promise<TournamentPlanDetails[] | null> {

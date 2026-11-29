@@ -24,6 +24,65 @@ export interface Club extends Address {
   associationId?: string
 }
 
+// ---------- managing the plan of a tournament ----------
+export interface PlanJudge {
+  // the judge device (J1, J2 …)
+  judgeId: string
+  judgeName: string
+  criteriaName: string
+}
+
+// one performance of a plan with the judges planned for it
+export interface PlannedPerformance {
+  performanceName: string
+  slotNumber: number
+  locationName: string
+  categoryName: string
+  performerName: string
+  performerNumber: number | null
+  clubName: string
+  judges: PlanJudge[]
+}
+
+export interface StoredPerformance extends PlannedPerformance {
+  performanceId: string
+  // judges have entered something for it
+  judged: boolean
+}
+
+export interface ManagedPlan {
+  tournamentId: string
+  tournamentName: string
+  // names of the categories of the ruleset the tournament is judged by
+  categories: string[]
+  performances: StoredPerformance[]
+}
+
+export interface PlanChange {
+  performanceName: string
+  performanceId: string
+  judged: boolean
+  changes: { field: string, from: string, to: string }[]
+  losesJudgements: boolean
+}
+
+// what applying a plan would do (or did) to the stored plan
+export interface PlanPreview {
+  errors: string[]
+  added: PlannedPerformance[]
+  changed: PlanChange[]
+  removed: StoredPerformance[]
+  unchanged: number
+  // performances whose judgements are deleted when the plan is applied
+  losingJudgements: string[]
+}
+
+export interface PlanResult {
+  applied: boolean
+  needsConfirmation: boolean
+  preview: PlanPreview
+}
+
 // One version of the judging rules, criteria, categories and combinations of an organiser.
 // `current` marks the one new tournaments are judged by.
 export interface Ruleset {
