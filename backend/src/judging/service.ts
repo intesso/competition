@@ -4,6 +4,8 @@ import { CalculationPointsInput, CalculationJudgeCriteriaGroup } from '../calcul
 import { criteriaRuleFields, withSubCriteriaRules } from '../calculation/rules'
 import { Id, isNotNull, newRecordAttributes } from '../lib/common'
 import { Category as CategoryDAO } from '../lib/db/__generated__'
+import { DefinitionsPreview, exportDefinitionFile, previewOrApplyDefinitions } from './definitions'
+import { DEFINITION_FILES, DefinitionFile } from '../lib/db-tools/update-db'
 import { IJudgingRuleContext, Criteria, RawPoint, JudgingRule, Category, Combination, RulesetInfo, RulesetInput, WeightedCategory } from './interfaces'
 import { listCategories, getCategoryByCategoryName, getCategoryById, findCriteriaByCategoryId, findJudgingRuleByCategoryId, findJudgingRuleById, findRawPoints, getCriteriaById, insertCategory, insertCategoryCombination, insertCombination, insertCriteria, insertJudgingRule, insertOrUpdateRawPoint, listCriteria, listCombinations, listCategoryCombinations, getCriteriaByCategoryIdAndName, deleteRawPointsForPerformance, deleteRawPoint, getRawPointById, backupRawPoint, getRawPoint, getCurrentRuleset, listRulesets, updateRuleset } from './repository'
 
@@ -65,6 +67,26 @@ export class JudgingRuleService implements IJudgingRuleContext {
   resetDefinitions () {
     _categoriesLookup = null
     _criteriaLookup = null
+  }
+
+  async previewDefinitions (rulesetId: string, texts: string[]): Promise<DefinitionsPreview | null> {
+    return (await previewOrApplyDefinitions(rulesetId, Array.isArray(texts) ? texts : [], false))?.preview ?? null
+  }
+
+  // applied completely or not at all; the backend works with the new definitions at once, no restart
+  async applyDefinitions (rulesetId: string, texts: string[]): Promise<{ applied: boolean, preview: DefinitionsPreview } | null> {
+    const result = await previewOrApplyDefinitions(rulesetId, Array.isArray(texts) ? texts : [], true)
+    if (result?.applied) {
+      this.resetDefinitions()
+      this.getApplicationContext().live.resetDefinitions()
+    }
+    return result
+  }
+
+  async exportDefinitions (rulesetId: string, file: string): Promise<{ fileName: string, csv: string } | null> {
+    if (!(DEFINITION_FILES as readonly string[]).includes(file)) return null
+    if (!(await listRulesets()).some(r => r.id === rulesetId)) return null
+    return { fileName: file, csv: await exportDefinitionFile(rulesetId, file as DefinitionFile) }
   }
 
   lookupCategory (id: string): Category & Id | null {

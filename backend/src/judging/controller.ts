@@ -54,6 +54,25 @@ judgingController
   .get('/rulesets', (ctx) => {
     return respondWith(ctx, () => applicationContext.judging.listRulesets())
   })
+  // csv files of the definitions of a ruleset: { files: [text of a csv file, …] }. preview tells what they change,
+  // apply changes it, completely or not at all
+  .post('/rulesets/:id/definitions/preview', (ctx) => {
+    return respondWith(ctx, () => applicationContext.judging.previewDefinitions(ctx.params.id as string, (ctx.request.body as { files?: string[] }).files ?? []))
+  })
+  .post('/rulesets/:id/definitions/apply', (ctx) => {
+    return respondWith(ctx, () => applicationContext.judging.applyDefinitions(ctx.params.id as string, (ctx.request.body as { files?: string[] }).files ?? []))
+  })
+  // the stored definitions as a csv file: JudgingRule.csv, Category.csv, Criteria.csv or Combination.csv
+  .get('/rulesets/:id/definitions/:file', async (ctx) => {
+    const file = await applicationContext.judging.exportDefinitions(ctx.params.id as string, ctx.params.file as string)
+    if (!file) {
+      ctx.status = 404
+      return
+    }
+    ctx.set('Content-Type', 'text/csv; charset=utf-8')
+    ctx.set('Content-Disposition', `attachment; filename="${file.fileName}"`)
+    ctx.body = '\uFEFF' + file.csv
+  })
   // name, version and organiser of a ruleset: { rulesetName, rulesetVersion, organiserId }
   .put('/rulesets/:id', (ctx) => {
     return respondWith(ctx, () => applicationContext.judging.updateRuleset(ctx.params.id as string, ctx.request.body as unknown as RulesetInput))

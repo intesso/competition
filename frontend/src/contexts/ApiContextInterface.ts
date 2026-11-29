@@ -83,6 +83,27 @@ export interface PlanResult {
   preview: PlanPreview
 }
 
+// ---------- managing the definitions of a ruleset ----------
+export type DefinitionKind = 'judgingRules' | 'criteria' | 'categories' | 'combinations' | 'categoryWeights'
+
+export interface DefinitionChange {
+  kind: DefinitionKind
+  name: string
+  changes: { field: string, from: string, to: string }[]
+}
+
+// what csv files of the definitions change in a ruleset
+export interface DefinitionsPreview {
+  // the files that were recognised by their columns
+  files: string[]
+  errors: string[]
+  added: DefinitionChange[]
+  changed: DefinitionChange[]
+  // stored rows the files do not hold: they stay, nothing is deleted
+  notInFiles: { kind: DefinitionKind, name: string }[]
+  unchanged: number
+}
+
 // One version of the judging rules, criteria, categories and combinations of an organiser.
 // `current` marks the one new tournaments are judged by.
 export interface Ruleset {

@@ -1,3 +1,4 @@
+import { DefinitionsPreview } from './definitions'
 import { IGetApplicationContext } from '../../applicationContext'
 import { CalculationPointsInput } from '../calculation/interfaces'
 import { Id } from '../lib/common'
@@ -83,6 +84,10 @@ export interface IJudgingRuleContext extends IGetApplicationContext {
   updateRuleset: (id: string, input: RulesetInput) => Promise<RulesetInfo | null>
   // the definitions were changed in the database: read them again
   resetDefinitions: () => void
+  // csv files of the definitions (see definitions.ts): what they change, and applying them
+  previewDefinitions: (rulesetId: string, texts: string[]) => Promise<DefinitionsPreview | null>
+  applyDefinitions: (rulesetId: string, texts: string[]) => Promise<{ applied: boolean, preview: DefinitionsPreview } | null>
+  exportDefinitions: (rulesetId: string, file: string) => Promise<{ fileName: string, csv: string } | null>
   addCombination: (
     combinationName: string,
     weightedCategories: WeightedCategory[]

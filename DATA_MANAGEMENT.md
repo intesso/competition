@@ -144,7 +144,25 @@ RULESET_VERSION=2026               # default: 1
 - Records follow their category through the versions by the name of the category.
 
 
-## update master data
+## manage the ruleset
+
+The definitions of a ruleset are managed under `/admin/ruleset` ("Regelwerk verwalten"), without the command line
+and without a restart:
+
+- **Read csv files:** choose one or more of `JudgingRule.csv`, `Category.csv`, `Criteria.csv`, `Combination.csv`
+  (exported from the Excel file). They are recognised by their columns. A preview shows what is new and what
+  changes, field by field, and what is wrong with the files. Nothing is changed until "Übernehmen"; then all files
+  are applied or none.
+- Rows are updated by their id and new rows are inserted, nothing is deleted. Rows that are stored but not in the
+  files are listed and stay.
+- The backend and the public displays work with the new definitions at once.
+- **Export:** the stored definitions of the chosen version as csv files in the same format.
+
+The changes apply to every tournament of that version of the ruleset. It is the same update as
+`npm run db:update` below, which still works for setting up a computer.
+
+
+## update master data (command line)
 
 Changes in the definitions (a new category or criteria, other weights, times, calculation building blocks) can be
 brought into an existing database without dropping it:

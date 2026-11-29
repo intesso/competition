@@ -229,6 +229,8 @@ export interface LiveDisplayView {
 }
 
 export interface ILiveContext {
+  // the definitions (criteria, categories) were changed: forget what is kept of them
+  resetDefinitions: () => void
   // judge device -> server
   setJudgeState: (tournamentId: string, input: LiveJudgeInput) => Promise<{ ok: boolean, rev?: string, error?: string }>
   getJudgeRev: (tournamentId: string, performanceId: string, judgeId: string, criteriaId: string) => string | null
