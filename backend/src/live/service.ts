@@ -1,4 +1,6 @@
 import { IGetApplicationContext } from '../../applicationContext'
+import { resolveCriteriaRules } from '../calculation/engine'
+import { criteriaRuleFields } from '../calculation/rules'
 import { PerformanceJudge } from '../tournament/interfaces'
 // read-only access to the queue and the performances of a slot (same functions the tournament service uses)
 import { findPerformances, getTournamentQueueByTournamentId } from '../tournament/repository'
@@ -48,9 +50,9 @@ interface Subscriber {
 
 const BROADCAST_DELAY_MS = 100
 
-// counted disciplines: the criteria the calculation engine aggregates with the bandwidth rule
-function isSpeedRule (criteriaNames: string[]) {
-  return criteriaNames.includes('speed') || criteriaNames.includes('tripleUnders')
+// counted: the judges of this criteria are combined with the bandwidth rule (what the definition says, else by name)
+function isCounted (criteria: unknown) {
+  return resolveCriteriaRules(criteria).aggregation === 'bandwidth'
 }
 // devices that stop asking for the queue do not send anything: look regularly whether somebody dropped out
 const CONNECTION_CHECK_MS = 2000
@@ -206,7 +208,7 @@ export class LiveService implements ILiveContext {
       if (!category || settings.has(category.judgingRuleId)) continue
       const rule = await ctx.judging.getJudgingRule(category.judgingRuleId)
       const criteria = await ctx.judging.listCriteriaByCategoryId(categoryId)
-      const speed = isSpeedRule((criteria || []).map(c => c.criteriaName))
+      const speed = (criteria || []).some(isCounted)
       settings.set(category.judgingRuleId, {
         judgingRuleId: category.judgingRuleId,
         judgingRuleName: rule?.judgingRuleName || '',
@@ -341,7 +343,9 @@ export class LiveService implements ILiveContext {
       criteriaId: criteria.id,
       criteriaName: criteria.criteriaName,
       criteriaWeight: criteria.criteriaWeight,
-      subCriteriaDefinition: criteria.subCriteriaDefinition || {}
+      subCriteriaDefinition: criteria.subCriteriaDefinition || {},
+      ...criteriaRuleFields(criteria),
+      counted: isCounted(criteria)
     }
     this.criteriaById.set(live.criteriaId, live)
     return live
@@ -396,7 +400,7 @@ export class LiveService implements ILiveContext {
         categoryName: category?.categoryName || '',
         judgingRuleId: category?.judgingRuleId || '',
         disqualified: p.disqualified === true,
-        speed: isSpeedRule(Object.keys(criteria)),
+        speed: Object.values(criteria).some(c => c.counted),
         judges: (p.judges || []) as PerformanceJudge[],
         criteria
       })

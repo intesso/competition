@@ -26,9 +26,9 @@ npm start
 ```sh
 # creates database schema, inserts masterdata, updates db
 npm run generate:dbddl
-# creates/updates the Swiss records table (Schweizer-Rekorde) from master-data/CompetitionRecord.csv
-# (safe to run again, also on an existing database)
-npm run db:records
+# brings an existing database up to date without dropping it: new tables and columns, master data from
+# master-data/*.csv (updated by id, nothing deleted) and the Swiss records. Safe to run again.
+npm run db:update
 # creates typescript types generated from db schema
 npm run generate:dbtypes
 # inserts test data (postman collection)

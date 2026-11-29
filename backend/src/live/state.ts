@@ -1,5 +1,5 @@
 // Pure functions of the live module (no database, no I/O), see state.test.ts.
-import { runCalculationEngine } from '../calculation/engine'
+import { resolveSubCriteriaAggregation, runCalculationEngine } from '../calculation/engine'
 import { median, PACE_BUCKET_MS } from './pace'
 import { LiveScreen } from './screens'
 import {
@@ -138,6 +138,10 @@ export function calculateLive (contributions: Contribution[]): LiveCalculation {
       criteriaId: c.criteria.criteriaId,
       criteriaName: name,
       criteriaWeight: c.criteria.criteriaWeight,
+      // the same building blocks the official calculation gets (prepareCalculationMessage)
+      ...(c.criteria.criteriaAggregation ? { criteriaAggregation: c.criteria.criteriaAggregation } : {}),
+      ...(typeof c.criteria.criteriaTolerance === 'number' ? { criteriaTolerance: c.criteria.criteriaTolerance } : {}),
+      ...(c.criteria.criteriaRounding ? { criteriaRounding: c.criteria.criteriaRounding } : {}),
       judges: []
     }
     judgeCriteria[name].judges.push({ judgeId: c.judgeId, judgeName: c.judgeName, subCriteriaPoints: c.subCriteriaPoints })
@@ -215,13 +219,21 @@ export function buildSlotView (
 
 // ---------- public displays ----------
 
-// Middle count of the judges for the tempo curve (speed criteria only; false starts do not change the tempo).
+// What one judge has counted: the values that add points (deductions like a false start do not change the tempo),
+// combined as the definition says (added up, or the best try).
+export function countedValue (subCriteriaPoints: LiveSubCriteriaPoints): number {
+  let count = 0
+  for (const sub of Object.values(subCriteriaPoints || {})) {
+    const value = Number(sub.value)
+    if (!(parseFloat(sub.subCriteriaWeight) > 0) || !Number.isFinite(value)) continue
+    count = resolveSubCriteriaAggregation(sub) === 'max' ? Math.max(count, value) : count + value
+  }
+  return count
+}
+
+// Middle count of the judges for the tempo curve (counted criteria only).
 export function medianCount (contributions: Contribution[]): number {
-  const counts = contributions
-    .filter(c => c.criteria.criteriaName === 'speed')
-    .map(c => Number(c.subCriteriaPoints.count?.value))
-    .filter(value => Number.isFinite(value))
-  return median(counts)
+  return median(contributions.filter(c => c.criteria.counted).map(c => countedValue(c.subCriteriaPoints)))
 }
 
 // The one number the audience sees for a performance, depending on the screen.

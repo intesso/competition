@@ -64,7 +64,8 @@
 
 ## import master data
 
-> NOTE: there is no update mechanism for masterdata yet, therefore you have to delete the db first!!! then you can start with the import again
+> NOTE: master data can be updated on an existing database, see "update master data" below.
+> The steps here set up a database from scratch.
 
 0. DROP the whole schema (all data will be deleted!!!!): execute this script with the db tool e.g. dbeaver: backend/src/lib/db/reset.db.test.sql
 
@@ -90,6 +91,46 @@
     npm run generate
     ```
 
+
+
+## update master data
+
+Changes in the definitions (a new category or criteria, other weights, times, calculation building blocks) can be
+brought into an existing database without dropping it:
+
+1. export the excel sheets to csv and copy them to [backend/src/lib/db-migrations/master-data/](backend/src/lib/db-migrations/master-data/)
+2. run
+
+    ```sh
+    cd backend
+    npm run db:update
+    ```
+
+    Existing rows are updated by their id, new rows are inserted, nothing is deleted. Tournament data, raw points and
+    results are not touched. A value that is not allowed stops the update and leaves the master data as it was.
+3. restart the backend (it keeps categories and criteria in memory)
+
+### calculation building blocks (Criteria.csv)
+
+How points are calculated is part of the definition. The columns are optional; empty means "as always":
+
+| column | values | empty |
+| --- | --- | --- |
+| `criteriaAggregation` | `average`: mean of the judges; `bandwidth`: counted disciplines, judges further apart than the tolerance are dropped | `bandwidth` for the criteria `speed` and `tripleUnders`, else `average` |
+| `criteriaTolerance` | number, how far two judges may be apart (bandwidth) | 5 |
+| `criteriaRounding` | `ceil`: rounded up to a whole number; `decimal1`: one decimal | `ceil` for `speed` and `tripleUnders`, else `decimal1` |
+| `subCriteriaAggregation` (per sub criteria) | `sum`: added up; `max`: only the highest counts (best try) | `max` for sub criteria named `count…Try`, else `sum` |
+
+A criteria with `bandwidth` is a counted discipline: the public display can show its live score.
+
+### times and sound (Category.csv)
+
+| column | meaning |
+| --- | --- |
+| `durationSeconds` | time between start and end signal (empty: no fixed time) |
+| `sectionSeconds` | relays: time per skipper (4 x 30 s: 30) |
+| `soundFile` | sound track of the discipline, path below the sounds folder |
+| `soundStartSeconds` | position of the start beep in the sound file |
 
 
 ## import tournament data

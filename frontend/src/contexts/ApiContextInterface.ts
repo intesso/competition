@@ -53,6 +53,13 @@ export interface Category {
   group: string
   level: string
   type: string
+  // time between start and end signal, in seconds (empty: no fixed time)
+  durationSeconds?: number | null
+  // relays: time per skipper
+  sectionSeconds?: number | null
+  // sound track of the discipline (path below the sounds folder) and the position of its start beep
+  soundFile?: string | null
+  soundStartSeconds?: number | null
 }
 
 export interface Criteria {
