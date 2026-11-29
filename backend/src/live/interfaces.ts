@@ -1,0 +1,126 @@
+import { PerformanceJudge } from '../tournament/interfaces'
+
+// What a judge device shows for the judgement on its screen:
+//   open     nothing entered yet
+//   started  at least one input, not submitted yet
+//   sent     submitted (RawPoint stored)
+//   changed  submitted, then changed again without submitting
+//   error    the submit failed
+export type LiveJudgeState = 'open' | 'started' | 'sent' | 'changed' | 'error'
+
+export interface LiveSubCriteriaValue {
+  subCriteriaName: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  subCriteriaWeight?: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  value: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any
+}
+
+export interface LiveSubCriteriaPoints {
+  [subCriteriaName: string]: LiveSubCriteriaValue
+}
+
+// Interim state sent by a judge device (never single taps, always the whole current judgement).
+export interface LiveJudgeInput {
+  performanceId: string
+  judgeId: string
+  judgeName?: string
+  criteriaId: string
+  status: LiveJudgeState
+  // revision of the state on the device, echoed in the queue poll so the device can resend after a server restart
+  rev: string
+  subCriteriaPoints: LiveSubCriteriaPoints
+}
+
+export interface LiveCriteria {
+  criteriaId: string
+  criteriaName: string
+  criteriaWeight: number
+  subCriteriaDefinition: LiveSubCriteriaPoints
+}
+
+// One performance of the current slot, with everything the live calculation needs (loaded once per slot).
+export interface LivePerformanceContext {
+  performanceId: string
+  performanceName: string
+  locationName: string
+  performerName: string
+  performerNumber: number | null
+  clubName: string
+  categoryName: string
+  disqualified: boolean
+  judges: PerformanceJudge[]
+  criteria: { [criteriaName: string]: LiveCriteria }
+}
+
+export interface LiveSlotContext {
+  tournamentId: string
+  slotNumber: number | null
+  performances: LivePerformanceContext[]
+}
+
+export interface LiveSentPoint {
+  criteriaId: string
+  judgeName: string
+  subCriteriaPoints: LiveSubCriteriaPoints
+  sent: string
+}
+
+// --- view pushed to the queue dashboard and the live display ---
+
+export interface LiveJudgeView extends PerformanceJudge {
+  performanceId: string
+  state: LiveJudgeState
+  sent: string | null
+  // the device has asked for the queue (or reported a state) within the last seconds
+  connected: boolean
+}
+
+export interface LiveCriteriaView {
+  points: number | null
+  raw: number | null
+  hint: string | null
+  error: string | null
+  judges: { judgeId: string, points: number | null }[]
+}
+
+export interface LivePerformanceView {
+  performanceId: string
+  performanceName: string
+  locationName: string
+  performerName: string
+  performerNumber: number | null
+  clubName: string
+  categoryName: string
+  disqualified: boolean
+  // all planned judges have submitted and nobody is changing anything
+  complete: boolean
+  // preview of the category points from the current (partly unsubmitted) inputs; the official value is the CategoryPoint
+  points: number | null
+  criteria: { [criteriaName: string]: LiveCriteriaView }
+}
+
+export interface LiveSlotView {
+  tournamentId: string
+  slotNumber: number | null
+  judges: LiveJudgeView[]
+  performances: LivePerformanceView[]
+}
+
+export interface ILiveContext {
+  // judge device -> server
+  setJudgeState: (tournamentId: string, input: LiveJudgeInput) => Promise<{ ok: boolean, rev?: string, error?: string }>
+  getJudgeRev: (tournamentId: string, performanceId: string, judgeId: string, criteriaId: string) => string | null
+  // a judge device asked for the queue: it is switched on and reaches the server
+  seen: (tournamentId: string, judgeId: string) => void
+  // server internal notifications
+  onRawPoint: (rawPoint: { tournamentId: string, performanceId: string, judgeId: string, judgeName: string, criteriaId: string, subCriteriaPoints: unknown, timestamp?: Date | string | null }) => void
+  onQueueChanged: (tournamentId: string) => void
+  invalidate: (tournamentId?: string) => void
+  clear: (tournamentId: string) => void
+  // dashboard / display
+  getSlotView: (tournamentId: string) => Promise<LiveSlotView | null>
+  subscribe: (tournamentId: string, listener: (view: LiveSlotView) => void) => () => void
+}

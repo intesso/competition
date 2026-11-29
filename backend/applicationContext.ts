@@ -2,6 +2,8 @@ import { ICalculationContext } from './src/calculation/interfaces'
 import { CalculationService } from './src/calculation/service'
 import { IJudgingRuleContext } from './src/judging/interfaces'
 import { JudgingRuleService } from './src/judging/service'
+import { ILiveContext } from './src/live/interfaces'
+import { LiveService } from './src/live/service'
 import { IPeopleContext } from './src/people/interfaces'
 import { PeopleService } from './src/people/service'
 import { IRecordContext } from './src/records/interfaces'
@@ -19,6 +21,7 @@ export interface IApplicationContext {
   people: IPeopleContext
   calculation: ICalculationContext
   records: IRecordContext
+  live: ILiveContext
 }
 
 export const applicationContext: IApplicationContext = {
@@ -26,7 +29,8 @@ export const applicationContext: IApplicationContext = {
   tournament: new TournamentService(getApplicationContext),
   people: new PeopleService(getApplicationContext),
   calculation: new CalculationService(getApplicationContext),
-  records: new RecordService(getApplicationContext)
+  records: new RecordService(getApplicationContext),
+  live: new LiveService(getApplicationContext)
 }
 
 export function getApplicationContext () {
