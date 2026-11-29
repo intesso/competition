@@ -11,7 +11,8 @@
 - Skippers
 - Speaker
 - Zuschauer
-- Veranstalter anderer Wettkämpfe mit eigenen Wertungsregeln (z. B. Jump Rope Cup)
+- Veranstalter: wem ein Wettkampf, sein Regelwerk und seine Rekorde gehören (Verband, Cup-Organisation; z. B. Rope Skipping Swiss, Jump Rope Cup)
+- Host: wer einen Wettkampf vor Ort ausrichtet, typischerweise ein Verein
 
 
 ## Probleme
@@ -45,6 +46,7 @@
 - Vereinfachte Erstellung der Startlisten für Ropeskipping Swiss
 - Allgemein verwendbar: beliebige Wettkämpfe wertungstechnisch durchführen, fehlerfrei in der Übertragung und in der Ermittlung der Resultate und Rangfolgen
 - Andere Veranstalter (z. B. Cups, die heute mit Excel arbeiten) können das System für ihre Wettkämpfe verwenden
+- Das Modell ist allgemein und passt auch für andere Sportarten (z. B. Leichtathletik, Kunstturnen), nicht nur für Rope Skipping
 
 
 ## Strategie
@@ -68,6 +70,7 @@
 - Die Daten eines Wettkampfs (Regelwerk, Turnierplan, Rekorde, Tests, Ton, Resultate) sind pro Meisterschaft oder Cup zusammengefasst und vom Kern getrennt
 - Für die Kategorien und Disziplinen eines Wettkampfs können Tests aufgesetzt und vor dem Wettkampf durchgeführt werden
 - Ein früherer Wettkampf muss mit dem Regelwerk neu gerechnet werden können, das damals galt
+- Änderungen an Regelwerk und Turnierplan müssen einfach und sicher sein: Updates über Excel/CSV waren schmerzhaft und wurden möglichst vermieden
 - Personendaten (Athleten, Vereinsverantwortliche, Wertungsrichter) stehen nicht im öffentlichen Repository; online sind sie nur für Berechtigte sichtbar
 
 
@@ -101,8 +104,19 @@ An anderen Wettkämpfen (z. B. Cups ohne eigenes Tablet-Set):
 
 **Daten eines Wettkampfs**
 
-- Regelwerk (Wertungsregeln, Kriterien, Kategorien, Kombinationen), Turnierplan, Rekorde, Tests und Ton gehören dem Veranstalter und sind pro Meisterschaft oder Cup zusammengefasst (heute liegen die Daten von Rope Skipping Swiss noch in diesem Repository)
+- Regelwerk (Wertungsregeln, Kriterien, Kategorien, Kombinationen), Turnierplan, Rekorde, Tests und Ton gehören dem Veranstalter und sind pro Meisterschaft oder Cup zusammengefasst
+- Stand November 2026: Turnierpläne und Rekordliste von Rope Skipping Swiss liegen beim Veranstalter und nicht mehr in diesem Repository; das Regelwerk liegt noch hier
+- Ein Wettkampf hat einen Veranstalter und einen Host
 - Einlesen vor dem Wettkampf, Sichern der Rohpunkte und Resultate danach
+
+**Verwaltung (statt Excel/CSV-Import)** (noch nicht umgesetzt)
+
+- Was heute aus Excel/CSV eingelesen wird (Regelwerk, Turnierplan, Ranglisten-Definition), wird im System verwaltet
+- Einlesen aus Excel/CSV direkt in der Verwaltung, mit Vorschau: was ist neu, was ändert sich, was fällt weg; übernommen wird alles oder nichts
+- Einzelne Einträge direkt bearbeiten (Start verschieben, Athletin ersetzen, Wertungsrichter-Zuteilung ändern, Kategorie oder Kriterium anpassen)
+- Änderungen an Starts, die schon gewertet sind, werden angezeigt und brauchen eine Bestätigung
+- Export zurück nach Excel/CSV
+- Ohne Neustart und ohne Build
 
 **Rekorde**
 

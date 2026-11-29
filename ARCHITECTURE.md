@@ -51,13 +51,48 @@ The colors are the contexts the tables belong to:
 - This repository is the general core: program, database schema, calculation engine and an example event with invented data.
 - Everything that belongs to an organiser and one competition is an **event package** outside of this repository, one per championship or cup: the ruleset of the season (judging rules, criteria, categories, combinations), the tournament plan, the record lists, the tests per category and discipline, sound and settings.
 - The system imports a package before the event and exports raw points, results and new records after it. The export goes back to the organiser.
-- Today the data of Rope Skipping Swiss is still in this repository and has to move out: `master-data/*.csv`, `dummy-data/Tournament_*.csv`, `CompetitionRecord.csv`, the postman test collections and `frontend/src/lib/reportDefinitions.ts` (definitions in code, needs a build). The tournament plans and the record list hold names of real persons, and the repository is public.
+- Since November 2026 the tournament plans and the record list of Rope Skipping Swiss are with the organiser, outside of this repository, and their names of persons are removed from its history (see "data of the organiser" in [DATA_MANAGEMENT.md](./DATA_MANAGEMENT.md)).
+- Still in this repository and to move out: the ruleset of Rope Skipping Swiss (`master-data/*.csv`), the postman test collections and `frontend/src/lib/reportDefinitions.ts` (definitions in code, needs a build).
+
+**Organisations: organiser and host**
+
+- A competition has an **organiser** and a **host**. The organiser owns the competition, its ruleset and its record lists (a federation, a cup organisation). The host carries out one competition at its venue, typically a club.
+- Both are the same kind of entry, an **organisation**: a club is an organisation that takes part in one competition and hosts another. Today there is only the table `Club`; it becomes the organisation table, and a tournament names its organiser and its host.
+
+**A general model**
+
+The system is meant for any sport that is judged, counted or measured (rope skipping, athletics, artistic gymnastics …). The principle is there: how points are calculated is named as building blocks in the definition, not in the code. What is missing for other sports:
+
+| What | Today | Needed |
+| --- | --- | --- |
+| direction of the ranking | the higher score always wins | the lower value wins for times |
+| equal results | share a rank | rules per category (e.g. the second best attempt) |
+| combining the judges | average, bandwidth | also: drop the highest and the lowest |
+| measured values | points | time, distance, height with a unit and a precision |
+| attributes of a category | five fixed columns (competition, group, level, type, discipline) | free attributes |
+| rounds | none | heats and finals |
+| team results | weighted sum of categories | the best n of m |
+
+The direction of the ranking, units and free attributes are part of the data model and come with package 2. Rounds and team results wait until an organiser needs them. The rules of other sports have to be checked with someone from that sport before they are built.
 
 **Ruleset and records**
 
 - The ruleset gets a version, and a tournament is bound to the version it was judged by. Today the definitions are global and `npm run db:update` changes them in place, so an earlier tournament is recalculated with the current criteria weights and calculation rules (the weights of the sub criteria are stored with each raw point).
 - Records are kept in **record lists** with a name and an organiser (Swiss records, records of a cup). A tournament names the lists that apply to it. Today the table `CompetitionRecord` has no list and the frontend says "Schweizer Rekord".
 - The tests of a package are data: raw points per judge in, expected points and ranks out. They run against the calculation engine without a database and are the acceptance of a ruleset before the event.
+
+**Data model of package 2**
+
+- `Organisation` (from `Club`): name, kind (club, federation, other), address.
+- `Tournament`: organiser and host (both an organisation) and the version of the ruleset it is judged by.
+- `Ruleset`: belongs to an organiser, has a name and a version (season). Judging rules, categories and combinations belong to one ruleset; their names are unique within it. A change of the rules for a new season is a new version, the old one stays for the tournaments judged by it.
+- `RecordList`: belongs to an organiser, has a name and the label shown for a new record. A record belongs to one list; a tournament names the lists that apply.
+- `Category`: direction of the ranking, unit and precision of the result, free attributes.
+
+**Managing instead of importing**
+
+- What is read from Excel/CSV today (ruleset, tournament plan, report definitions) is managed in the system. Updates through csv were painful: the plan import adds and updates by name but never removes, the ruleset needs `npm run db:update` and a restart, the report definitions need a build.
+- Excel/CSV is uploaded in the administration with a preview of what is new, what changes and what is dropped; it is applied all or nothing. Single entries are edited directly. Changes to performances that are already judged are shown and need a confirmation. The state can be exported back to Excel/CSV.
 
 **Running it**
 
@@ -78,4 +113,18 @@ The colors are the contexts the tables belong to:
 - how a package looks in detail (folder layout, formats) and where organisers keep it
 - container only, or also a package that brings Node and PostgreSQL along for notebooks without Docker (not checked on Windows)
 - the kind of login (link by e-mail, or the directory that exists in Azure) and the Azure region
-- whether the names in the history of this public repository are removed
+- who owns the private repository with the data of Rope Skipping Swiss
+
+**Work packages**
+
+| No | Package | State |
+| --- | --- | --- |
+| 1 | data of real competitions with names of persons out of the public repository and its history | done (November 2026) |
+| 2 | data model: organisations (organiser, host), ruleset with version, record lists, general category | next |
+| 3 | managing the tournament plan | |
+| 4 | managing the ruleset and the report definitions | |
+| 5 | event package: export, import, example event, tests per category | |
+| 6 | portability: container, backup after every slot, spare computer (to be pulled before the next competition) | |
+| 7 | login and roles | |
+| 8 | online portal for the clubs | |
+| 9 | running on Azure | |
