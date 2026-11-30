@@ -2,7 +2,7 @@ import { Alert, Box, Button, Chip, Container, MenuItem, Stack, Table, TableBody,
 import { useSnackbar } from 'notistack'
 import { ReactNode, useContext, useEffect, useState } from 'react'
 import { ApiContext } from '../../contexts/ApiContext'
-import { RegistrationGroupMapping, RegistrationPreview, RegistrationState, Tournament } from '../../contexts/ApiContextInterface'
+import { RegistrationGroupMapping, RegistrationPreview, RegistrationState, ScheduleBlock, ScheduleResult, ScheduleSettings, ScheduleState, Tournament } from '../../contexts/ApiContextInterface'
 import { parseError } from '../../lib/common'
 
 const time = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString('de-CH') : '–')
@@ -29,7 +29,7 @@ function List ({ label, items }: { label: string, items: string[] }) {
 // The registrations of the clubs, as the portal exports them: reading the file for a tournament, saying which
 // category each part of a discipline is, numbering the teams, and handing the starts to the plan.
 export function Registrations () {
-  const { listTournaments, getRegistration, previewRegistration, readRegistration, saveRegistrationMapping, assignStartNumbers, attachRegistrationMusic, getRegistrationCsvUrl } = useContext(ApiContext)
+  const { listTournaments, getRegistration, previewRegistration, readRegistration, saveRegistrationMapping, assignStartNumbers, attachRegistrationMusic, getRegistrationCsvUrl, getSchedule, suggestSchedule } = useContext(ApiContext)
   const { enqueueSnackbar } = useSnackbar()
   const [tournaments, setTournaments] = useState([] as Tournament[])
   const [tournamentId, setTournamentId] = useState('')
@@ -39,13 +39,34 @@ export function Registrations () {
   const [groups, setGroups] = useState([] as RegistrationGroupMapping[])
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState(false)
+  // the suggestion for slots and fields: where the plan stands, the settings being edited, the suggestion shown
+  const [schedule, setSchedule] = useState(null as ScheduleState | null)
+  const [settings, setSettings] = useState(null as ScheduleSettings | null)
+  const [fieldsText, setFieldsText] = useState('')
+  const [suggestion, setSuggestion] = useState(null as ScheduleResult | null)
 
   const fail = (err: unknown) => enqueueSnackbar(parseError(err), { variant: 'error' })
+
+  function showSettings (next: ScheduleSettings) {
+    setSettings(next)
+    setFieldsText(next.fields.join(', '))
+  }
 
   function show (next: RegistrationState) {
     setState(next)
     setGroups(next.mapping.groups)
     setDirty(false)
+    setSuggestion(null)
+    // the blocks follow from the teams and the mapping
+    if (next.registration) {
+      getSchedule(next.tournament.id).then((loaded) => {
+        setSchedule(loaded)
+        if (loaded) showSettings(loaded.settings)
+      }).catch(fail)
+    } else {
+      setSchedule(null)
+      setSettings(null)
+    }
   }
 
   useEffect(() => {
@@ -111,6 +132,45 @@ export function Registrations () {
     const { attached } = await attachRegistrationMusic(tournamentId)
     enqueueSnackbar(attached ? `${attached} Starts haben ihre Musik erhalten` : 'Keine weitere Musik zuzuordnen', { variant: attached ? 'success' : 'info' })
     show(await getRegistration(tournamentId))
+  })
+
+  // a block that used every field keeps using every field when fields are added or taken away
+  const changeFields = (text: string) => {
+    const before = fieldsText.split(',').map(f => f.trim()).filter(Boolean).length
+    const after = text.split(',').map(f => f.trim()).filter(Boolean).length
+    setFieldsText(text)
+    // (with one field before, nobody can tell which blocks meant "every field")
+    if (settings && before > 1 && after > 0 && after !== before) setSettings({ ...settings, blocks: settings.blocks.map(b => (b.fieldsPerSlot === before ? { ...b, fieldsPerSlot: after } : b)) })
+    setSuggestion(null)
+  }
+
+  const changeBlock = (index: number, values: Partial<ScheduleBlock>) => {
+    if (!settings) return
+    setSettings({ ...settings, blocks: settings.blocks.map((b, i) => (i === index ? { ...b, ...values } : b)) })
+    setSuggestion(null)
+  }
+
+  const moveBlock = (index: number, by: number) => {
+    if (!settings || index + by < 0 || index + by >= settings.blocks.length) return
+    const blocks = [...settings.blocks]
+    const [block] = blocks.splice(index, 1)
+    blocks.splice(index + by, 0, block)
+    setSettings({ ...settings, blocks })
+    setSuggestion(null)
+  }
+
+  const suggest = (mode: 'all' | 'open', apply: boolean) => run(async () => {
+    if (!settings) return
+    const fields = fieldsText.split(',').map(f => f.trim()).filter(Boolean)
+    const result = await suggestSchedule(tournamentId, { ...settings, fields }, mode, apply)
+    if (result.applied) {
+      enqueueSnackbar('Einteilung in den Plan übernommen', { variant: 'success' })
+      show(await getRegistration(tournamentId))
+    } else {
+      showSettings(result.settings)
+      setSuggestion(result)
+      if (apply) enqueueSnackbar('Die Einteilung wurde nicht übernommen', { variant: 'warning' })
+    }
   })
 
   const registration = state?.registration
@@ -258,8 +318,99 @@ export function Registrations () {
                 </Table>
               </Section>
 
+              {settings && schedule && (
+                <Section title="4. Einteilung vorschlagen: Slots und Felder">
+                  <Typography variant="body2" color="text.secondary">
+                    Das Programm besteht aus Blöcken, in der Reihenfolge von oben nach unten. Die Starts eines Blocks füllen Slot um Slot, nach Disziplin, Altersklasse und Startnummer.
+                    Zwei Teams mit einer gemeinsamen Person starten nie im selben Slot. Wertungsrichter werden nicht eingeteilt.
+                  </Typography>
+                  <Stack direction="row" gap={2} flexWrap="wrap" sx={{ mt: 2 }}>
+                    <TextField size="small" label="Felder (mit Komma getrennt)" value={fieldsText} onChange={e => changeFields(e.target.value)} sx={{ minWidth: 260 }} />
+                    <TextField size="small" type="number" label="Erster Slot" value={settings.firstSlot} onChange={(e) => { setSettings({ ...settings, firstSlot: Number(e.target.value) }); setSuggestion(null) }} sx={{ width: 120 }} />
+                    <TextField size="small" type="time" label="Beginn" value={settings.startTime ?? ''} onChange={(e) => { setSettings({ ...settings, startTime: e.target.value || null }); setSuggestion(null) }} InputLabelProps={{ shrink: true }} sx={{ width: 140 }} />
+                  </Stack>
+                  <Table size="small" sx={{ mt: 1 }}>
+                    <TableHead>
+                      <TableRow><TableCell>Block</TableCell><TableCell>Wer</TableCell><TableCell>Felder gleichzeitig</TableCell><TableCell>Minuten pro Slot</TableCell><TableCell>Reihenfolge</TableCell></TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {settings.blocks.map((block, i) => (
+                        <TableRow key={i}>
+                          <TableCell><TextField size="small" fullWidth value={block.title} onChange={e => changeBlock(i, { title: e.target.value })} /></TableCell>
+                          <TableCell>
+                            <Typography variant="body2" color="text.secondary">
+                              {block.items.map(item => `${disciplineOf(item.discipline)?.name ?? item.discipline}${item.ageClass ? ` ${item.ageClass}` : ''}`).join(', ')}
+                            </Typography>
+                          </TableCell>
+                          <TableCell sx={{ width: 150 }}><TextField size="small" type="number" value={block.fieldsPerSlot} onChange={e => changeBlock(i, { fieldsPerSlot: Number(e.target.value) })} /></TableCell>
+                          <TableCell sx={{ width: 150 }}><TextField size="small" type="number" value={block.minutesPerSlot ?? ''} onChange={e => changeBlock(i, { minutesPerSlot: e.target.value === '' ? null : Number(e.target.value) })} /></TableCell>
+                          <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                            <Button size="small" disabled={i === 0} onClick={() => moveBlock(i, -1)} aria-label={`${block.title} nach oben`}>↑</Button>
+                            <Button size="small" disabled={i === settings.blocks.length - 1} onClick={() => moveBlock(i, 1)} aria-label={`${block.title} nach unten`}>↓</Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                  {schedule.judged > 0 && (
+                    <Alert severity="info" sx={{ mt: 1 }}>{schedule.judged} Starts sind schon gewertet: Der Plan wird nicht mehr neu eingeteilt, offene Starts können angehängt werden.</Alert>
+                  )}
+                  <Stack direction="row" gap={2} flexWrap="wrap" sx={{ mt: 2 }}>
+                    <Button variant="contained" disabled={busy || dirty || schedule.judged > 0} onClick={() => suggest('all', false)}>Vorschlag für alle Starts</Button>
+                    <Button variant="outlined" disabled={busy || dirty || schedule.unscheduled === 0} onClick={() => suggest('open', false)}>
+                      Nur die {schedule.unscheduled} offenen Starts anhängen (ab Slot {Math.max(settings.firstSlot, schedule.lastSlot + 1)})
+                    </Button>
+                  </Stack>
+                  {suggestion && (
+                    <Box sx={{ mt: 2 }}>
+                      <Typography variant="subtitle1">
+                        Vorschlag: {suggestion.proposal.slots.length} Slots{suggestion.proposal.slots[0]?.time ? `, ${suggestion.proposal.slots[0].time} bis ${suggestion.proposal.endTime ?? '?'}` : ''} ·{' '}
+                        {suggestion.plan.added} Starts neu im Plan, {suggestion.plan.changed} verschoben, {suggestion.plan.unchanged} unverändert
+                      </Typography>
+                      {suggestion.plan.errors.length > 0 && (
+                        <Alert severity="error" sx={{ mt: 1 }}>
+                          <ul style={{ margin: 0, paddingLeft: '18px' }}>{suggestion.plan.errors.slice(0, 20).map((e, i) => <li key={i}>{e}</li>)}</ul>
+                        </Alert>
+                      )}
+                      {suggestion.proposal.warnings.length > 0 && (
+                        <Alert severity="warning" sx={{ mt: 1 }}>
+                          <ul style={{ margin: 0, paddingLeft: '18px' }}>{suggestion.proposal.warnings.map((e, i) => <li key={i}>{e}</li>)}</ul>
+                        </Alert>
+                      )}
+                      <Table size="small" sx={{ mt: 1 }}>
+                        <TableHead>
+                          <TableRow>
+                            <TableCell>Slot</TableCell><TableCell>Zeit</TableCell><TableCell>Block</TableCell>
+                            {suggestion.settings.fields.map(field => <TableCell key={field}>{field}</TableCell>)}
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {suggestion.proposal.slots.map(slot => (
+                            <TableRow key={slot.slotNumber}>
+                              <TableCell>{slot.slotNumber}</TableCell><TableCell>{slot.time ?? ''}</TableCell><TableCell>{slot.block}</TableCell>
+                              {suggestion.settings.fields.map((field) => {
+                                const start = slot.starts.find(x => x.locationName === field)
+                                return (
+                                  <TableCell key={field}>
+                                    {start && <>{start.performerNumber ?? ''} {start.performerName}<Typography variant="caption" color="text.secondary" display="block">{start.clubName}</Typography></>}
+                                  </TableCell>
+                                )
+                              })}
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                      <Stack direction="row" gap={2} sx={{ mt: 2 }}>
+                        <Button variant="contained" color="success" disabled={busy || suggestion.plan.errors.length > 0 || suggestion.proposal.slots.length === 0} onClick={() => suggest(suggestion.mode, true)}>In den Plan übernehmen</Button>
+                        <Button onClick={() => setSuggestion(null)}>Verwerfen</Button>
+                      </Stack>
+                    </Box>
+                  )}
+                </Section>
+              )}
+
               {starts && (
-                <Section title="4. Starts und Plan">
+                <Section title="5. Starts und Plan">
                   <Stack direction="row" gap={1} flexWrap="wrap">
                     <Chip color="success" label={`${starts.scheduled.length} Starts im Plan`} />
                     <Chip color={starts.unscheduled.length ? 'warning' : 'default'} label={`${starts.unscheduled.length} Starts noch ohne Slot und Feld`} />
@@ -284,7 +435,7 @@ export function Registrations () {
                 </Section>
               )}
 
-              <Section title="5. Musik">
+              <Section title="6. Musik">
                 <Typography variant="body2">
                   {state.music.wanted} Starts bringen Musik mit. {state.music.scheduled} davon sind im Plan, {state.music.attached} haben ihre Musik am Start (sichtbar unter «Musik der Teams und Jingles»).
                   Wird ein Start eingeplant, erhält er seine Musik von selbst; von Hand hochgeladene Musik wird nie ersetzt.

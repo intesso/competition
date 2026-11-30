@@ -16,7 +16,9 @@ import { db, sql } from '../lib/db/database'
 import { readZip } from '../lib/zip'
 import { isAudioFile, listMusic, resolveSound, saveMusic } from '../sound/files'
 import { findStoredPlan } from '../tournament/planRepository'
-import { IRegistrationContext, RegistrationPreview, RegistrationState } from './interfaces'
+import { planToCsv, PlannedPerformance } from '../tournament/plan'
+import { IRegistrationContext, RegistrationPreview, RegistrationState, ScheduleInput, ScheduleResult, ScheduleState } from './interfaces'
+import { checkSettings, defaultBlocks, fitBlocks, proposeSchedule, ScheduleBlock, ScheduleSettings } from './schedule'
 import { assignNumbers, CategoryInfo, checkMapping, compareWithPlan, completeMapping, GroupMapping, groupsOf, planTemplateCsv, RegistrationMapping, startsOf, teamsOf } from './starts'
 
 // the music of the registrations of a tournament, below the sounds folder
@@ -210,6 +212,8 @@ export class RegistrationService implements IRegistrationContext {
     if (!upload.file || preview.errors.length) return { applied: false, preview }
     // what is mapped and numbered stays; groups that are new get suggestions
     const mapping = completeMapping(upload.file, context.stored?.mapping ?? null, context.categories)
+    // teams that are new get their start number at once, where their group is numbered
+    if (mapping.groups.some(g => g.firstNumber !== null)) mapping.numbers = assignNumbers(upload.file, mapping)
     await this.store(tournamentId, upload.file, mapping, true)
 
     // the music of a zip file replaces the music of the registration that was there
@@ -251,7 +255,7 @@ export class RegistrationService implements IRegistrationContext {
     }))
     const problems = checkMapping(context.stored.file.event.definition, clean, context.categories.map(c => c.categoryName))
     if (problems.length) throw new Error(problems.join('; '))
-    await this.store(tournamentId, context.stored.file, { groups: clean, numbers: context.stored.mapping.numbers ?? {} }, false)
+    await this.store(tournamentId, context.stored.file, { ...context.stored.mapping, groups: clean, numbers: context.stored.mapping.numbers ?? {} }, false)
     // a start that is planned may be in the plan under its category already
     await this.attachMusic(tournamentId).catch(() => 0)
     return await this.getState(tournamentId)
@@ -292,6 +296,104 @@ export class RegistrationService implements IRegistrationContext {
       attached++
     }
     return attached
+  }
+
+  // ---------- a suggestion for slots and fields (schedule.ts) ----------
+
+  // the settings as they are stored or, the first time, as they would be by default, fitted to the registrations
+  private async scheduleSettings (tournamentId: string, stored: Stored, input?: Partial<ScheduleSettings>): Promise<ScheduleSettings> {
+    const saved = (stored.mapping.schedule ?? {}) as Partial<ScheduleSettings>
+    const locations = (await this.getApplicationContext().tournament.listLocations(tournamentId)).map(l => l.locationName).filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    const from = input ?? saved
+    // to start from: the fields the tournament has, if it has several; else four
+    const fields = (Array.isArray(from.fields) && from.fields.length ? from.fields : locations.length > 1 ? locations : ['F1', 'F2', 'F3', 'F4']).map(f => String(f).trim()).filter(Boolean)
+    const blocks: ScheduleBlock[] | undefined = Array.isArray(from.blocks)
+      ? from.blocks.map(b => ({
+        title: String(b?.title ?? '').trim() || 'Block',
+        items: Array.isArray(b?.items) ? b.items.map(i => ({ discipline: String(i?.discipline ?? ''), ageClass: i?.ageClass ? String(i.ageClass) : null, part: String(i?.part ?? '') })) : [],
+        fieldsPerSlot: Number(b?.fieldsPerSlot),
+        minutesPerSlot: b?.minutesPerSlot === null || b?.minutesPerSlot === undefined || (b.minutesPerSlot as unknown) === '' ? null : Number(b.minutesPerSlot)
+      }))
+      : undefined
+    return {
+      fields,
+      firstSlot: from.firstSlot === undefined ? 1 : Number(from.firstSlot),
+      startTime: from.startTime ? String(from.startTime) : null,
+      blocks: fitBlocks(blocks, defaultBlocks(stored.file, stored.mapping, fields.length))
+    }
+  }
+
+  async getSchedule (tournamentId: string): Promise<ScheduleState | null> {
+    const context = await this.context(tournamentId)
+    if (!context?.stored) return null
+    const plan = await findStoredPlan(tournamentId)
+    const comparison = compareWithPlan(startsOf(context.stored.file, context.stored.mapping).starts, plan)
+    const judged = new Set(plan.filter(p => p.judged).map(p => p.performanceId))
+    return {
+      settings: await this.scheduleSettings(tournamentId, context.stored),
+      scheduled: comparison.scheduled.length,
+      unscheduled: comparison.unscheduled.length,
+      judged: comparison.scheduled.filter(s => s.performanceId && judged.has(s.performanceId)).length,
+      lastSlot: plan.reduce((max, p) => Math.max(max, p.slotNumber), 0)
+    }
+  }
+
+  // The suggestion for the settings, what it does to the plan, and with apply: the plan changed accordingly.
+  // mode "all": every start gets its slot anew (only as long as none of them is judged).
+  // mode "open": the starts without a slot are added after the last slot of the plan; what is planned stays.
+  async suggestSchedule (tournamentId: string, input: ScheduleInput, apply: boolean): Promise<ScheduleResult | null> {
+    const context = await this.context(tournamentId)
+    if (!context) return null
+    const stored = context.stored
+    if (!stored) throw new Error('no registration was read for this tournament yet')
+    const mode = input?.mode === 'open' ? 'open' : 'all'
+    const settings = await this.scheduleSettings(tournamentId, stored, input?.settings ?? {})
+    const problems = checkSettings(settings)
+    if (problems.length) throw new Error(problems.join('; '))
+    await this.store(tournamentId, stored.file, { ...stored.mapping, schedule: settings }, false)
+
+    const plan = await findStoredPlan(tournamentId)
+    const comparison = compareWithPlan(startsOf(stored.file, stored.mapping).starts, plan)
+    const byId = new Map(plan.map(p => [p.performanceId, p]))
+    const judged = comparison.scheduled.filter(s => s.performanceId && byId.get(s.performanceId)?.judged).length
+    if (mode === 'all' && judged) throw new Error(`${judged} starts are judged already: only the starts without a slot can be added now`)
+    const open = new Set(comparison.unscheduled.map(s => s.performanceName))
+    const lastSlot = plan.reduce((max, p) => Math.max(max, p.slotNumber), 0)
+    const proposal = mode === 'open'
+      ? proposeSchedule(stored.file, stored.mapping, { ...settings, firstSlot: Math.max(settings.firstSlot, lastSlot + 1) }, start => open.has(start.performanceName))
+      : proposeSchedule(stored.file, stored.mapping, settings)
+    if (comparison.notRegistered.length) proposal.warnings.push(`${comparison.notRegistered.length} performances of the plan are not registered: they keep their slot and field, which may be given to a start as well`)
+
+    // as performances of the plan: a start that is planned keeps its name and its judges
+    const stillThere = new Map(comparison.scheduled.map(s => [s.performanceName, s.performanceId ? byId.get(s.performanceId) : undefined]))
+    const performances: PlannedPerformance[] = proposal.slots.flatMap(slot => slot.starts.map((start) => {
+      const existing = stillThere.get(start.performanceName)
+      return {
+        performanceName: existing?.performanceName ?? start.performanceName,
+        slotNumber: start.slotNumber,
+        locationName: start.locationName,
+        categoryName: start.categoryName,
+        performerName: start.performerName,
+        performerNumber: start.performerNumber ?? existing?.performerNumber ?? null,
+        clubName: start.clubName,
+        judges: existing?.judges ?? []
+      }
+    }))
+    const result: ScheduleResult = { applied: false, mode, settings, proposal, plan: { errors: [], added: 0, changed: 0, unchanged: 0 } }
+    if (!performances.length) {
+      proposal.warnings.push(mode === 'open' ? 'every start has a slot already' : 'there is no start to place')
+      return result
+    }
+    const planInput = { csv: planToCsv(context.tournament.tournamentName, performances), removeMissing: false }
+    const preview = await this.getApplicationContext().tournament.previewPlan(tournamentId, planInput)
+    if (!preview) return null
+    result.plan = { errors: preview.errors, added: preview.added.length, changed: preview.changed.length, unchanged: preview.unchanged }
+    if (apply && !preview.errors.length) {
+      const applied = await this.getApplicationContext().tournament.applyPlan(tournamentId, planInput)
+      result.applied = applied?.applied === true
+      if (applied && !applied.applied) result.plan.errors.push('the plan could not be changed')
+    }
+    return result
   }
 
   async planTemplateCsv (tournamentId: string) {

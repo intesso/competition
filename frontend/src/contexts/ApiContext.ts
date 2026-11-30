@@ -18,6 +18,9 @@ import {
   RegistrationGroupMapping,
   RegistrationPreview,
   RegistrationState,
+  ScheduleResult,
+  ScheduleSettings,
+  ScheduleState,
   SnapshotRestored,
   SnapshotRun,
   SnapshotStatus,
@@ -114,6 +117,9 @@ export interface Api {
   assignStartNumbers: (tournamentId: string, renumber: boolean) => Promise<RegistrationState>
   attachRegistrationMusic: (tournamentId: string) => Promise<{ attached: number }>
   getRegistrationCsvUrl: (tournamentId: string, list: 'plan-template' | 'participants' | 'judges') => string
+  // a suggestion for slots and fields from the registrations: the settings, and the suggestion shown or applied
+  getSchedule: (tournamentId: string) => Promise<ScheduleState | null>
+  suggestSchedule: (tournamentId: string, settings: ScheduleSettings, mode: 'all' | 'open', apply: boolean) => Promise<ScheduleResult>
   // snapshots of the whole database: where they go and the last one, one now (force: the spare computer takes it
   // even when it is in use), one as a download, a stored one, and replacing the database of this computer by one
   getSnapshotStatus: () => Promise<SnapshotStatus>
@@ -796,6 +802,14 @@ export function provideApiContext (): Api {
     return `${serverBaseUrl}/api/registrations/${tournamentId}/${list}.csv`
   }
 
+  async function getSchedule (tournamentId: string) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/registrations/${tournamentId}/schedule`, method: 'GET' })).data as ScheduleState | null
+  }
+
+  async function suggestSchedule (tournamentId: string, settings: ScheduleSettings, mode: 'all' | 'open', apply: boolean) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/registrations/${tournamentId}/schedule/${apply ? 'apply' : 'preview'}`, method: 'POST', data: { settings, mode } })).data as ScheduleResult
+  }
+
   async function getSnapshotStatus () {
     return (await axios({ headers, url: `${serverBaseUrl}/api/snapshots`, method: 'GET' })).data as SnapshotStatus
   }
@@ -1195,6 +1209,8 @@ export function provideApiContext (): Api {
     assignStartNumbers,
     attachRegistrationMusic,
     getRegistrationCsvUrl,
+    getSchedule,
+    suggestSchedule,
     getSnapshotStatus,
     createSnapshot,
     getSnapshotDownloadUrl,

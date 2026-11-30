@@ -22,6 +22,8 @@ export interface RegistrationMapping {
   groups: GroupMapping[]
   // team (its id in the portal) -> start number
   numbers: { [teamId: string]: number }
+  // how the organiser arranged the programme, for the suggestion of slots and fields (ScheduleSettings, schedule.ts)
+  schedule?: unknown
 }
 
 export interface CategoryInfo {
@@ -113,7 +115,7 @@ export function suggestCategory (discipline: Discipline, partKey: string, ageCla
 
 // The mapping for a registration: what is stored is kept, groups that are new get suggestions.
 export function completeMapping (file: RegistrationFile, stored: RegistrationMapping | null, categories: CategoryInfo[]): RegistrationMapping {
-  const mapping: RegistrationMapping = { groups: [], numbers: { ...(stored?.numbers ?? {}) } }
+  const mapping: RegistrationMapping = { groups: [], numbers: { ...(stored?.numbers ?? {}) }, schedule: stored?.schedule }
   for (const { discipline: key, ageClass } of groupsOf(file)) {
     const known = stored ? findGroup(stored, key, ageClass) : undefined
     if (known) {

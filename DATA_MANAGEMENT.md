@@ -437,13 +437,23 @@ organiser downloads them there ("Meldungen mit Musik (zip)") and reads them for 
    this tournament.
 3. **Start numbers.** Per group the first number (e.g. 401 for Show u12); "Fehlende Startnummern vergeben" numbers
    the teams, the clubs taking turns. A team keeps its number when the file is read again, and the number of a
-   team that withdrew is not given away.
-4. **Starts and plan.** "Plan-Vorlage (csv)" is a plan file with every start and its start number: the ones that
+   team that withdrew is not given away. Teams that are new get their number when the file is read.
+4. **Slots and fields, as a suggestion.** The programme is a list of blocks, from top to bottom: a part without
+   music (a speed relay) is one block for all its teams on every field, a part with music (the show of an age
+   class, a freestyle) a block on one field. Set the names of the fields, the first slot and the start time,
+   put the blocks into the order of the day, and per block how many fields are used at the same time and how
+   many minutes a slot takes. "Vorschlag für alle Starts" shows the slots with their times and what it does to
+   the plan; "In den Plan übernehmen" applies it. Within a block the starts go by discipline, age class and
+   start number; two teams that share a person are never in the same slot. Judges are not assigned: they are
+   added in the plan as before, and a start that moves keeps its judges.
+   Once a start is judged the plan is not rearranged any more; "Nur die offenen Starts anhängen" then puts
+   starts without a slot (late registrations) after the last slot.
+5. **Starts and plan.** "Plan-Vorlage (csv)" is a plan file with every start and its start number: the ones that
    are planned with slot, field and judges, the others with these columns empty. Fill in slot and field (and
    judges) and read the file under `/admin/plan`. Rows without slot and field stay open and can be planned later.
    The page shows how many starts are planned, how many are open, and performances of the plan nobody is
    registered for.
-5. **Music.** The music of the zip file is kept in `<SOUNDS_DIR>/registration/<tournamentId>`. A start that gets
+6. **Music.** The music of the zip file is kept in `<SOUNDS_DIR>/registration/<tournamentId>`. A start that gets
    planned gets the music of its team for that part by itself (as if it was uploaded under `/admin/music`); music
    that was uploaded there by hand is never replaced.
 

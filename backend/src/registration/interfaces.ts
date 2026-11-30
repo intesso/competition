@@ -1,4 +1,5 @@
 import { EventDefinition, RegisteredJudge } from '../../build/registration'
+import { Proposal, ScheduleSettings } from './schedule'
 import { CategoryInfo, GroupMapping, PlanComparison, RegistrationMapping, TeamEntry } from './starts'
 
 // what a registration file holds and what reading it would change; nothing is changed by looking
@@ -53,7 +54,35 @@ export interface RegistrationState {
   }
 }
 
+// ---------- a suggestion for slots and fields ----------
+
+export interface ScheduleState {
+  settings: ScheduleSettings
+  // starts of the registrations with / without a slot, and how many of the planned ones are judged
+  scheduled: number
+  unscheduled: number
+  judged: number
+  lastSlot: number
+}
+
+export interface ScheduleInput {
+  settings?: Partial<ScheduleSettings>
+  // "all": every start anew; "open": only the starts without a slot, after the last slot of the plan
+  mode?: 'all' | 'open'
+}
+
+export interface ScheduleResult {
+  applied: boolean
+  mode: 'all' | 'open'
+  settings: ScheduleSettings
+  proposal: Proposal
+  // what the suggestion does to the plan: why it cannot be applied, and how many performances are new or move
+  plan: { errors: string[], added: number, changed: number, unchanged: number }
+}
+
 export interface IRegistrationContext {
+  getSchedule: (tournamentId: string) => Promise<ScheduleState | null>
+  suggestSchedule: (tournamentId: string, input: ScheduleInput, apply: boolean) => Promise<ScheduleResult | null>
   getState: (tournamentId: string) => Promise<RegistrationState | null>
   // file: the registration.json of the portal, or the zip file with it and the music
   preview: (tournamentId: string, file: Buffer) => Promise<RegistrationPreview | null>

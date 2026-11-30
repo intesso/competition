@@ -2,6 +2,7 @@ import Router from 'koa-router'
 import { applicationContext } from '../../applicationContext'
 import { respondWith } from '../lib/common'
 import { readBody } from '../lib/http'
+import { ScheduleInput } from './interfaces'
 
 export const registrationController = new Router()
 
@@ -41,6 +42,17 @@ registrationController
   // numbers the teams that have no start number; ?renumber=true: every team anew
   .post('/:tournamentId/start-numbers', (ctx) => {
     return respondWith(ctx, () => applicationContext.registration.assignStartNumbers(ctx.params.tournamentId, ctx.query.renumber === 'true'))
+  })
+  // a suggestion for slots and fields: the settings, what a suggestion would do to the plan, and doing it.
+  // The body: { settings: ScheduleSettings, mode: "all" | "open" } (see registration/schedule.ts)
+  .get('/:tournamentId/schedule', (ctx) => {
+    return respondWith(ctx, () => applicationContext.registration.getSchedule(ctx.params.tournamentId))
+  })
+  .post('/:tournamentId/schedule/preview', (ctx) => {
+    return respondWith(ctx, () => applicationContext.registration.suggestSchedule(ctx.params.tournamentId, ctx.request.body as ScheduleInput, false))
+  })
+  .post('/:tournamentId/schedule/apply', (ctx) => {
+    return respondWith(ctx, () => applicationContext.registration.suggestSchedule(ctx.params.tournamentId, ctx.request.body as ScheduleInput, true))
   })
   .post('/:tournamentId/music', (ctx) => {
     return respondWith(ctx, async () => ({ attached: await applicationContext.registration.attachMusic(ctx.params.tournamentId) }))

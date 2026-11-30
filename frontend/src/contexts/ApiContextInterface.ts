@@ -169,6 +169,21 @@ export interface RegistrationPreview {
   removed: string[]
   changed: string[]
 }
+// a suggestion for slots and fields: the programme as blocks, in the order of the organiser
+export interface ScheduleBlock { title: string, items: { discipline: string, ageClass: string | null, part: string }[], fieldsPerSlot: number, minutesPerSlot: number | null }
+export interface ScheduleSettings { fields: string[], firstSlot: number, startTime: string | null, blocks: ScheduleBlock[] }
+export interface ScheduleState { settings: ScheduleSettings, scheduled: number, unscheduled: number, judged: number, lastSlot: number }
+export interface ScheduleResult {
+  applied: boolean
+  mode: 'all' | 'open'
+  settings: ScheduleSettings
+  proposal: {
+    slots: { slotNumber: number, time: string | null, block: string, starts: (RegistrationStart & { slotNumber: number, locationName: string })[] }[]
+    endTime: string | null
+    warnings: string[]
+  }
+  plan: { errors: string[], added: number, changed: number, unchanged: number }
+}
 export interface RegistrationState {
   tournament: { id: string, tournamentName: string }
   registration: { importedAt: string, exportedAt: string, eventName: string, eventDate: string, definition: { ageClasses: { name: string }[], disciplines: RegistrationDiscipline[] }, clubs: number, persons: number } | null
