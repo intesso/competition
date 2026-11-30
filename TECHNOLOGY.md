@@ -21,6 +21,14 @@
 - CalculationRule Engine to calculate points/ranks: in-process TypeScript (`backend/src/calculation/engine.ts`), formerly Node-RED
 
 
+## Portal (online)
+
+- a project of its own (`portal`): Node 24 or newer running the TypeScript files as they are (no build step for the server), Koa, PostgreSQL (`pg`), nodemailer
+- pages: React 19, MUI 7, Vite 7
+- tests with the test runner of Node, the API tests against a real PostgreSQL database
+- one container image (`portal/Dockerfile`) next to a PostgreSQL database
+
+
 ## Running
 
 - on site: Docker with two containers, the program (Node 26) and PostgreSQL 17 (`docker-compose.yml`); or Node, pm2 and PostgreSQL installed by hand
