@@ -1,0 +1,14 @@
+{
+  "name": "competition",
+  "private": true,
+  "description": "The competition system: scoring on site (backend, frontend) and the online portal for clubs (portal). Every project installs on its own; these scripts run them from here.",
+  "license": "MIT",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install && npm --prefix portal install",
+    "test:scoring": "npm --prefix backend run test:unit",
+    "test:portal": "npm --prefix portal test",
+    "typecheck:portal": "npm --prefix portal run typecheck",
+    "build:scoring": "npm --prefix frontend run build && npm --prefix backend run build",
+    "build:portal": "npm --prefix portal run build"
+  }
+}

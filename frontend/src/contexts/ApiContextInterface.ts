@@ -139,6 +139,51 @@ export interface PlanPreview {
   unchanged: number
   // performances whose judgements are deleted when the plan is applied
   losingJudgements: string[]
+  // rows of the file without slot and field: starts that are not planned yet
+  unscheduled?: string[]
+}
+
+// ---------- registrations of the clubs (the file of the portal) ----------
+export interface RegistrationPart { key: string, name: string, music: boolean }
+export interface RegistrationDiscipline { key: string, name: string, minMembers: number, maxMembers: number, ageClasses: boolean, parts: RegistrationPart[] }
+export interface RegistrationGroupMapping {
+  discipline: string
+  ageClass: string | null
+  // part of the discipline -> category of the ruleset
+  categories: { [partKey: string]: string }
+  firstNumber: number | null
+}
+export interface RegistrationStart { teamId: string, part: string, partName: string, categoryName: string, performerName: string, performerNumber: number | null, clubName: string, performanceName: string, music: string | null }
+export interface RegistrationPreview {
+  errors: string[]
+  warnings: string[]
+  event: { eventName: string, eventDate: string } | null
+  exportedAt: string | null
+  clubs: number
+  persons: number
+  teams: number
+  judges: number
+  musicFiles: number
+  musicNamed: number
+  added: string[]
+  removed: string[]
+  changed: string[]
+}
+export interface RegistrationState {
+  tournament: { id: string, tournamentName: string }
+  registration: { importedAt: string, exportedAt: string, eventName: string, eventDate: string, definition: { ageClasses: { name: string }[], disciplines: RegistrationDiscipline[] }, clubs: number, persons: number } | null
+  categories: { categoryName: string, group?: string | null }[]
+  mapping: { groups: RegistrationGroupMapping[], numbers: { [teamId: string]: number } }
+  groups: { discipline: string, ageClass: string | null, teams: number }[]
+  teams: { teamId: string, clubName: string, teamName: string, performerName: string, discipline: string, ageClass: string | null, number: number | null, members: string[] }[]
+  judges: { name: string, clubName: string, skills: string[], availability: 'half' | 'full' | null, participant: boolean, remark: string | null }[]
+  unmapped: string[]
+  starts: {
+    scheduled: (RegistrationStart & { slotNumber: number, locationName: string })[]
+    unscheduled: RegistrationStart[]
+    notRegistered: { performanceName: string, performerName: string, categoryName: string, slotNumber: number }[]
+  }
+  music: { wanted: number, scheduled: number, attached: number, missing: string[] }
 }
 
 export interface PlanResult {

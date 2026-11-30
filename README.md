@@ -13,6 +13,19 @@
 - automated tests to verify correctness of results
 
 
+## what is in this repository
+
+| Folder | What |
+| --- | --- |
+| `backend`, `frontend` | the scoring system for the hall: judge devices, queue, calculation, rankings, displays, sound |
+| `portal` | the online portal: clubs register their athletes, teams, judges and music for a competition ([portal/README.md](./portal/README.md)) |
+| `shared` | what both use: the format of a registration and its rules |
+| `examples` | an example event with invented data |
+
+Every project installs and runs on its own (`npm install` in its folder); the `package.json` here only has scripts
+that run them from one place.
+
+
 ## try it
 
 With Docker, in this folder:
@@ -34,6 +47,7 @@ Then open http://localhost:8080/admin/overview and read the example event under 
 - [backend](./backend/README.md)
 - [frontend](./frontend/README.md)
 - [data management (input data)](./DATA_MANAGEMENT.md)
+- [portal for the clubs](./portal/README.md)
 - [example event](./examples/example-cup): a small competition with invented rules, clubs and persons as an event package, to try the system with (see "event package" in the data management)
 
 

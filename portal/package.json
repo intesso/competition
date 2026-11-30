@@ -1,0 +1,44 @@
+{
+  "name": "competition-portal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Online portal of the competition system: clubs register their athletes, teams, judges and music",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --watch server/main.ts",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "node server/main.ts",
+    "typecheck": "tsc --noEmit -p server && tsc --noEmit -p web",
+    "test": "node --test --test-concurrency=1 server/ ../shared/"
+  },
+  "dependencies": {
+    "@koa/router": "^14.0.0",
+    "koa": "^3.3.0",
+    "nodemailer": "^7.0.13",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^7.3.11",
+    "@mui/material": "^7.3.11",
+    "@types/koa": "^3.0.3",
+    "@types/koa__router": "^12.0.5",
+    "@types/node": "^24.19.4",
+    "@types/nodemailer": "^7.0.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}
