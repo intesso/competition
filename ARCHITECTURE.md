@@ -90,6 +90,7 @@ The direction of the ranking, the unit and free attributes are part of the data 
 - `Ruleset` (built): belongs to an organiser, has a name and a version (season). Judging rules, categories and combinations belong to one ruleset; their names are unique within it. A change of the rules for a new season is a new version, the old one stays for the tournaments judged by it. `ReportDefinition` holds the names, titles and orders of its rankings as one JSON document.
 - `RecordList` (built): belongs to an organiser, has a name and the label shown for a new record. A record belongs to one list.
 - `Category` (built): direction of the ranking, unit of the result, free attributes.
+- `Registration` (built): the registrations of the clubs for a tournament as the portal exported them, with the mapping of parts to categories and the start numbers of the teams.
 
 **Managing instead of importing**
 
@@ -108,17 +109,21 @@ The direction of the ranking, the unit and free attributes are part of the data 
 
 **Online portal**
 
-- A part of its own that only runs online, built on the tables of the People Context: clubs with a responsible person and a deputy, athletes, teams, registrations per category, music upload, deadlines and reminders by e-mail.
-- From the registrations come the start list and the tournament plan, and from those the event package for the scoring computer. The uploaded music ends up where the sound desk expects it.
-- It needs a login for clubs and organisers. Today the backend has none (`?admin=true`), which is fine in a closed WLAN and not on the internet.
-- Personal data of athletes (age, nationality, many of them minors) is only visible to the own club and the organiser.
+- A project of its own in this repository (`portal`, see [portal/README.md](./portal/README.md)) that only runs online, with a database of its own: clubs with a responsible person and a deputy, the persons of a club (athletes, judges), competitions, teams per discipline, judges, music, deadlines. First part built; reminders by e-mail are open.
+- The repository holds several projects side by side: `backend` and `frontend` (scoring on site), `portal` (online) and `shared` (what both use). Every project installs and runs on its own, so the installation on the scoring computer and its container are as before. The scripts in the `package.json` at the root run them from one place.
+- What a competition asks for is data of the organiser and not code: age classes (by the age reached in the year of the competition), disciplines with the size of a team, whether they are split by age and bring music, and what judges can be used for (`EventDefinition` in `shared/registration.ts`). The example is a team championship in rope skipping; a gymnastics or athletics meeting is another definition.
+- The portal and the scoring system meet in one file: the registration (`shared/registration.ts`, `competition-registration`), with clubs, persons, teams and judges, exported by the organiser. From it come the start list and the tournament plan, and from those the event package for the scoring computer; the uploaded music ends up where the sound desk expects it. Built in the scoring system (`backend/src/registration`, `/admin/registration`): the file is read for a tournament and stored as it came (`Registration`); the organiser maps what a team shows to the categories of the ruleset and numbers the teams; teams and starts follow from that every time. A start becomes a performance when the plan gives it a slot and a field, so the plan stays the one place that says what happens when; a start that gets planned gets the music of its team. Slots and fields are suggested (`backend/src/registration/schedule.ts`): the programme is a list of blocks the organiser orders, a block says which parts it holds and how many fields are used at the same time, and its starts fill slot after slot without two teams that share a person in one slot. The suggestion is applied through the plan (a preview first, the judges of a start stay), and never rearranges a plan with judged starts. Open: the use of the judges as a suggestion, breaks and warm-up times, rest between two starts of a team.
+- A team of a discipline shows several things (`parts`: a show team two speed relays and its show, an ERSO team two relays and three freestyles), each of them one category of the ruleset per age class, some with music. The registration names the parts; the mapping to categories belongs to the tournament, because the ruleset lives in the scoring system and the portal does not know it.
+- Login is a link by e-mail (no passwords to keep or to lose; the contacts of the clubs change every year). The scoring system itself still has no login (`?admin=true`), which is fine in a closed WLAN and not on the internet.
+- Personal data of athletes (date of birth, nationality, many of them minors) is only visible to the own club and the organiser. Who may see and change what is decided in one place (`portal/server/access.ts`) and tested against a database with two clubs.
 
 **Open decisions**
 
 - where organisers keep their packages (the layout and the formats are decided: `DATA_MANAGEMENT.md`, "event package", and `examples/example-cup`)
 - container only, or also a package that brings Node and PostgreSQL along for notebooks without Docker (the container is not tried on Windows and Linux yet)
 - whether the images are published (e.g. in the registry of GitHub), so that a computer does not have to build them
-- the kind of login (link by e-mail, or the directory that exists in Azure) and the Azure region
+- where the portal runs (Azure, account of Rope Skipping Swiss: region, address, e-mail sending) and how the website of the federation links to it; login is a link by e-mail, the directory that exists in Azure could be added for the organisers
+- whether the portal serves one organiser (as built: the organisers of an installation see every club) or several organisers side by side
 - who owns the private repository with the data of Rope Skipping Swiss
 
 **Work packages**
@@ -131,6 +136,6 @@ The direction of the ranking, the unit and free attributes are part of the data 
 | 4 | managing the ruleset and the report definitions | ruleset: csv files with a preview, applied without restart, export; report definitions per ruleset as a JSON file, without a build (`/admin/ruleset`); open: editing single definitions in a form |
 | 5 | event package: export, import, example event, tests per category | done: export as a zip file (`/admin/plan`), reading a whole package with a preview, all or nothing (`/admin/package`, `backend/src/eventPackage`), the example event (`examples/example-cup`), tests per category (`/admin/ruleset`); open: expected ranks in the tests, the data of Rope Skipping Swiss as packages in their own repository |
 | 6 | portability: container, backup after every slot, spare computer | built: container with app and database, snapshot after every slot into a folder and to a spare computer, restore (`/admin/backup`), rehearsed with two containers on one Mac; open: the rehearsal with two notebooks and the tablets in the WLAN of the hall, Windows and Linux, before the Einzel SM on 20 March 2027 (Team SM: 27 November 2027) |
-| 7 | login and roles | |
-| 8 | online portal for the clubs | |
+| 7 | login and roles | portal: login by a link sent by e-mail, organisers and club contacts (responsible, deputy) with rights per club; open: a login for the administration of the scoring system |
+| 8 | online portal for the clubs | built: `portal` (clubs and contacts, persons, competitions defined by the organiser, teams with age classes, judges, music per part, submitting, overview, registrations with music as one file) and reading it in the scoring system (`/admin/registration`: mapping to categories, start numbers, plan to fill in, music at the starts); start numbers, slots and fields as a suggestion; open: judges as a suggestion, single competitions, reminders, hosting |
 | 9 | running on Azure | |

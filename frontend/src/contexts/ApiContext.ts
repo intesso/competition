@@ -15,6 +15,12 @@ import {
   PackageImportOptions,
   PackageImportPreview,
   PackageImportResult,
+  RegistrationGroupMapping,
+  RegistrationPreview,
+  RegistrationState,
+  ScheduleResult,
+  ScheduleSettings,
+  ScheduleState,
   SnapshotRestored,
   SnapshotRun,
   SnapshotStatus,
@@ -102,6 +108,18 @@ export interface Api {
   // reading an event package (a zip file): what it would change, and reading it completely or not at all
   previewEventPackage: (file: Blob, options: PackageImportOptions) => Promise<PackageImportPreview>
   importEventPackage: (file: Blob, options: PackageImportOptions) => Promise<PackageImportResult>
+  // the registrations of the clubs for a tournament (the file of the portal): the state, what a file would change,
+  // reading it, the mapping of parts to categories, start numbers, music, and the lists as csv
+  getRegistration: (tournamentId: string) => Promise<RegistrationState>
+  previewRegistration: (tournamentId: string, file: Blob) => Promise<RegistrationPreview>
+  readRegistration: (tournamentId: string, file: Blob) => Promise<{ applied: boolean, preview: RegistrationPreview }>
+  saveRegistrationMapping: (tournamentId: string, groups: RegistrationGroupMapping[]) => Promise<RegistrationState>
+  assignStartNumbers: (tournamentId: string, renumber: boolean) => Promise<RegistrationState>
+  attachRegistrationMusic: (tournamentId: string) => Promise<{ attached: number }>
+  getRegistrationCsvUrl: (tournamentId: string, list: 'plan-template' | 'participants' | 'judges') => string
+  // a suggestion for slots and fields from the registrations: the settings, and the suggestion shown or applied
+  getSchedule: (tournamentId: string) => Promise<ScheduleState | null>
+  suggestSchedule: (tournamentId: string, settings: ScheduleSettings, mode: 'all' | 'open', apply: boolean) => Promise<ScheduleResult>
   // snapshots of the whole database: where they go and the last one, one now (force: the spare computer takes it
   // even when it is in use), one as a download, a stored one, and replacing the database of this computer by one
   getSnapshotStatus: () => Promise<SnapshotStatus>
@@ -753,6 +771,45 @@ export function provideApiContext (): Api {
     return (await axios({ headers: { 'Content-Type': 'application/zip' }, url: `${serverBaseUrl}/api/packages/import?${packageQuery(options)}`, method: 'POST', data: file })).data as PackageImportResult
   }
 
+  async function getRegistration (tournamentId: string) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/registrations/${tournamentId}`, method: 'GET' })).data as RegistrationState
+  }
+
+  // the file as it is (json or zip): the server tells them apart
+  const fileHeaders = { 'Content-Type': 'application/octet-stream' }
+
+  async function previewRegistration (tournamentId: string, file: Blob) {
+    return (await axios({ headers: fileHeaders, url: `${serverBaseUrl}/api/registrations/${tournamentId}/preview`, method: 'POST', data: file })).data as RegistrationPreview
+  }
+
+  async function readRegistration (tournamentId: string, file: Blob) {
+    return (await axios({ headers: fileHeaders, url: `${serverBaseUrl}/api/registrations/${tournamentId}/read`, method: 'POST', data: file })).data as { applied: boolean, preview: RegistrationPreview }
+  }
+
+  async function saveRegistrationMapping (tournamentId: string, groups: RegistrationGroupMapping[]) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/registrations/${tournamentId}/mapping`, method: 'PUT', data: { groups } })).data as RegistrationState
+  }
+
+  async function assignStartNumbers (tournamentId: string, renumber: boolean) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/registrations/${tournamentId}/start-numbers${renumber ? '?renumber=true' : ''}`, method: 'POST' })).data as RegistrationState
+  }
+
+  async function attachRegistrationMusic (tournamentId: string) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/registrations/${tournamentId}/music`, method: 'POST' })).data as { attached: number }
+  }
+
+  function getRegistrationCsvUrl (tournamentId: string, list: 'plan-template' | 'participants' | 'judges') {
+    return `${serverBaseUrl}/api/registrations/${tournamentId}/${list}.csv`
+  }
+
+  async function getSchedule (tournamentId: string) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/registrations/${tournamentId}/schedule`, method: 'GET' })).data as ScheduleState | null
+  }
+
+  async function suggestSchedule (tournamentId: string, settings: ScheduleSettings, mode: 'all' | 'open', apply: boolean) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/registrations/${tournamentId}/schedule/${apply ? 'apply' : 'preview'}`, method: 'POST', data: { settings, mode } })).data as ScheduleResult
+  }
+
   async function getSnapshotStatus () {
     return (await axios({ headers, url: `${serverBaseUrl}/api/snapshots`, method: 'GET' })).data as SnapshotStatus
   }
@@ -1145,6 +1202,15 @@ export function provideApiContext (): Api {
     getEventPackageUrl,
     previewEventPackage,
     importEventPackage,
+    getRegistration,
+    previewRegistration,
+    readRegistration,
+    saveRegistrationMapping,
+    assignStartNumbers,
+    attachRegistrationMusic,
+    getRegistrationCsvUrl,
+    getSchedule,
+    suggestSchedule,
     getSnapshotStatus,
     createSnapshot,
     getSnapshotDownloadUrl,

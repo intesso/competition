@@ -1,0 +1,7 @@
+{
+  "name": "competition-shared",
+  "private": true,
+  "description": "What the portal and the scoring system both use: the format of a registration and its rules",
+  "type": "module",
+  "license": "MIT"
+}

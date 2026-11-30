@@ -133,4 +133,17 @@ describe('the stored plan as a file', () => {
     expect(back.errors).toEqual([])
     expect(back.performances).toEqual(performances)
   })
+
+  test('rows without slot and field are starts that are not planned yet: no performance and no error', () => {
+    const row = { tournamentName: 'Cup', categoryName: 'speed', performerName: 'Stars', performerNumber: '401', clubName: 'Club A', performanceName: 'speed-Stars' }
+    const grouped = groupPlanRows([
+      { ...row, slotNumber: '', locationName: '' },
+      { ...row, performerName: 'Comets', performanceName: 'speed-Comets', slotNumber: '2', locationName: 'F1', judgeDevice: 'J1', judgeName: 'One', criteriaName: 'speed' },
+      // a field without a slot is a mistake, not an open start
+      { ...row, performerName: 'Rockets', performanceName: 'speed-Rockets', slotNumber: '', locationName: 'F2' }
+    ] as Partial<TournamentPlan>[])
+    expect(grouped.unscheduled).toEqual(['speed-Stars'])
+    expect(grouped.performances.map(p => p.performanceName)).toEqual(['speed-Comets', 'speed-Rockets'])
+    expect(grouped.errors).toEqual(['row 4 (speed-Rockets): slotNumber "" is not a number'])
+  })
 })

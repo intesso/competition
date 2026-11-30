@@ -51,6 +51,8 @@ export interface PlanPreview {
   unchanged: number
   // performances whose judgements would be deleted when the plan is applied
   losingJudgements: string[]
+  // rows of the file without slot and field: starts that are not planned yet. They are left out.
+  unscheduled?: string[]
 }
 
 const text = (value: unknown) => (value === null || value === undefined ? '' : String(value).trim())
@@ -62,14 +64,21 @@ function wholeNumber (value: unknown): number | null {
 }
 
 // The rows of a plan file as performances, and what is wrong with the rows.
-export function groupPlanRows (rows: Partial<TournamentPlan>[]): { performances: PlannedPerformance[], errors: string[] } {
+// A row without slot and field is a start that is not planned yet (the plan to fill in that comes from the
+// registrations has such rows): it is no performance and no error.
+export function groupPlanRows (rows: Partial<TournamentPlan>[]): { performances: PlannedPerformance[], errors: string[], unscheduled: string[] } {
   const errors: string[] = []
   const byName = new Map<string, PlannedPerformance>()
+  const unscheduled = new Set<string>()
   rows.forEach((row, i) => {
     const line = `row ${i + 2}`
     const performanceName = text(row.performanceName)
     if (!performanceName) {
       errors.push(`${line}: performanceName is missing`)
+      return
+    }
+    if (!text(row.slotNumber) && !text(row.locationName) && !byName.has(performanceName)) {
+      unscheduled.add(performanceName)
       return
     }
     const slotNumber = wholeNumber(row.slotNumber)
@@ -120,7 +129,7 @@ export function groupPlanRows (rows: Partial<TournamentPlan>[]): { performances:
     if (other && p.locationName) errors.push(`slot ${p.slotNumber}, ${p.locationName}: "${p.performanceName}" and "${other}" are planned on the same field`)
     places.set(place, p.performanceName)
   }
-  return { performances, errors }
+  return { performances, errors, unscheduled: [...unscheduled] }
 }
 
 const judgeKey = (j: PerformanceJudge) => `${j.judgeId}|${j.judgeName}|${j.criteriaName}`

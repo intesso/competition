@@ -27,3 +27,4 @@ backend/src/lib/db-migrations/master-data/CompetitionRecord.csv
 # files of this computer that are not part of the repository
 backend/engine
 **/*.local.json*
+portal/data

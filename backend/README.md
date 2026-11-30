@@ -20,6 +20,9 @@ npm run build
 npm start
 ```
 
+`npm run build` copies what the backend shares with other projects into `build/`: the report definitions of the
+frontend and `registration.ts` and `zip.ts` of `../shared`. Run it again after pulling.
+
 ## setup system
 
 

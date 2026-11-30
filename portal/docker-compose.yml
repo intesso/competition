@@ -1,0 +1,52 @@
+# The portal on one computer or server: the program and its database.
+#
+#   cp .env.example .env              the settings, see the comments in the file
+#   docker compose up -d --build
+#
+# Then open the address of PUBLIC_URL. See README.md in this folder.
+name: competition-portal
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: portal
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: portal
+      TZ: ${TZ:-Europe/Zurich}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portal -d portal"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  portal:
+    build:
+      context: ..
+      dockerfile: portal/Dockerfile
+    image: competition-portal:latest
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PORT:-8090}:8090"
+    environment:
+      DATABASE_URL: postgres://portal:${DB_PASSWORD}@db:5432/portal
+      TZ: ${TZ:-Europe/Zurich}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8090}
+      PORTAL_NAME: ${PORTAL_NAME:-Wettkampf-Portal}
+      PORTAL_ORGANISERS: ${PORTAL_ORGANISERS:-}
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-portal@localhost}
+      DEV_SHOW_LOGIN_LINK: ${DEV_SHOW_LOGIN_LINK:-false}
+    volumes:
+      - files:/data
+
+volumes:
+  pgdata:
+  files:
