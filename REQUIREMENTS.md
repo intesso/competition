@@ -93,14 +93,19 @@ An anderen Wettkämpfen (z. B. Cups ohne eigenes Tablet-Set):
 **Turner (Skipper) / Verein Verwaltung**
 
 - CSV Import
-- Online-Portal pro Meisterschaft oder Cup (noch nicht umgesetzt):
-  - Die teilnehmenden Vereine registrieren sich und verwalten ihre Teilnahmen selbst
-  - Pro Verein gibt es einen Verantwortlichen und einen Stellvertreter mit E-Mail-Adresse, damit man sie anschreiben und an fehlende Angaben erinnern kann
-  - Einzel: die Athleten; Team: die Teams mit ihren Athleten
-  - Angaben zu den Athleten wie Alter und Nationalität
-  - Kategorie jeder Aufführung
-  - Shows: Musik gleich mit hochladen
-  - Aus den Anmeldungen entstehen Startliste und Turnierplan für das Wertungssystem
+- Online-Portal pro Meisterschaft oder Cup (erster Teil umgesetzt, Projekt `portal`; ersetzt das Excel, das die Vereine bisher per E-Mail schicken):
+  - Die teilnehmenden Vereine verwalten ihre Teilnahmen selbst
+  - Pro Verein gibt es einen Verantwortlichen und einen Stellvertreter mit E-Mail-Adresse, damit man sie anschreiben und an fehlende Angaben erinnern kann. Den Verantwortlichen trägt der Veranstalter ein, den Stellvertreter der Verein selbst
+  - Anmelden ohne Passwort, mit einem Link per E-Mail
+  - Personen des Vereins (Athleten und Wertungsrichter): Name, Vorname, Geschlecht, Geburtsdatum, Nationalität, Lizenz-Nr.; einmal erfasst, bei jedem Wettkampf wählbar
+  - Team-Wettkampf: Teams pro Disziplin (z. B. Show, ERSO, DU Relay) mit ihren Mitgliedern; eine Person kann in mehreren Disziplinen starten, pro Disziplin in einem Team
+  - Die Altersklasse (z. B. u12, u15, u21, ü21) ergibt sich aus dem Jahrgang des ältesten Mitglieds und dem Wettkampfjahr; ein Team darf in einer älteren Klasse starten, nicht in einer jüngeren
+  - Wertungsrichter, die der Verein stellt: wofür sie eingesetzt werden können (z. B. Speed, Show Level, Show Präsentation), gewünschte Einsatzdauer (halber oder ganzer Tag), Bemerkung, ob sie auch starten
+  - Musik für Shows und Freestyles pro Team hochladen, auch nach dem Meldeschluss bis zu einer eigenen Frist
+  - Der Verein sieht, was an seiner Anmeldung noch nicht stimmt, und reicht sie ein; bis zum Meldeschluss kann er sie ändern, danach korrigiert der Veranstalter (Abmeldungen, Ersatz)
+  - Der Veranstalter legt Vereine und Wettkämpfe an (Datum, Fristen, Altersklassen, Disziplinen mit Teamgrösse) und sieht pro Verein Teilnehmende, Teams pro Disziplin, Wertungsrichter, Musik und ob eingereicht wurde
+  - Aus den Anmeldungen entstehen Startliste und Turnierplan für das Wertungssystem (Meldedatei umgesetzt; Einlesen, Startnummern, Slots und Felder, Einsatz der Wertungsrichter noch offen, schrittweise)
+  - Noch offen: Einzel-Wettkämpfe, Erinnerungen per E-Mail, Übernahme der Personen und Teams vom letzten Wettkampf
 
 **Daten eines Wettkampfs**
 
