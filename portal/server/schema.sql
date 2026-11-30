@@ -102,14 +102,17 @@ CREATE TABLE IF NOT EXISTS "JudgeEntry" (
   PRIMARY KEY ("eventId", "personId")
 );
 
--- the music of a team: the file is in the files folder under "storedName"
+-- the music of a team for one part of its discipline (its show, one of its freestyles): the file is in the files
+-- folder under "storedName"
 CREATE TABLE IF NOT EXISTS "Music" (
-  "teamId" uuid PRIMARY KEY REFERENCES "Team"(id) ON DELETE CASCADE,
+  "teamId" uuid NOT NULL REFERENCES "Team"(id) ON DELETE CASCADE,
+  "part" text NOT NULL,
   "fileName" text NOT NULL,
   "storedName" text NOT NULL,
   "bytes" int NOT NULL,
   "uploadedAt" timestamptz NOT NULL DEFAULT now(),
-  "uploadedBy" uuid REFERENCES "Account"(id)
+  "uploadedBy" uuid REFERENCES "Account"(id),
+  PRIMARY KEY ("teamId", "part")
 );
 
 -- a club said that its registration for a competition is complete

@@ -2,7 +2,8 @@
 // One file without imports, so that the portal (Node, Vite) and the scoring backend (ts-node) can both use it.
 //
 // What a competition asks for is data of the organiser (EventDefinition), not code: which disciplines there are,
-// how large a team is, which of them are split by age and which bring music, and what a judge can be used for.
+// how large a team is, which of them are split by age, what a team of a discipline shows (its parts) and for
+// which of them it brings music, and what a judge can be used for.
 
 // ---------- what a competition asks for ----------
 
@@ -11,6 +12,17 @@ export interface AgeClass {
   name: string
   // the age the oldest member may reach in the year of the competition; null: no limit (the oldest class)
   maxAge: number | null
+}
+
+// One thing a team of a discipline shows and is judged for: a show team jumps two speed relays and its show.
+// In the scoring system a part is one category (per age class), so a team starts once per part.
+export interface DisciplinePart {
+  // stable short name, e.g. "show" or "speed-dd-relay"
+  key: string
+  // as the clubs read it, e.g. "Show"
+  name: string
+  // true: the team brings music for it
+  music: boolean
 }
 
 export interface Discipline {
@@ -22,9 +34,11 @@ export interface Discipline {
   maxMembers: number
   // true: a team is in an age class
   ageClasses: boolean
-  // true: a team brings music
-  music: boolean
+  // what a team of this discipline shows; at least one
+  parts: DisciplinePart[]
 }
+
+export const musicParts = (discipline: Discipline | undefined) => (discipline?.parts ?? []).filter(part => part.music)
 
 export interface EventDefinition {
   // youngest first; the last one has no limit
@@ -58,8 +72,8 @@ export interface RegisteredTeam {
   discipline: string
   ageClass: string | null
   memberIds: string[]
-  // the name of the music file in the folder music/ next to the registration; null: none
-  music: string | null
+  // part of the discipline -> the name of its music file in the folder music/ next to the registration
+  music: { [partKey: string]: string }
 }
 
 export interface RegisteredJudge {
@@ -206,8 +220,17 @@ export function checkEventDefinition (value: unknown): string[] {
       if (!x || typeof x.key !== 'string' || !/^[a-z0-9-]+$/.test(x.key)) problems.push(`${where}: key is made of a-z, 0-9 and -`)
       else if (typeof x.name !== 'string' || !x.name.trim()) problems.push(`${where}: the name is missing`)
       else if (!Number.isInteger(x.minMembers) || !Number.isInteger(x.maxMembers) || x.minMembers < 1 || x.maxMembers < x.minMembers) problems.push(`${where}: minMembers and maxMembers are whole numbers, 1 or more, min not above max`)
-      else if (typeof x.ageClasses !== 'boolean' || typeof x.music !== 'boolean') problems.push(`${where}: ageClasses and music are true or false`)
+      else if (typeof x.ageClasses !== 'boolean') problems.push(`${where}: ageClasses is true or false`)
       else if (x.ageClasses && !(d.ageClasses ?? []).length) problems.push(`${where}: it is split by age, but there are no age classes`)
+      else if (!Array.isArray(x.parts) || !x.parts.length) problems.push(`${where}: parts are missing (what a team shows, at least one)`)
+      else {
+        for (const part of x.parts) {
+          if (!part || typeof part.key !== 'string' || !/^[a-z0-9-]+$/.test(part.key)) problems.push(`${where}: the key of a part is made of a-z, 0-9 and -`)
+          else if (typeof part.name !== 'string' || !part.name.trim()) problems.push(`${where}, part ${part.key}: the name is missing`)
+          else if (typeof part.music !== 'boolean') problems.push(`${where}, part ${part.key}: music is true or false`)
+        }
+        if (new Set(x.parts.map(part => part?.key)).size !== x.parts.length) problems.push(`${where}: a part key is used twice`)
+      }
     }
     if (new Set(d.disciplines.map(x => x?.key)).size !== d.disciplines.length) problems.push('a discipline key is used twice')
   }
@@ -225,9 +248,33 @@ export const COUNTRY_CODES = ('AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ B
 export const EXAMPLE_EVENT_DEFINITION: EventDefinition = {
   ageClasses: [{ name: 'u12', maxAge: 11 }, { name: 'u15', maxAge: 14 }, { name: 'u21', maxAge: 20 }, { name: 'ü21', maxAge: null }],
   disciplines: [
-    { key: 'show', name: 'Show', minMembers: 4, maxMembers: 12, ageClasses: true, music: true },
-    { key: 'erso', name: 'ERSO', minMembers: 4, maxMembers: 8, ageClasses: false, music: true },
-    { key: 'du-relay', name: 'DU Relay', minMembers: 2, maxMembers: 2, ageClasses: true, music: false }
+    {
+      key: 'show',
+      name: 'Show',
+      minMembers: 4,
+      maxMembers: 12,
+      ageClasses: true,
+      parts: [
+        { key: 'speed-dd-relay', name: 'Speed Double Dutch Relay', music: false },
+        { key: 'speed-sr-relay', name: 'Speed Single Rope Relay', music: false },
+        { key: 'show', name: 'Show', music: true }
+      ]
+    },
+    {
+      key: 'erso',
+      name: 'ERSO',
+      minMembers: 4,
+      maxMembers: 8,
+      ageClasses: false,
+      parts: [
+        { key: 'speed-dd-relay', name: 'Speed Double Dutch Relay', music: false },
+        { key: 'speed-sr-relay', name: 'Speed Single Rope Relay', music: false },
+        { key: 'freestyle-sr-pair', name: 'Freestyle Single Rope Pair', music: true },
+        { key: 'freestyle-sr-team', name: 'Freestyle Single Rope Team', music: true },
+        { key: 'freestyle-dd-single', name: 'Freestyle Double Dutch Single', music: true }
+      ]
+    },
+    { key: 'du-relay', name: 'DU Relay', minMembers: 2, maxMembers: 2, ageClasses: true, parts: [{ key: 'relay', name: 'Double Under Relay', music: false }] }
   ],
   judgeSkills: ['Speed', 'Show Level', 'Show Präsentation', 'ERSO Variation', 'ERSO Level', 'ERSO Präsentation', 'DU Relay']
 }

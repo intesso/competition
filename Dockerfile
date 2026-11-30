@@ -19,6 +19,8 @@ RUN npm ci --no-audit --no-fund
 COPY backend/ ./
 # the report definitions built into the program (what `npm run build` does)
 COPY frontend/src/lib/reportDefinitions.ts ./build/reportDefinitions.ts
+# what the scoring system shares with the portal
+COPY shared/zip.ts shared/registration.ts ./build/
 COPY --from=frontend /app/frontend/dist /app/frontend/dist
 # the example event, to try the system with (/admin/package)
 COPY examples/ /app/examples/

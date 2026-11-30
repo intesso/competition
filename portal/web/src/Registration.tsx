@@ -3,8 +3,8 @@ import DeleteIcon from '@mui/icons-material/DeleteOutline'
 import EditIcon from '@mui/icons-material/EditOutlined'
 import { useEffect, useState } from 'react'
 import { Link as RouterLink, useParams } from 'react-router-dom'
-import { birthYears, youngestAgeClass } from '../../../shared/registration.ts'
-import type { Discipline, EventDefinition, TeamProblem } from '../../../shared/registration.ts'
+import { birthYears, musicParts, youngestAgeClass } from '../../../shared/registration.ts'
+import type { Discipline, DisciplinePart, EventDefinition, TeamProblem } from '../../../shared/registration.ts'
 import { api } from './api.ts'
 import type { Judge, Person, Registration, Team } from './api.ts'
 import { day, dayTime, size, useRun } from './util.tsx'
@@ -24,7 +24,8 @@ function ageClassLabel (definition: EventDefinition, eventDate: string, name: st
 
 function disciplineHint (d: Discipline) {
   const members = d.minMembers === d.maxMembers ? `${d.minMembers} Mitglieder` : `${d.minMembers} bis ${d.maxMembers} Mitglieder`
-  return [members, d.ageClasses ? 'nach Altersklasse' : 'ohne Altersklasse', d.music ? 'mit Musik' : 'ohne Musik'].join(' · ')
+  const music = musicParts(d)
+  return [members, d.ageClasses ? 'nach Altersklasse' : 'ohne Altersklasse', music.length ? `Musik für ${music.map(p => p.name).join(', ')}` : 'ohne Musik'].join(' · ')
 }
 
 // what is wrong with a team, for the people of the club
@@ -100,31 +101,40 @@ function TeamDialog ({ registration, discipline, team, onClose, onSaved }: { reg
   )
 }
 
-function MusicCell ({ registration, team, reload }: { registration: Registration, team: Team, reload: () => void }) {
+// the music of a team: one file per part of the discipline that brings music (its show, each of its freestyles)
+function MusicCell ({ registration, team, parts, reload }: { registration: Registration, team: Team, parts: DisciplinePart[], reload: () => void }) {
   const { club, event } = registration
   const run = useRun()
-  const [busy, setBusy] = useState(false)
-  async function upload (file: File | undefined) {
+  const [busy, setBusy] = useState('')
+  async function upload (part: DisciplinePart, file: File | undefined) {
     if (!file) return
-    setBusy(true)
-    if (await run(() => api.uploadMusic(club.id, event.id, team.id, file), 'Musik hochgeladen')) reload()
-    setBusy(false)
+    setBusy(part.key)
+    if (await run(() => api.uploadMusic(club.id, event.id, team.id, part.key, file), 'Musik hochgeladen')) reload()
+    setBusy('')
   }
   return (
-    <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
-      {team.music
-        ? <Link href={api.musicUrl(club.id, event.id, team.id)}>{team.music.fileName}</Link>
-        : <Typography variant="body2" color="warning.main">fehlt noch</Typography>}
-      {team.music && <Typography variant="caption" color="text.secondary">{size(team.music.bytes)}</Typography>}
-      {registration.musicEditable && (
-        <Button size="small" component="label" disabled={busy}>
-          {busy ? 'lädt …' : team.music ? 'Ersetzen' : 'Hochladen'}
-          <input type="file" hidden accept=".mp3,.m4a,.aac,.wav,.ogg,.flac,audio/*" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = '' }} />
-        </Button>
-      )}
-      {team.music && registration.musicEditable && (
-        <IconButton size="small" aria-label={`Musik von ${team.teamName} entfernen`} onClick={async () => { if (window.confirm(`Musik von ${team.teamName} entfernen?`) && await run(() => api.removeMusic(club.id, event.id, team.id), 'Entfernt')) reload() }}><DeleteIcon fontSize="small" /></IconButton>
-      )}
+    <Stack gap={0.5}>
+      {parts.map((part) => {
+        const music = team.music.find(m => m.part === part.key)
+        return (
+          <Stack key={part.key} direction="row" gap={1} alignItems="center" flexWrap="wrap">
+            {parts.length > 1 && <Typography variant="body2" color="text.secondary">{part.name}:</Typography>}
+            {music
+              ? <Link href={api.musicUrl(club.id, event.id, team.id, part.key)}>{music.fileName}</Link>
+              : <Typography variant="body2" color="warning.main">fehlt noch</Typography>}
+            {music && <Typography variant="caption" color="text.secondary">{size(music.bytes)}</Typography>}
+            {registration.musicEditable && (
+              <Button size="small" component="label" disabled={busy !== ''}>
+                {busy === part.key ? 'lädt …' : music ? 'Ersetzen' : 'Hochladen'}
+                <input type="file" hidden accept=".mp3,.m4a,.aac,.wav,.ogg,.flac,audio/*" onChange={(e) => { upload(part, e.target.files?.[0]); e.target.value = '' }} />
+              </Button>
+            )}
+            {music && registration.musicEditable && (
+              <IconButton size="small" aria-label={`Musik ${part.name} von ${team.teamName} entfernen`} onClick={async () => { if (window.confirm(`Musik ${part.name} von ${team.teamName} entfernen?`) && await run(() => api.removeMusic(club.id, event.id, team.id, part.key), 'Entfernt')) reload() }}><DeleteIcon fontSize="small" /></IconButton>
+            )}
+          </Stack>
+        )
+      })}
     </Stack>
   )
 }
@@ -191,7 +201,7 @@ export function RegistrationPage ({ clubId }: { clubId: string }) {
   const person = (id: string) => persons.find(p => p.id === id)
   const inTeams = new Set(teams.flatMap(t => t.memberIds))
   const open = teams.reduce((sum, t) => sum + t.problems.length, 0) + registration.doubleStarts.length
-  const missingMusic = teams.filter(t => event.definition.disciplines.find(d => d.key === t.discipline)?.music && !t.music).length
+  const missingMusic = teams.reduce((sum, t) => sum + t.musicWanted - t.music.length, 0)
   const empty = teams.length === 0 && judges.length === 0
 
   return (
@@ -207,6 +217,7 @@ export function RegistrationPage ({ clubId }: { clubId: string }) {
 
       {event.definition.disciplines.map((discipline) => {
         const own = teams.filter(t => t.discipline === discipline.key)
+        const withMusic = musicParts(discipline)
         return (
           <Paper key={discipline.key} sx={{ p: 2 }}>
             <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
@@ -223,7 +234,7 @@ export function RegistrationPage ({ clubId }: { clubId: string }) {
                     <TableCell>Team</TableCell>
                     {discipline.ageClasses && <TableCell>Klasse</TableCell>}
                     <TableCell>Mitglieder</TableCell>
-                    {discipline.music && <TableCell>Musik</TableCell>}
+                    {withMusic.length > 0 && <TableCell>Musik</TableCell>}
                     <TableCell />
                   </TableRow>
                 </TableHead>
@@ -236,7 +247,7 @@ export function RegistrationPage ({ clubId }: { clubId: string }) {
                         {team.memberIds.map(id => personName(person(id))).join(', ')}
                         {team.problems.map(problem => <Typography key={problem.code} variant="body2" color="error.main">{problemText(problem, discipline, team, registration)}</Typography>)}
                       </TableCell>
-                      {discipline.music && <TableCell sx={{ verticalAlign: 'top' }}><MusicCell registration={registration} team={team} reload={load} /></TableCell>}
+                      {withMusic.length > 0 && <TableCell sx={{ verticalAlign: 'top' }}><MusicCell registration={registration} team={team} parts={withMusic} reload={load} /></TableCell>}
                       <TableCell align="right" sx={{ whiteSpace: 'nowrap', verticalAlign: 'top' }}>
                         {editable && <IconButton size="small" aria-label={`${team.teamName} ändern`} onClick={() => setTeamDialog({ discipline, team })}><EditIcon fontSize="small" /></IconButton>}
                         {editable && <IconButton size="small" aria-label={`${team.teamName} entfernen`} onClick={async () => { if (window.confirm(`Team ${team.teamName} entfernen?`) && await run(() => api.removeTeam(clubId, eventId, team.id), 'Entfernt')) load() }}><DeleteIcon fontSize="small" /></IconButton>}
@@ -288,7 +299,7 @@ export function RegistrationPage ({ clubId }: { clubId: string }) {
       <Paper sx={{ p: 2 }}>
         <Typography variant="h6" gutterBottom>Anmeldung einreichen</Typography>
         <Typography>
-          {inTeams.size} Teilnehmende in {teams.length} {teams.length === 1 ? 'Team' : 'Teams'}, {judges.length} {judges.length === 1 ? 'Wertungsrichter:in' : 'Wertungsrichter:innen'}{missingMusic > 0 ? `, bei ${missingMusic} ${missingMusic === 1 ? 'Team' : 'Teams'} fehlt die Musik noch` : ''}.
+          {inTeams.size} Teilnehmende in {teams.length} {teams.length === 1 ? 'Team' : 'Teams'}, {judges.length} {judges.length === 1 ? 'Wertungsrichter:in' : 'Wertungsrichter:innen'}{missingMusic > 0 ? `, ${missingMusic} ${missingMusic === 1 ? 'Musikstück fehlt' : 'Musikstücke fehlen'} noch` : ''}.
         </Typography>
         {registration.submittedAt
           ? <Alert severity="success" sx={{ mt: 1 }} action={editable && <Button color="inherit" size="small" onClick={async () => { if (await run(() => api.withdraw(clubId, eventId), 'Zurückgezogen')) load() }}>Zurückziehen</Button>}>Eingereicht am {dayTime(registration.submittedAt)}. Wird danach etwas geändert, muss neu eingereicht werden.</Alert>

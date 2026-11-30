@@ -386,18 +386,19 @@ export class TournamentService implements ITournamentContext {
     }
     const grouped = groupPlanRows(rows)
     errors.push(...grouped.errors)
-    if (!grouped.performances.length && !errors.length) errors.push('the plan holds no performance')
+    if (!grouped.performances.length && !errors.length) errors.push(grouped.unscheduled.length ? 'the plan holds no performance with a slot and a field yet' : 'the plan holds no performance')
     // a plan of another tournament is not applied to this one
     const others = [...new Set(rows.map(r => String(r.tournamentName ?? '').trim()).filter(name => name && name !== tournamentName))]
     if (others.length) errors.push(`the file is the plan of "${others.join('", "')}", not of "${tournamentName}"`)
-    return { performances: grouped.performances, errors }
+    return { performances: grouped.performances, errors, unscheduled: grouped.unscheduled }
   }
 
   async previewPlan (tournamentId: string, input: PlanInput): Promise<PlanPreview | null> {
     const context = await this.planContext(tournamentId)
     if (!context) return null
-    const { performances, errors } = this.readPlanInput(input, context.tournament.tournamentName)
+    const { performances, errors, unscheduled } = this.readPlanInput(input, context.tournament.tournamentName)
     const preview = comparePlan(context.stored, performances, { categories: new Set(context.categories), removeMissing: input.removeMissing !== false, errors })
+    preview.unscheduled = unscheduled
     // a record that was confirmed in the tournament belongs to its performance
     const withRecords = await findPerformancesWithRecords(preview.removed.map(p => p.performanceId))
     for (const p of preview.removed.filter(r => withRecords.includes(r.performanceId))) {
@@ -428,6 +429,8 @@ export class TournamentService implements ITournamentContext {
     })
     // the plan of the current slot may have changed
     this.getApplicationContext().live.invalidate(tournamentId)
+    // starts that are planned now get the music their team handed in with the registration
+    this.getApplicationContext().registration.attachMusic(tournamentId).catch(error => console.error('music of the registration could not be attached:', error))
     return { applied: true, needsConfirmation: false, preview }
   }
 

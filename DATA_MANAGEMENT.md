@@ -423,6 +423,36 @@ Then read the zip file under `/admin/package`. The files of the folder are writt
 `python3 examples/build-example.py`; change the definitions there, not the csv files.
 
 
+## registrations of the clubs (portal)
+
+The clubs register their teams, judges and music in the portal ([portal/README.md](portal/README.md)). The
+organiser downloads them there ("Meldungen mit Musik (zip)") and reads them for a tournament under
+`/admin/registration` ("Meldungen der Vereine"):
+
+1. **Read the file.** A preview tells what it holds and which teams are new, changed or not registered any more.
+   The file can be read again whenever the registrations change; what follows is kept.
+2. **Say which category each part is.** A team starts once per part of its discipline (a show team: two speed
+   relays and its show). Per discipline and age class the page asks for the category of the ruleset of each part.
+   It suggests the category whose name fits; check the suggestions. A part without a category is not judged at
+   this tournament.
+3. **Start numbers.** Per group the first number (e.g. 401 for Show u12); "Fehlende Startnummern vergeben" numbers
+   the teams, the clubs taking turns. A team keeps its number when the file is read again, and the number of a
+   team that withdrew is not given away.
+4. **Starts and plan.** "Plan-Vorlage (csv)" is a plan file with every start and its start number: the ones that
+   are planned with slot, field and judges, the others with these columns empty. Fill in slot and field (and
+   judges) and read the file under `/admin/plan`. Rows without slot and field stay open and can be planned later.
+   The page shows how many starts are planned, how many are open, and performances of the plan nobody is
+   registered for.
+5. **Music.** The music of the zip file is kept in `<SOUNDS_DIR>/registration/<tournamentId>`. A start that gets
+   planned gets the music of its team for that part by itself (as if it was uploaded under `/admin/music`); music
+   that was uploaded there by hand is never replaced.
+
+"Teilnehmende (csv)" and "Wertungsrichter:innen (csv)" are the lists the organiser kept in a spreadsheet.
+
+The registration holds names and dates of birth. It is stored in the database of the scoring computer (table
+`Registration`) and is part of a snapshot, not of an event package.
+
+
 ## manage the tournament plan
 
 The plan of a tournament is managed under `/admin/plan` ("Turnier Plan verwalten"), no script and no Postman:
@@ -433,6 +463,8 @@ The plan of a tournament is managed under `/admin/plan` ("Turnier Plan verwalten
   is changed until "Übernehmen"; then everything is applied or nothing.
 - **"Starts entfernen, die in der Datei fehlen":** on by default, the file is the whole plan. Switch it off to
   read a file that only holds a part.
+- **Rows without slot and field** are starts that are not planned yet (the plan to fill in that comes from the
+  registrations has them). They are no performance and no error: the preview counts them and leaves them out.
 - **Single performances:** add one, move it to another slot or field, replace the athlete or team, change the
   club, the category or the judges, remove it.
 - **Judged performances are protected:** removing one, or giving it another category, deletes its judgements and

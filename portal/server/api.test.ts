@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { AddressInfo } from 'node:net'
 import type { Server } from 'node:http'
+import { readZip } from '../../shared/zip.ts'
 
 const databaseUrl = process.env.PORTAL_TEST_DATABASE_URL
 const skip = databaseUrl ? false : 'PORTAL_TEST_DATABASE_URL is not set'
@@ -43,8 +44,8 @@ function client () {
 const definition = {
   ageClasses: [{ name: 'u12', maxAge: 11 }, { name: 'u15', maxAge: 14 }, { name: 'open', maxAge: null }],
   disciplines: [
-    { key: 'show', name: 'Show', minMembers: 2, maxMembers: 4, ageClasses: true, music: true },
-    { key: 'relay', name: 'Relay', minMembers: 2, maxMembers: 2, ageClasses: true, music: false }
+    { key: 'show', name: 'Show', minMembers: 2, maxMembers: 4, ageClasses: true, parts: [{ key: 'speed', name: 'Speed', music: false }, { key: 'show', name: 'Show', music: true }] },
+    { key: 'relay', name: 'Relay', minMembers: 2, maxMembers: 2, ageClasses: true, parts: [{ key: 'relay', name: 'Relay', music: false }] }
   ],
   judgeSkills: ['Speed', 'Show']
 }
@@ -206,8 +207,8 @@ test('judges, submitting, and a change after it', { skip }, async () => {
   assert.equal((await anna.post(`${url}/submit`)).status, 200)
 })
 
-test('music: only for disciplines with music, only sound files, only the own club gets it', { skip }, async () => {
-  const url = `/api/clubs/${clubA}/events/${eventId}/teams/${teamId}/music`
+test('music: only for the parts with music, only sound files, only the own club gets it', { skip }, async () => {
+  const url = `/api/clubs/${clubA}/events/${eventId}/teams/${teamId}/music/show`
   const file = Buffer.from('not really music, but bytes')
   assert.equal((await anna.call('PUT', `${url}?name=show.exe`, undefined, { raw: file })).status, 400)
   assert.equal((await anna.call('PUT', `${url}?name=`, undefined, { raw: file })).status, 400)
@@ -218,10 +219,14 @@ test('music: only for disciplines with music, only sound files, only the own clu
   assert.ok((got.body as Buffer).equals(file))
   assert.match(got.headers.get('content-disposition') ?? '', /^attachment/)
   assert.equal((await ben.get(url)).status, 404)
-  assert.equal((await ben.get(`/api/clubs/${clubB}/events/${eventId}/teams/${teamId}/music`)).status, 404)
+  assert.equal((await ben.get(`/api/clubs/${clubB}/events/${eventId}/teams/${teamId}/music/show`)).status, 404)
+  // the speed part of the show team has a track of the organiser, no music of the team
+  assert.equal((await anna.call('PUT', `/api/clubs/${clubA}/events/${eventId}/teams/${teamId}/music/speed?name=a.mp3`, undefined, { raw: file })).status, 400)
   assert.equal((await organiser.get(url)).status, 200)
   const relay = (await anna.post(`/api/clubs/${clubA}/events/${eventId}/teams`, { discipline: 'relay', teamName: 'Fast two', ageClass: 'open', memberIds: [people.Ada, people.Bea] })).body.id
-  assert.equal((await anna.call('PUT', `/api/clubs/${clubA}/events/${eventId}/teams/${relay}/music?name=a.mp3`, undefined, { raw: file })).status, 400)
+  assert.equal((await anna.call('PUT', `/api/clubs/${clubA}/events/${eventId}/teams/${relay}/music/relay?name=a.mp3`, undefined, { raw: file })).status, 400)
+  const registration = (await anna.get(`/api/clubs/${clubA}/events/${eventId}/registration`)).body
+  assert.deepEqual(registration.teams.map((t: any) => [t.teamName, t.musicWanted, t.music.map((m: any) => [m.part, m.fileName])]), [['Fast two', 0, []], ['Stars', 1, [['show', 'Stars Show.MP3']]]])
   assert.equal((await anna.post(`/api/clubs/${clubA}/events/${eventId}/submit`)).status, 200)
 })
 
@@ -238,8 +243,19 @@ test('the organiser gets the overview and the registration file', { skip }, asyn
   // the persons that are registered, without e-mail addresses
   assert.deepEqual(club.persons.map((p: any) => p.firstName).sort(), ['Ada', 'Bea', 'Cleo', 'Dana'])
   assert.equal('email' in club.persons[0], false)
-  assert.deepEqual(club.teams.map((t: any) => [t.teamName, t.discipline, t.ageClass, t.memberIds.length, t.music]), [['Fast two', 'relay', 'open', 2, null], ['Stars', 'show', 'open', 3, 'Stars Show.MP3']])
+  assert.deepEqual(club.teams.map((t: any) => [t.teamName, t.discipline, t.ageClass, t.memberIds.length, t.music]), [['Fast two', 'relay', 'open', 2, {}], ['Stars', 'show', 'open', 3, { show: 'Example Club A - Stars - show.mp3' }]])
   assert.deepEqual(club.judges, [{ personId: people.Dana, skills: ['Speed'], availability: 'full', participant: false, remark: null }])
+})
+
+test('the registrations with the music as one zip file', { skip }, async () => {
+  assert.equal((await anna.get(`/api/events/${eventId}/registration.zip`)).status, 403)
+  const zip = await organiser.get(`/api/events/${eventId}/registration.zip`)
+  assert.equal(zip.status, 200)
+  const entries = readZip(zip.body as Buffer)
+  assert.deepEqual(entries.map(e => e.name), ['registration.json', 'music/Example Club A - Stars - show.mp3'])
+  assert.equal(entries[1].data.toString(), 'not really music, but bytes')
+  const file = JSON.parse(entries[0].data.toString())
+  assert.equal(file.clubs[0].teams[1].music.show, 'Example Club A - Stars - show.mp3')
 })
 
 test('after the registration deadline the club reads, the organiser corrects, music still goes', { skip }, async () => {
@@ -257,7 +273,7 @@ test('after the registration deadline the club reads, the organiser corrects, mu
   assert.equal((await anna.del(`${url}/judges/${people.Dana}`)).status, 409)
   assert.equal((await anna.del(`${url}/submit`)).status, 409)
   assert.equal((await anna.put(`/api/clubs/${clubA}/persons/${people.Ada}`, person('Ada', '2010-01-01'))).status, 409)
-  assert.equal((await anna.call('PUT', `${url}/teams/${teamId}/music?name=new.mp3`, undefined, { raw: Buffer.from('new') })).status, 200)
+  assert.equal((await anna.call('PUT', `${url}/teams/${teamId}/music/show?name=new.mp3`, undefined, { raw: Buffer.from('new') })).status, 200)
   // the organiser corrects, and the submission of the club stays
   assert.equal((await organiser.put(`${url}/teams/${teamId}`, team)).status, 200)
   assert.equal((await organiser.put(`/api/clubs/${clubA}/persons/${people.Ada}`, person('Ada', '2015-03-02'))).status, 200)
@@ -265,6 +281,9 @@ test('after the registration deadline the club reads, the organiser corrects, mu
   // a discipline with teams cannot be dropped from the competition
   const without = { ...event, definition: { ...definition, disciplines: [definition.disciplines[0]] } }
   assert.equal((await organiser.put(`/api/events/${eventId}`, without)).status, 409)
+  // nor a part for which music is uploaded
+  const silent = { ...event, definition: { ...definition, disciplines: [{ ...definition.disciplines[0], parts: [{ key: 'show', name: 'Show', music: false }] }, definition.disciplines[1]] } }
+  assert.equal((await organiser.put(`/api/events/${eventId}`, silent)).status, 409)
 })
 
 test('a competition that is not published does not exist for a club', { skip }, async () => {

@@ -7,7 +7,7 @@ export interface Contact { name: string, email: string, lastLoginAt: string | nu
 export interface Club { id: string, clubName: string, street: string | null, zipCode: string | null, city: string | null, responsible: Contact | null, deputy: Contact | null }
 export interface Person { id: string, firstName: string, lastName: string, gender: 'f' | 'm' | 'x' | null, birthDate: string, nationality: string, licenceNumber: string | null, email: string | null }
 export interface PortalEvent { id: string, eventName: string, eventDate: string, registrationDeadline: string, musicDeadline: string | null, definition: EventDefinition, published: boolean }
-export interface Team { id: string, discipline: string, teamName: string, ageClass: string | null, memberIds: string[], music: { fileName: string, bytes: number, uploadedAt: string } | null, problems: TeamProblem[] }
+export interface Team { id: string, discipline: string, teamName: string, ageClass: string | null, memberIds: string[], music: { part: string, fileName: string, bytes: number, uploadedAt: string }[], musicWanted: number, problems: TeamProblem[] }
 export interface Judge { personId: string, skills: string[], availability: 'half' | 'full' | null, remark: string | null }
 export interface Registration {
   event: PortalEvent
@@ -54,16 +54,16 @@ export const api = {
   events: () => call<PortalEvent[]>('GET', '/events'),
   saveEvent: (id: string | null, values: object) => call(id ? 'PUT' : 'POST', `/events${id ? `/${id}` : ''}`, values),
   overview: (eventId: string) => call<{ event: PortalEvent, rows: OverviewRow[] }>('GET', `/events/${eventId}/overview`),
-  exportUrl: (eventId: string) => `/api/events/${eventId}/registration.json`,
+  exportUrl: (eventId: string, withMusic: boolean) => `/api/events/${eventId}/registration.${withMusic ? 'zip' : 'json'}`,
 
   registration: (clubId: string, eventId: string) => call<Registration>('GET', `${registration(clubId, eventId)}/registration`),
   saveTeam: (clubId: string, eventId: string, id: string | null, values: object) => call(id ? 'PUT' : 'POST', `${registration(clubId, eventId)}/teams${id ? `/${id}` : ''}`, values),
   removeTeam: (clubId: string, eventId: string, id: string) => call('DELETE', `${registration(clubId, eventId)}/teams/${id}`),
   saveJudge: (clubId: string, eventId: string, personId: string, values: object) => call('PUT', `${registration(clubId, eventId)}/judges/${personId}`, values),
   removeJudge: (clubId: string, eventId: string, personId: string) => call('DELETE', `${registration(clubId, eventId)}/judges/${personId}`),
-  uploadMusic: (clubId: string, eventId: string, teamId: string, file: File) => call('PUT', `${registration(clubId, eventId)}/teams/${teamId}/music?name=${encodeURIComponent(file.name)}`, undefined, file),
-  removeMusic: (clubId: string, eventId: string, teamId: string) => call('DELETE', `${registration(clubId, eventId)}/teams/${teamId}/music`),
-  musicUrl: (clubId: string, eventId: string, teamId: string) => `/api${registration(clubId, eventId)}/teams/${teamId}/music`,
+  uploadMusic: (clubId: string, eventId: string, teamId: string, part: string, file: File) => call('PUT', `${registration(clubId, eventId)}/teams/${teamId}/music/${part}?name=${encodeURIComponent(file.name)}`, undefined, file),
+  removeMusic: (clubId: string, eventId: string, teamId: string, part: string) => call('DELETE', `${registration(clubId, eventId)}/teams/${teamId}/music/${part}`),
+  musicUrl: (clubId: string, eventId: string, teamId: string, part: string) => `/api${registration(clubId, eventId)}/teams/${teamId}/music/${part}`,
   submit: (clubId: string, eventId: string) => call('POST', `${registration(clubId, eventId)}/submit`, {}),
   withdraw: (clubId: string, eventId: string) => call('DELETE', `${registration(clubId, eventId)}/submit`)
 }

@@ -15,7 +15,8 @@ A project of its own in this repository. It runs online, with its own database; 
 - keeps the **persons** of the club (athletes and judges): name, gender, date of birth, nationality, licence number.
   Entered once, they can be picked for every competition
 - registers for a competition: **teams** per discipline with their members, **judges** with what they can be used
-  for and for how long, and the **music** of the teams (shows, freestyles)
+  for and for how long, and the **music** of the teams: one file per part of the discipline that brings music (the
+  show of a show team, each freestyle of an ERSO team)
 - sees what is still wrong with a team (too few members, too old for the age class, a person in two teams of one
   discipline) and submits the registration when nothing is open
 - can change everything until the registration deadline and upload music until the music deadline
@@ -24,10 +25,13 @@ A project of its own in this repository. It runs online, with its own database; 
 
 - sets up clubs and invites their responsible persons
 - sets up competitions: date, deadlines and what the competition asks for (age classes, disciplines with the size
-  of a team, whether they are split by age and bring music, what judges can be used for)
+  of a team, whether they are split by age, what a team shows (its parts) and for which of them it brings music,
+  what judges can be used for)
 - sees every registration, one row per club: participants, teams per discipline, judges, music, submitted or not
 - corrects registrations after the deadline (withdrawals, replacements)
-- downloads all registrations as one file (`shared/registration.ts`), for the scoring system
+- downloads all registrations with the music as one zip file (`registration.json` and `music/…`), for the
+  scoring system: read there under `/admin/registration` (see "registrations of the clubs" in
+  [DATA_MANAGEMENT.md](../DATA_MANAGEMENT.md))
 
 The age class of a team follows from its oldest member and the year of the competition. A team may start in an
 older class, not in a younger one.
@@ -71,7 +75,7 @@ server/           the API (Koa, PostgreSQL)
   auth.ts         login links and sessions
   routes.ts       the API
 web/              the pages (React, MUI, Vite)
-../shared/        the format of a registration and its rules, also used by the scoring system
+../shared/        the format of a registration and its rules, and the zip module: also used by the scoring system
 ```
 
 ## settings
@@ -98,8 +102,9 @@ competition after it.
 
 ## not built yet
 
-- the scoring system reading the registration file (clubs, persons, teams, performances) and the music
-- start numbers, slots and fields, the use of the judges (today done in a spreadsheet)
+- slots and fields and the use of the judges as a suggestion (the scoring system reads the registrations, numbers
+  the teams and gives a plan to fill in; filling it in is still done in a spreadsheet)
+- which members of a team show which part (the pair of a pair freestyle)
 - single competitions (a registration per athlete and discipline instead of teams)
 - reminders by e-mail for missing entries
 - taking over the persons and teams of the last competition

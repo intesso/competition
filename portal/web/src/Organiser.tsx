@@ -125,7 +125,7 @@ export function EventsAdmin ({ events, reload }: { events: PortalEvent[], reload
               {field('eventName', 'Name des Wettkampfs')}
               <Stack direction="row" gap={2}>{field('eventDate', 'Datum', true)}{field('registrationDeadline', 'Meldeschluss', true)}{field('musicDeadline', 'Musik bis (leer: Wettkampftag)', true)}</Stack>
               <TextField label="Ausschreibung: Altersklassen, Disziplinen, Einsätze der Wertungsrichter:innen" value={form.definition} onChange={e => setForm({ ...form, definition: e.target.value })} multiline minRows={12} fullWidth slotProps={{ htmlInput: { style: { fontFamily: 'monospace', fontSize: 13 }, spellCheck: false } }}
-                helperText="ageClasses: von der jüngsten zur ältesten, maxAge ist das Alter, das im Wettkampfjahr höchstens erreicht wird (null: keine Grenze). disciplines: Teamgrösse, ob nach Altersklasse (ageClasses) und ob mit Musik (music)." />
+                helperText="ageClasses: von der jüngsten zur ältesten, maxAge ist das Alter, das im Wettkampfjahr höchstens erreicht wird (null: keine Grenze). disciplines: Teamgrösse, ob nach Altersklasse (ageClasses) und was ein Team zeigt (parts, mit music: true, wenn es dafür Musik mitbringt)." />
               {problem && <Alert severity="error">{problem}</Alert>}
               <FormControlLabel control={<Checkbox checked={form.published} onChange={e => setForm({ ...form, published: e.target.checked })} />} label="Für die Vereine offen (sie sehen den Wettkampf und können sich anmelden)" />
             </Stack>
@@ -158,7 +158,10 @@ export function EventOverview () {
           <Typography variant="h5">{event.eventName}</Typography>
           <Typography color="text.secondary">Wettkampf am {day(event.eventDate)} · Meldeschluss {day(event.registrationDeadline)} · Musik bis {day(event.musicDeadline ?? event.eventDate)}</Typography>
         </Box>
-        <Button variant="outlined" href={api.exportUrl(event.id)}>Meldungen als Datei</Button>
+        <Stack direction="row" gap={1} flexWrap="wrap">
+          <Button variant="contained" href={api.exportUrl(event.id, true)}>Meldungen mit Musik (zip)</Button>
+          <Button variant="outlined" href={api.exportUrl(event.id, false)}>Nur Meldungen (json)</Button>
+        </Stack>
       </Stack>
       {rows.length === 0 && <Alert severity="info">Noch hat kein Verein etwas gemeldet.</Alert>}
       {rows.length > 0 && (

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ageInYear, birthYears, checkEventDefinition, checkTeam, doubleStarts, EXAMPLE_EVENT_DEFINITION as definition, youngestAgeClass } from './registration.ts'
+import { ageInYear, birthYears, checkEventDefinition, checkTeam, doubleStarts, EXAMPLE_EVENT_DEFINITION as definition, musicParts, youngestAgeClass } from './registration.ts'
 
 const EVENT = '2026-11-28'
 const member = (id: string, birthDate: string) => ({ id, birthDate })
@@ -62,7 +62,18 @@ test('the definition of a competition is checked', () => {
   assert.deepEqual(checkEventDefinition({}), ['ageClasses is missing', 'disciplines are missing', 'judgeSkills is a list of names'])
   const wrongOrder = { ...definition, ageClasses: [{ name: 'u15', maxAge: 14 }, { name: 'u12', maxAge: 11 }] }
   assert.deepEqual(checkEventDefinition(wrongOrder), ['age class u12: the classes go from the youngest to the oldest'])
-  const wrongSize = { ...definition, disciplines: [{ key: 'show', name: 'Show', minMembers: 5, maxMembers: 4, ageClasses: true, music: true }] }
+  const show = definition.disciplines[0]
+  const wrongSize = { ...definition, disciplines: [{ ...show, minMembers: 5, maxMembers: 4 }] }
   assert.deepEqual(checkEventDefinition(wrongSize), ['discipline show: minMembers and maxMembers are whole numbers, 1 or more, min not above max'])
-  assert.deepEqual(checkEventDefinition({ ...definition, disciplines: [{ key: 'Show!', name: 'Show', minMembers: 1, maxMembers: 2, ageClasses: false, music: false }] }), ['discipline Show!: key is made of a-z, 0-9 and -'])
+  assert.deepEqual(checkEventDefinition({ ...definition, disciplines: [{ ...show, key: 'Show!' }] }), ['discipline Show!: key is made of a-z, 0-9 and -'])
+  assert.deepEqual(checkEventDefinition({ ...definition, disciplines: [{ ...show, parts: [] }] }), ['discipline show: parts are missing (what a team shows, at least one)'])
+  const twice = [{ key: 'show', name: 'Show', music: true }, { key: 'show', name: 'Show again', music: 'yes' }]
+  assert.deepEqual(checkEventDefinition({ ...definition, disciplines: [{ ...show, parts: twice }] }), ['discipline show, part show: music is true or false', 'discipline show: a part key is used twice'])
+})
+
+test('the parts of a discipline with music', () => {
+  assert.deepEqual(musicParts(definition.disciplines[0]).map(p => p.key), ['show'])
+  assert.deepEqual(musicParts(definition.disciplines[1]).map(p => p.key), ['freestyle-sr-pair', 'freestyle-sr-team', 'freestyle-dd-single'])
+  assert.deepEqual(musicParts(definition.disciplines[2]), [])
+  assert.deepEqual(musicParts(undefined), [])
 })

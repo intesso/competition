@@ -16,6 +16,7 @@ export const styledLink: any = {
 export const pages = {
   '/admin/tournament-queue': 'Turnier Queue Dashboard',
   '/admin/tournament-plan': 'Turnier Plan',
+  '/admin/registration': 'Meldungen der Vereine (Portal)',
   '/admin/plan': 'Turnier Plan verwalten',
   '/admin/ruleset': 'Regelwerk verwalten',
   '/admin/package': 'Wettkampf-Paket einlesen',

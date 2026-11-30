@@ -4,9 +4,11 @@ import Router from '@koa/router'
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
+import { Readable } from 'node:stream'
 import type { Context } from 'koa'
-import { checkEventDefinition, checkTeam, COUNTRY_CODES, doubleStarts, REGISTRATION_FORMAT, REGISTRATION_FORMAT_VERSION } from '../../shared/registration.ts'
+import { checkEventDefinition, checkTeam, COUNTRY_CODES, doubleStarts, musicParts, REGISTRATION_FORMAT, REGISTRATION_FORMAT_VERSION } from '../../shared/registration.ts'
 import type { EventDefinition, RegisteredClub, RegistrationFile } from '../../shared/registration.ts'
+import { createZipWriter } from '../../shared/zip.ts'
 import { canEditMusic, canEditRegistration, canSeeClub, canSeeEvent, canSetContact, today } from './access.ts'
 import type { ContactRole, Viewer } from './access.ts'
 import { allow, closeSession, isEmail, normaliseEmail, openSession, sendLoginLink, SESSION_COOKIE, sessionMaxAgeMs } from './auth.ts'
@@ -284,7 +286,7 @@ function eventValues (body: Record<string, unknown>) {
   // only what the format knows is stored
   const definition: EventDefinition = {
     ageClasses: d.ageClasses.map(c => ({ name: c.name.trim(), maxAge: c.maxAge })),
-    disciplines: d.disciplines.map(x => ({ key: x.key, name: x.name.trim(), minMembers: x.minMembers, maxMembers: x.maxMembers, ageClasses: x.ageClasses, music: x.music })),
+    disciplines: d.disciplines.map(x => ({ key: x.key, name: x.name.trim(), minMembers: x.minMembers, maxMembers: x.maxMembers, ageClasses: x.ageClasses, parts: x.parts.map(part => ({ key: part.key, name: part.name.trim(), music: part.music })) })),
     judgeSkills: d.judgeSkills.map(s => s.trim())
   }
   return { eventName: requiredText(body.eventName, 'Name des Wettkampfs'), eventDate, registrationDeadline, musicDeadline, definition, published: body.published === true }
@@ -316,6 +318,10 @@ router.put('/events/:eventId', async (ctx) => {
     if (!discipline) throw new HttpError(409, `Für die Disziplin «${team.discipline}» sind Teams gemeldet: sie kann nicht entfernt werden.`)
     if (team.ageClass && discipline.ageClasses && !v.definition.ageClasses.some(c => c.name === team.ageClass)) throw new HttpError(409, `In der Altersklasse «${team.ageClass}» sind Teams gemeldet: sie kann nicht entfernt werden.`)
   }
+  const withMusic = await query<{ discipline: string, part: string }>('SELECT DISTINCT t."discipline", m."part" FROM "Music" m JOIN "Team" t ON t.id = m."teamId" WHERE t."eventId" = $1', [event.id])
+  for (const music of withMusic) {
+    if (!musicParts(v.definition.disciplines.find(d => d.key === music.discipline)).some(part => part.key === music.part)) throw new HttpError(409, `Für «${music.part}» (${music.discipline}) ist Musik hochgeladen: der Teil kann nicht entfernt werden.`)
+  }
   try {
     await query(
       'UPDATE "Event" SET "eventName" = $2, "eventDate" = $3, "registrationDeadline" = $4, "musicDeadline" = $5, "definition" = $6, "published" = $7, "updatedAt" = now() WHERE id = $1',
@@ -336,15 +342,17 @@ async function loadRegistration (event: EventRow, clubId: string) {
   const persons = await query<PersonRow>(`SELECT ${PERSON_COLUMNS} FROM "Person" WHERE "clubId" = $1 ORDER BY "lastName", "firstName"`, [clubId])
   const teams = await query<TeamRow>('SELECT id, "clubId", "discipline", "teamName", "ageClass" FROM "Team" WHERE "eventId" = $1 AND "clubId" = $2 ORDER BY "discipline", "teamName"', [event.id, clubId])
   const members = await query<{ teamId: string, personId: string }>('SELECT "teamId", "personId" FROM "TeamMember" WHERE "teamId" = ANY($1) ORDER BY "position"', [teams.map(t => t.id)])
-  const music = await query<{ teamId: string, fileName: string, bytes: number, uploadedAt: string }>('SELECT "teamId", "fileName", "bytes", "uploadedAt" FROM "Music" WHERE "teamId" = ANY($1)', [teams.map(t => t.id)])
+  const music = await query<{ teamId: string, part: string, fileName: string, storedName: string, bytes: number, uploadedAt: string }>('SELECT "teamId", "part", "fileName", "storedName", "bytes", "uploadedAt" FROM "Music" WHERE "teamId" = ANY($1)', [teams.map(t => t.id)])
   const judges = await query<{ personId: string, skills: string[], availability: 'half' | 'full' | null, remark: string | null }>('SELECT "personId", "skills", "availability", "remark" FROM "JudgeEntry" WHERE "eventId" = $1 AND "clubId" = $2', [event.id, clubId])
   const [submission] = await query<{ submittedAt: string }>('SELECT "submittedAt" FROM "Submission" WHERE "eventId" = $1 AND "clubId" = $2', [event.id, clubId])
   const birthDate = new Map(persons.map(p => [p.id, p.birthDate]))
   const withMembers = teams.map((team) => {
     const memberIds = members.filter(m => m.teamId === team.id).map(m => m.personId)
     const toCheck = { teamName: team.teamName, discipline: team.discipline, ageClass: team.ageClass, members: memberIds.map(id => ({ id, birthDate: birthDate.get(id) ?? '' })) }
-    const file = music.find(m => m.teamId === team.id)
-    return { id: team.id, discipline: team.discipline, teamName: team.teamName, ageClass: team.ageClass, memberIds, music: file ? { fileName: file.fileName, bytes: file.bytes, uploadedAt: file.uploadedAt } : null, problems: checkTeam(event.definition, event.eventDate, toCheck), toCheck }
+    // what the team has uploaded, for the parts of its discipline that bring music
+    const wanted = musicParts(event.definition.disciplines.find(d => d.key === team.discipline)).map(part => part.key)
+    const files = music.filter(m => m.teamId === team.id && wanted.includes(m.part))
+    return { id: team.id, discipline: team.discipline, teamName: team.teamName, ageClass: team.ageClass, memberIds, music: files.map(f => ({ part: f.part, fileName: f.fileName, bytes: f.bytes, uploadedAt: f.uploadedAt })), musicWanted: wanted.length, problems: checkTeam(event.definition, event.eventDate, toCheck), toCheck, files }
   })
   return { persons, teams: withMembers, judges, submittedAt: submission?.submittedAt ?? null, doubleStarts: doubleStarts(withMembers.map(t => t.toCheck)) }
 }
@@ -357,7 +365,7 @@ router.get('/clubs/:clubId/events/:eventId/registration', async (ctx) => {
     event,
     club,
     persons: registration.persons,
-    teams: registration.teams.map(({ toCheck, ...team }) => team),
+    teams: registration.teams.map(({ toCheck, files, ...team }) => team),
     judges: registration.judges,
     doubleStarts: registration.doubleStarts,
     submittedAt: registration.submittedAt,
@@ -442,16 +450,18 @@ router.put('/clubs/:clubId/events/:eventId/teams/:teamId', async (ctx) => {
 
 const musicPath = (storedName: string) => join(config.filesDir, 'music', storedName)
 
-async function removeMusicFile (teamId: string, q?: Queryable) {
-  const [old] = await query<{ storedName: string }>('DELETE FROM "Music" WHERE "teamId" = $1 RETURNING "storedName"', [teamId], q)
-  if (old) await unlink(musicPath(old.storedName)).catch(() => undefined)
-  return Boolean(old)
+// removes the music of a team: of one part, or all of it
+async function removeMusicFiles (teamId: string, part?: string) {
+  const removed = part === undefined
+    ? await query<{ storedName: string }>('DELETE FROM "Music" WHERE "teamId" = $1 RETURNING "storedName"', [teamId])
+    : await query<{ storedName: string }>('DELETE FROM "Music" WHERE "teamId" = $1 AND "part" = $2 RETURNING "storedName"', [teamId, part])
+  for (const old of removed) await unlink(musicPath(old.storedName)).catch(() => undefined)
 }
 
 router.delete('/clubs/:clubId/events/:eventId/teams/:teamId', async (ctx) => {
   const { viewer, club, event } = await editableRegistration(ctx)
   const team = await teamOf(ctx, event.id, club.id)
-  await removeMusicFile(team.id)
+  await removeMusicFiles(team.id)
   await tx(async (q) => {
     await query('DELETE FROM "Team" WHERE id = $1', [team.id], q)
     await changed(q, viewer, event.id, club.id)
@@ -498,13 +508,15 @@ async function musicTeam (ctx: Context, change: boolean) {
   const event = await eventOf(ctx, viewer)
   const team = await teamOf(ctx, event.id, club.id)
   if (change && !canEditMusic(viewer, club.id, event, today())) throw new HttpError(409, 'Die Frist für die Musik ist vorbei. Bitte beim Veranstalter melden.')
-  return { viewer, club, event, team }
+  // the part of the discipline the music is for
+  const part = musicParts(event.definition.disciplines.find(d => d.key === team.discipline)).find(p => p.key === ctx.params.part)
+  if (!part) throw invalid('Für diesen Teil braucht es keine Musik.')
+  return { viewer, club, event, team, part }
 }
 
-// The body is the file, its name is in ?name=. It replaces the music the team had.
-router.put('/clubs/:clubId/events/:eventId/teams/:teamId/music', async (ctx) => {
-  const { viewer, event, team } = await musicTeam(ctx, true)
-  if (!event.definition.disciplines.find(d => d.key === team.discipline)?.music) throw invalid('Diese Disziplin braucht keine Musik.')
+// The body is the file, its name is in ?name=. It replaces the music the team had for this part.
+router.put('/clubs/:clubId/events/:eventId/teams/:teamId/music/:part', async (ctx) => {
+  const { viewer, team, part } = await musicTeam(ctx, true)
   // the name as the club gave it, without folders and control characters
   const fileName = String(ctx.query.name ?? '').split(/[\\/]/).pop()?.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 150) ?? ''
   const type = extname(fileName).toLowerCase()
@@ -514,23 +526,23 @@ router.put('/clubs/:clubId/events/:eventId/teams/:teamId/music', async (ctx) => 
   const storedName = `${randomUUID()}${type}`
   await mkdir(join(config.filesDir, 'music'), { recursive: true })
   await writeFile(musicPath(storedName), data)
-  await removeMusicFile(team.id)
-  await query('INSERT INTO "Music" ("teamId", "fileName", "storedName", "bytes", "uploadedBy") VALUES ($1, $2, $3, $4, $5)', [team.id, fileName, storedName, data.length, viewer.accountId])
+  await removeMusicFiles(team.id, part.key)
+  await query('INSERT INTO "Music" ("teamId", "part", "fileName", "storedName", "bytes", "uploadedBy") VALUES ($1, $2, $3, $4, $5, $6)', [team.id, part.key, fileName, storedName, data.length, viewer.accountId])
   ctx.body = { fileName, bytes: data.length }
 })
 
-router.get('/clubs/:clubId/events/:eventId/teams/:teamId/music', async (ctx) => {
-  const { team } = await musicTeam(ctx, false)
-  const [music] = await query<{ fileName: string, storedName: string }>('SELECT "fileName", "storedName" FROM "Music" WHERE "teamId" = $1', [team.id])
+router.get('/clubs/:clubId/events/:eventId/teams/:teamId/music/:part', async (ctx) => {
+  const { team, part } = await musicTeam(ctx, false)
+  const [music] = await query<{ fileName: string, storedName: string }>('SELECT "fileName", "storedName" FROM "Music" WHERE "teamId" = $1 AND "part" = $2', [team.id, part.key])
   if (!music) throw notFound()
   ctx.set('Content-Type', 'application/octet-stream')
   ctx.set('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(music.fileName)}`)
   ctx.body = await readFile(musicPath(music.storedName))
 })
 
-router.delete('/clubs/:clubId/events/:eventId/teams/:teamId/music', async (ctx) => {
-  const { team } = await musicTeam(ctx, true)
-  await removeMusicFile(team.id)
+router.delete('/clubs/:clubId/events/:eventId/teams/:teamId/music/:part', async (ctx) => {
+  const { team, part } = await musicTeam(ctx, true)
+  await removeMusicFiles(team.id, part.key)
   ctx.body = { ok: true }
 })
 
@@ -572,9 +584,7 @@ async function registeredClubs (event: EventRow) {
 router.get('/events/:eventId/overview', async (ctx) => {
   const viewer = organiserOf(ctx)
   const event = await eventOf(ctx, viewer)
-  const musicDisciplines = new Set(event.definition.disciplines.filter(d => d.music).map(d => d.key))
   const rows = (await registeredClubs(event)).map(({ club, responsible, registration }) => {
-    const needMusic = registration.teams.filter(t => musicDisciplines.has(t.discipline))
     return {
       clubId: club.id,
       clubName: club.clubName,
@@ -582,8 +592,9 @@ router.get('/events/:eventId/overview', async (ctx) => {
       participants: new Set(registration.teams.flatMap(t => t.memberIds)).size,
       teams: Object.fromEntries(event.definition.disciplines.map(d => [d.key, registration.teams.filter(t => t.discipline === d.key).length])),
       judges: registration.judges.length,
-      musicNeeded: needMusic.length,
-      musicUploaded: needMusic.filter(t => t.music).length,
+      // pieces of music: one per team and part that brings music
+      musicNeeded: registration.teams.reduce((sum, t) => sum + t.musicWanted, 0),
+      musicUploaded: registration.teams.reduce((sum, t) => sum + t.music.length, 0),
       problems: registration.teams.reduce((sum, t) => sum + t.problems.length, 0) + registration.doubleStarts.length,
       submittedAt: registration.submittedAt
     }
@@ -591,10 +602,13 @@ router.get('/events/:eventId/overview', async (ctx) => {
   ctx.body = { event, rows }
 })
 
-// The registrations of a competition as one file (shared/registration.ts): what the scoring system reads.
-router.get('/events/:eventId/registration.json', async (ctx) => {
-  const viewer = organiserOf(ctx)
-  const event = await eventOf(ctx, viewer)
+// a file name that works on every computer, keeping what it says
+const safeFileName = (name: string) => name.normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/\s+/g, ' ').trim().slice(0, 120) || 'file'
+
+// The registrations of a competition (shared/registration.ts) and where the music of each team is stored.
+async function registrationFile (event: EventRow) {
+  const music: { name: string, storedName: string }[] = []
+  const used = new Set<string>()
   const clubs: RegisteredClub[] = (await registeredClubs(event)).map(({ club, responsible, deputy, registration }) => {
     const inTeams = new Set(registration.teams.flatMap(t => t.memberIds))
     const needed = new Set([...inTeams, ...registration.judges.map(j => j.personId)])
@@ -608,7 +622,19 @@ router.get('/events/:eventId/registration.json', async (ctx) => {
       submittedAt: registration.submittedAt,
       // only the persons that are registered, and of them only what the competition needs
       persons: registration.persons.filter(p => needed.has(p.id)).map(p => ({ id: p.id, firstName: p.firstName, lastName: p.lastName, gender: p.gender, birthDate: p.birthDate, nationality: p.nationality, licenceNumber: p.licenceNumber })),
-      teams: registration.teams.map(t => ({ id: t.id, teamName: t.teamName, discipline: t.discipline, ageClass: t.ageClass, memberIds: t.memberIds, music: t.music?.fileName ?? null })),
+      teams: registration.teams.map((t) => {
+        const files: { [part: string]: string } = {}
+        for (const file of t.files) {
+          // club, team and part tell whose music it is; a number keeps two files of the same name apart
+          const base = safeFileName(`${club.clubName} - ${t.teamName} - ${file.part}`)
+          let name = `${base}${extname(file.fileName).toLowerCase()}`
+          for (let n = 2; used.has(name.toLowerCase()); n++) name = `${base} (${n})${extname(file.fileName).toLowerCase()}`
+          used.add(name.toLowerCase())
+          files[file.part] = name
+          music.push({ name, storedName: file.storedName })
+        }
+        return { id: t.id, teamName: t.teamName, discipline: t.discipline, ageClass: t.ageClass, memberIds: t.memberIds, music: files }
+      }),
       judges: registration.judges.map(j => ({ personId: j.personId, skills: j.skills, availability: j.availability, participant: inTeams.has(j.personId), remark: j.remark }))
     }
   })
@@ -619,6 +645,29 @@ router.get('/events/:eventId/registration.json', async (ctx) => {
     event: { eventName: event.eventName, eventDate: event.eventDate, definition: event.definition },
     clubs
   }
-  ctx.set('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(`${event.eventName}.registration.json`)}`)
-  ctx.body = file
+  return { file, music }
+}
+
+// The registrations of a competition as one file: what the scoring system reads (without the music).
+router.get('/events/:eventId/registration.json', async (ctx) => {
+  const viewer = organiserOf(ctx)
+  const event = await eventOf(ctx, viewer)
+  ctx.set('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(`${safeFileName(event.eventName)}.registration.json`)}`)
+  ctx.body = (await registrationFile(event)).file
+})
+
+// The registrations with the music of the teams as one zip file: registration.json and music/<file>.
+// It is written file by file, so the music of a whole competition never has to fit into memory at once.
+router.get('/events/:eventId/registration.zip', async (ctx) => {
+  const viewer = organiserOf(ctx)
+  const event = await eventOf(ctx, viewer)
+  const { file, music } = await registrationFile(event)
+  const zip = createZipWriter()
+  ctx.set('Content-Type', 'application/zip')
+  ctx.set('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(`${safeFileName(event.eventName)}.registration.zip`)}`)
+  ctx.body = Readable.from((async function * () {
+    yield zip.add('registration.json', JSON.stringify(file, null, 2))
+    for (const piece of music) yield zip.add(`music/${piece.name}`, await readFile(musicPath(piece.storedName)))
+    yield zip.end()
+  })())
 })

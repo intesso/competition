@@ -101,10 +101,11 @@ An anderen Wettkämpfen (z. B. Cups ohne eigenes Tablet-Set):
   - Team-Wettkampf: Teams pro Disziplin (z. B. Show, ERSO, DU Relay) mit ihren Mitgliedern; eine Person kann in mehreren Disziplinen starten, pro Disziplin in einem Team
   - Die Altersklasse (z. B. u12, u15, u21, ü21) ergibt sich aus dem Jahrgang des ältesten Mitglieds und dem Wettkampfjahr; ein Team darf in einer älteren Klasse starten, nicht in einer jüngeren
   - Wertungsrichter, die der Verein stellt: wofür sie eingesetzt werden können (z. B. Speed, Show Level, Show Präsentation), gewünschte Einsatzdauer (halber oder ganzer Tag), Bemerkung, ob sie auch starten
-  - Musik für Shows und Freestyles pro Team hochladen, auch nach dem Meldeschluss bis zu einer eigenen Frist
+  - Musik für Shows und Freestyles hochladen, pro Team und pro Teil seiner Disziplin (ein ERSO-Team hat drei Freestyles mit je eigener Musik), auch nach dem Meldeschluss bis zu einer eigenen Frist
   - Der Verein sieht, was an seiner Anmeldung noch nicht stimmt, und reicht sie ein; bis zum Meldeschluss kann er sie ändern, danach korrigiert der Veranstalter (Abmeldungen, Ersatz)
   - Der Veranstalter legt Vereine und Wettkämpfe an (Datum, Fristen, Altersklassen, Disziplinen mit Teamgrösse) und sieht pro Verein Teilnehmende, Teams pro Disziplin, Wertungsrichter, Musik und ob eingereicht wurde
-  - Aus den Anmeldungen entstehen Startliste und Turnierplan für das Wertungssystem (Meldedatei umgesetzt; Einlesen, Startnummern, Slots und Felder, Einsatz der Wertungsrichter noch offen, schrittweise)
+  - Aus den Anmeldungen entstehen Startliste und Turnierplan für das Wertungssystem, schrittweise. Umgesetzt: Meldungen mit Musik als eine Datei, Einlesen pro Wettkampf, Zuordnung zu den Kategorien des Regelwerks (ein Team startet in mehreren Kategorien), Startnummern automatisch, Plan-Vorlage zum Ausfüllen, Musik automatisch am Start. Noch offen: Slots und Felder sowie Einsatz der Wertungsrichter als Vorschlag
+  - Nachmeldungen und Abmeldungen: die Datei kann erneut eingelesen werden, Startnummern bleiben, die Nummer eines abgemeldeten Teams wird nicht neu vergeben
   - Noch offen: Einzel-Wettkämpfe, Erinnerungen per E-Mail, Übernahme der Personen und Teams vom letzten Wettkampf
 
 **Daten eines Wettkampfs**
