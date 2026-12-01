@@ -27,3 +27,7 @@ backend/src/lib/db-migrations/master-data/CompetitionRecord.csv
 /.env
 /data
 *.snapshot.zip
+
+# portal: the settings and the music files of this computer
+portal/.env
+portal/data

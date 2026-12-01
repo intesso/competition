@@ -69,6 +69,11 @@ function Preview ({ preview }: { preview: PlanPreview }) {
         <strong>{preview.added.length}</strong> neu · <strong>{preview.changed.length}</strong> geändert · <strong>{preview.removed.length}</strong> entfernt ·{' '}
         {preview.unchanged} unverändert
       </Typography>
+      {(preview.unscheduled?.length ?? 0) > 0 && (
+        <Alert severity="info" sx={{ mt: 1 }}>
+          {preview.unscheduled?.length} Starts der Datei haben noch keinen Slot und kein Feld: Sie sind noch nicht eingeteilt und werden nicht übernommen.
+        </Alert>
+      )}
       {preview.losingJudgements.length > 0 && (
         <Alert severity="warning" sx={{ mt: 1 }}>
           Diese Starts sind schon gewertet. Ihre Wertungen werden gelöscht: {preview.losingJudgements.join(', ')}

@@ -423,6 +423,57 @@ Then read the zip file under `/admin/package`. The files of the folder are writt
 `python3 examples/build-example.py`; change the definitions there, not the csv files.
 
 
+## registrations of the clubs (portal)
+
+The clubs register their teams, judges and music in the portal ([portal/README.md](portal/README.md)). The
+organiser downloads them there ("Meldungen mit Musik (zip)") and reads them for a tournament under
+`/admin/registration` ("Meldungen der Vereine"):
+
+1. **Read the file.** A preview tells what it holds and which teams are new, changed or not registered any more.
+   The file can be read again whenever the registrations change; what follows is kept.
+2. **Say which category each part is.** A team starts once per part of its discipline (a show team: two speed
+   relays and its show). Per discipline and age class the page asks for the category of the ruleset of each part.
+   It suggests the category whose name fits; check the suggestions. A part without a category is not judged at
+   this tournament.
+3. **Start numbers.** Per group the first number (e.g. 401 for Show u12); "Fehlende Startnummern vergeben" numbers
+   the teams, the clubs taking turns. A team keeps its number when the file is read again, and the number of a
+   team that withdrew is not given away. Teams that are new get their number when the file is read.
+4. **Slots and fields, as a suggestion.** The programme is a list of blocks, from top to bottom: a part without
+   music (a speed relay) is one block for all its teams on every field, a part with music (the show of an age
+   class, a freestyle) a block on one field. Set the names of the fields, the first slot and the start time,
+   put the blocks into the order of the day, and per block how many fields are used at the same time and how
+   many minutes a slot takes. "Vorschlag für alle Starts" shows the slots with their times and what it does to
+   the plan; "In den Plan übernehmen" applies it. Within a block the starts go by discipline, age class and
+   start number; two teams that share a person are never in the same slot. Judges are not assigned: they are
+   added in the plan as before, and a start that moves keeps its judges.
+   Once a start is judged the plan is not rearranged any more; "Nur die offenen Starts anhängen" then puts
+   starts without a slot (late registrations) after the last slot.
+5. **Starts and plan.** "Plan-Vorlage (csv)" is a plan file with every start and its start number: the ones that
+   are planned with slot, field and judges, the others with these columns empty. Fill in slot and field (and
+   judges) and read the file under `/admin/plan`. Rows without slot and field stay open and can be planned later.
+   The page shows how many starts are planned, how many are open, and performances of the plan nobody is
+   registered for.
+6. **Judges, as a suggestion.** For the starts that are planned. Per block and criteria: how many judges a start
+   gets, and which skill of the registered judges qualifies ("alle gemeldeten": any of them). Set the number of
+   judge devices and how many slots before an own start a judge is left free. The fields of a slot share the
+   devices in their order (three counters per field: J1 to J3 on the first field, J4 to J6 on the second; a show
+   has every device), and the criteria go by their name, so a device judges the same criteria in every block.
+   For the persons: who sat at a device in the slot before stays there; a judge who starts in this slot or in
+   the next ones is left free; otherwise the judge who has judged least comes first, one of another club than
+   the team before one of its own; a judge registered for half a day is used in at most half of the slots.
+   "Vorschlag anzeigen" shows every slot with its devices and names, how often everybody is used, and the seats
+   nobody could be found for; "In den Plan übernehmen" writes the judges into the plan. Slots and fields stay as
+   they are, and starts that are judged keep their judges. It is a draft: correct single starts in the plan.
+7. **Music.** The music of the zip file is kept in `<SOUNDS_DIR>/registration/<tournamentId>`. A start that gets
+   planned gets the music of its team for that part by itself (as if it was uploaded under `/admin/music`); music
+   that was uploaded there by hand is never replaced.
+
+"Teilnehmende (csv)" and "Wertungsrichter:innen (csv)" are the lists the organiser kept in a spreadsheet.
+
+The registration holds names and dates of birth. It is stored in the database of the scoring computer (table
+`Registration`) and is part of a snapshot, not of an event package.
+
+
 ## manage the tournament plan
 
 The plan of a tournament is managed under `/admin/plan` ("Turnier Plan verwalten"), no script and no Postman:
@@ -433,6 +484,8 @@ The plan of a tournament is managed under `/admin/plan` ("Turnier Plan verwalten
   is changed until "Übernehmen"; then everything is applied or nothing.
 - **"Starts entfernen, die in der Datei fehlen":** on by default, the file is the whole plan. Switch it off to
   read a file that only holds a part.
+- **Rows without slot and field** are starts that are not planned yet (the plan to fill in that comes from the
+  registrations has them). They are no performance and no error: the preview counts them and leaves them out.
 - **Single performances:** add one, move it to another slot or field, replace the athlete or team, change the
   club, the category or the judges, remove it.
 - **Judged performances are protected:** removing one, or giving it another category, deletes its judgements and
