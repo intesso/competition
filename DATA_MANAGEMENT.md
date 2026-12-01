@@ -453,7 +453,18 @@ organiser downloads them there ("Meldungen mit Musik (zip)") and reads them for 
    judges) and read the file under `/admin/plan`. Rows without slot and field stay open and can be planned later.
    The page shows how many starts are planned, how many are open, and performances of the plan nobody is
    registered for.
-6. **Music.** The music of the zip file is kept in `<SOUNDS_DIR>/registration/<tournamentId>`. A start that gets
+6. **Judges, as a suggestion.** For the starts that are planned. Per block and criteria: how many judges a start
+   gets, and which skill of the registered judges qualifies ("alle gemeldeten": any of them). Set the number of
+   judge devices and how many slots before an own start a judge is left free. The fields of a slot share the
+   devices in their order (three counters per field: J1 to J3 on the first field, J4 to J6 on the second; a show
+   has every device), and the criteria go by their name, so a device judges the same criteria in every block.
+   For the persons: who sat at a device in the slot before stays there; a judge who starts in this slot or in
+   the next ones is left free; otherwise the judge who has judged least comes first, one of another club than
+   the team before one of its own; a judge registered for half a day is used in at most half of the slots.
+   "Vorschlag anzeigen" shows every slot with its devices and names, how often everybody is used, and the seats
+   nobody could be found for; "In den Plan übernehmen" writes the judges into the plan. Slots and fields stay as
+   they are, and starts that are judged keep their judges. It is a draft: correct single starts in the plan.
+7. **Music.** The music of the zip file is kept in `<SOUNDS_DIR>/registration/<tournamentId>`. A start that gets
    planned gets the music of its team for that part by itself (as if it was uploaded under `/admin/music`); music
    that was uploaded there by hand is never replaced.
 

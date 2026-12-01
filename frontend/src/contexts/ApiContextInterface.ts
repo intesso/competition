@@ -184,6 +184,24 @@ export interface ScheduleResult {
   }
   plan: { errors: string[], added: number, changed: number, unchanged: number }
 }
+// a suggestion for the judges: so many per criteria of a block, taken from the judges that have the skill
+export interface PanelSeat { criteriaName: string, judges: number, skill: string | null }
+export interface JudgingSettings { devices: number, buffer: number }
+export interface JudgingState {
+  settings: JudgingSettings
+  blocks: { title: string, starts: number, panel: PanelSeat[] }[]
+  skills: string[]
+  judges: number
+  planned: number
+  judged: number
+}
+export interface JudgingResult extends JudgingState {
+  applied: boolean
+  slots: { slotNumber: number, block: string, starts: { locationName: string, performerName: string, performerNumber: number | null, clubName: string, seats: { device: string, criteriaName: string, judgeName: string | null }[] }[] }[]
+  load: { name: string, clubName: string, slots: number }[]
+  warnings: string[]
+  plan: { errors: string[], changed: number, unchanged: number }
+}
 export interface RegistrationState {
   tournament: { id: string, tournamentName: string }
   registration: { importedAt: string, exportedAt: string, eventName: string, eventDate: string, definition: { ageClasses: { name: string }[], disciplines: RegistrationDiscipline[] }, clubs: number, persons: number } | null

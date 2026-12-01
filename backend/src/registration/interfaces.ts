@@ -1,4 +1,5 @@
 import { EventDefinition, RegisteredJudge } from '../../build/registration'
+import { JudgingSettings, PanelSeat, Seat } from './judges'
 import { Proposal, ScheduleSettings } from './schedule'
 import { CategoryInfo, GroupMapping, PlanComparison, RegistrationMapping, TeamEntry } from './starts'
 
@@ -80,7 +81,44 @@ export interface ScheduleResult {
   plan: { errors: string[], added: number, changed: number, unchanged: number }
 }
 
+// ---------- a suggestion for the judges ----------
+
+// a block of the programme with the judges a start of it gets
+export interface JudgingBlock {
+  title: string
+  // starts of the block that are planned
+  starts: number
+  panel: PanelSeat[]
+}
+
+export interface JudgingState {
+  settings: JudgingSettings
+  blocks: JudgingBlock[]
+  // what the judges of the registrations can be used for
+  skills: string[]
+  judges: number
+  // starts of the registrations that are planned, and how many of them are judged (their judges stay)
+  planned: number
+  judged: number
+}
+
+export interface JudgingInput {
+  settings?: Partial<JudgingSettings>
+  // per block, in the order of the blocks
+  panels?: PanelSeat[][]
+}
+
+export interface JudgingResult extends JudgingState {
+  applied: boolean
+  slots: { slotNumber: number, block: string, starts: { locationName: string, performerName: string, performerNumber: number | null, clubName: string, seats: Seat[] }[] }[]
+  load: { name: string, clubName: string, slots: number }[]
+  warnings: string[]
+  plan: { errors: string[], changed: number, unchanged: number }
+}
+
 export interface IRegistrationContext {
+  getJudging: (tournamentId: string) => Promise<JudgingState | null>
+  suggestJudging: (tournamentId: string, input: JudgingInput, apply: boolean) => Promise<JudgingResult | null>
   getSchedule: (tournamentId: string) => Promise<ScheduleState | null>
   suggestSchedule: (tournamentId: string, input: ScheduleInput, apply: boolean) => Promise<ScheduleResult | null>
   getState: (tournamentId: string) => Promise<RegistrationState | null>

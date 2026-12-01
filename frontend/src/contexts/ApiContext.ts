@@ -17,6 +17,10 @@ import {
   PackageImportResult,
   RegistrationGroupMapping,
   RegistrationPreview,
+  JudgingResult,
+  JudgingSettings,
+  JudgingState,
+  PanelSeat,
   RegistrationState,
   ScheduleResult,
   ScheduleSettings,
@@ -120,6 +124,9 @@ export interface Api {
   // a suggestion for slots and fields from the registrations: the settings, and the suggestion shown or applied
   getSchedule: (tournamentId: string) => Promise<ScheduleState | null>
   suggestSchedule: (tournamentId: string, settings: ScheduleSettings, mode: 'all' | 'open', apply: boolean) => Promise<ScheduleResult>
+  // a suggestion for the judges of the planned starts: the settings, and the suggestion shown or applied
+  getJudging: (tournamentId: string) => Promise<JudgingState | null>
+  suggestJudging: (tournamentId: string, settings: JudgingSettings, panels: PanelSeat[][], apply: boolean) => Promise<JudgingResult>
   // snapshots of the whole database: where they go and the last one, one now (force: the spare computer takes it
   // even when it is in use), one as a download, a stored one, and replacing the database of this computer by one
   getSnapshotStatus: () => Promise<SnapshotStatus>
@@ -810,6 +817,14 @@ export function provideApiContext (): Api {
     return (await axios({ headers, url: `${serverBaseUrl}/api/registrations/${tournamentId}/schedule/${apply ? 'apply' : 'preview'}`, method: 'POST', data: { settings, mode } })).data as ScheduleResult
   }
 
+  async function getJudging (tournamentId: string) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/registrations/${tournamentId}/judging`, method: 'GET' })).data as JudgingState | null
+  }
+
+  async function suggestJudging (tournamentId: string, settings: JudgingSettings, panels: PanelSeat[][], apply: boolean) {
+    return (await axios({ headers, url: `${serverBaseUrl}/api/registrations/${tournamentId}/judging/${apply ? 'apply' : 'preview'}`, method: 'POST', data: { settings, panels } })).data as JudgingResult
+  }
+
   async function getSnapshotStatus () {
     return (await axios({ headers, url: `${serverBaseUrl}/api/snapshots`, method: 'GET' })).data as SnapshotStatus
   }
@@ -1211,6 +1226,8 @@ export function provideApiContext (): Api {
     getRegistrationCsvUrl,
     getSchedule,
     suggestSchedule,
+    getJudging,
+    suggestJudging,
     getSnapshotStatus,
     createSnapshot,
     getSnapshotDownloadUrl,

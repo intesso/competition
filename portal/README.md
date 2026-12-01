@@ -102,8 +102,8 @@ competition after it.
 
 ## not built yet
 
-- the use of the judges as a suggestion (the scoring system reads the registrations, numbers the teams and
-  suggests slots and fields; the judges are still planned by hand)
+- on which half of the day a judge registered for half a day wants to be used (the scoring system reads the
+  registrations, numbers the teams and suggests slots, fields and judges)
 - which members of a team show which part (the pair of a pair freestyle)
 - single competitions (a registration per athlete and discipline instead of teams)
 - reminders by e-mail for missing entries

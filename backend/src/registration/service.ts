@@ -17,7 +17,8 @@ import { readZip } from '../lib/zip'
 import { isAudioFile, listMusic, resolveSound, saveMusic } from '../sound/files'
 import { findStoredPlan } from '../tournament/planRepository'
 import { planToCsv, PlannedPerformance } from '../tournament/plan'
-import { IRegistrationContext, RegistrationPreview, RegistrationState, ScheduleInput, ScheduleResult, ScheduleState } from './interfaces'
+import { IRegistrationContext, JudgingBlock, JudgingInput, JudgingResult, JudgingState, RegistrationPreview, RegistrationState, ScheduleInput, ScheduleResult, ScheduleState } from './interfaces'
+import { checkJudging, defaultPanel, JudgeInfo, JudgingSettings, PanelSeat, StartToJudge, suggestJudges } from './judges'
 import { checkSettings, defaultBlocks, fitBlocks, proposeSchedule, ScheduleBlock, ScheduleSettings } from './schedule'
 import { assignNumbers, CategoryInfo, checkMapping, compareWithPlan, completeMapping, GroupMapping, groupsOf, planTemplateCsv, RegistrationMapping, startsOf, teamsOf } from './starts'
 
@@ -312,7 +313,9 @@ export class RegistrationService implements IRegistrationContext {
         title: String(b?.title ?? '').trim() || 'Block',
         items: Array.isArray(b?.items) ? b.items.map(i => ({ discipline: String(i?.discipline ?? ''), ageClass: i?.ageClass ? String(i.ageClass) : null, part: String(i?.part ?? '') })) : [],
         fieldsPerSlot: Number(b?.fieldsPerSlot),
-        minutesPerSlot: b?.minutesPerSlot === null || b?.minutesPerSlot === undefined || (b.minutesPerSlot as unknown) === '' ? null : Number(b.minutesPerSlot)
+        minutesPerSlot: b?.minutesPerSlot === null || b?.minutesPerSlot === undefined || (b.minutesPerSlot as unknown) === '' ? null : Number(b.minutesPerSlot),
+        // the judges of the block are set with the suggestion for the judges and travel along
+        ...(Array.isArray(b?.panel) ? { panel: b.panel } : {})
       }))
       : undefined
     return {
@@ -388,6 +391,134 @@ export class RegistrationService implements IRegistrationContext {
     const preview = await this.getApplicationContext().tournament.previewPlan(tournamentId, planInput)
     if (!preview) return null
     result.plan = { errors: preview.errors, added: preview.added.length, changed: preview.changed.length, unchanged: preview.unchanged }
+    if (apply && !preview.errors.length) {
+      const applied = await this.getApplicationContext().tournament.applyPlan(tournamentId, planInput)
+      result.applied = applied?.applied === true
+      if (applied && !applied.applied) result.plan.errors.push('the plan could not be changed')
+    }
+    return result
+  }
+
+  // ---------- a suggestion for the judges (judges.ts) ----------
+
+  // The blocks of the programme with their panels, and the starts of the plan as the suggestion needs them.
+  private async judgingContext (tournamentId: string, stored: Stored, rulesetId: string | null, input?: JudgingInput) {
+    const { file, mapping } = stored
+    const schedule = await this.scheduleSettings(tournamentId, stored)
+    const saved = (mapping.judging ?? {}) as Partial<JudgingSettings>
+    const settings: JudgingSettings = {
+      devices: Number(input?.settings?.devices ?? saved.devices ?? 12),
+      buffer: Number(input?.settings?.buffer ?? saved.buffer ?? 1)
+    }
+    // the criteria of every category of the ruleset
+    const categories = (await this.getApplicationContext().judging.listCategories(rulesetId)) ?? []
+    const criteria = (await this.getApplicationContext().judging.listCriteria()) ?? []
+    const criteriaOf = new Map(categories.map(c => [c.categoryName, [...new Set(criteria.filter(x => x.judgingRuleId === c.judgingRuleId).map(x => x.criteriaName))]]))
+
+    const plan = await findStoredPlan(tournamentId)
+    const byId = new Map(plan.map(p => [p.performanceId, p]))
+    const teams = new Map(file.clubs.flatMap(club => club.teams.map(team => [team.id, team] as const)))
+    const comparison = compareWithPlan(startsOf(file, mapping).starts, plan)
+    const blockOf = (teamId: string, part: string) => {
+      const team = teams.get(teamId)
+      return schedule.blocks.findIndex(b => b.items.some(i => i.discipline === team?.discipline && (i.ageClass ?? null) === (team?.ageClass ?? null) && i.part === part))
+    }
+    const scheduled = comparison.scheduled.map((start) => {
+      const performance = start.performanceId ? byId.get(start.performanceId) : undefined
+      return { start, performance, block: blockOf(start.teamId, start.part), criteria: criteriaOf.get(start.categoryName) ?? [] }
+    })
+
+    const skills = file.event.definition.judgeSkills
+    const blocks: JudgingBlock[] = schedule.blocks.map((block, i) => {
+      const own = scheduled.filter(s => s.block === i)
+      // by name: the same device judges the same criteria in every block
+      const names = [...new Set(own.flatMap(s => s.criteria))].sort((x, y) => x.localeCompare(y))
+      const wanted = input?.panels?.[i] ?? block.panel ?? []
+      const defaults = defaultPanel(names, skills, block.title)
+      // a seat per criteria the starts of the block have: as it was set, else the default
+      const panel: PanelSeat[] = defaults.map((seat) => {
+        const set = wanted.find(w => w?.criteriaName === seat.criteriaName)
+        return set ? { criteriaName: seat.criteriaName, judges: Number(set.judges), skill: set.skill && skills.includes(set.skill) ? set.skill : null } : seat
+      })
+      return { title: block.title, starts: own.length, panel }
+    })
+    const judges: JudgeInfo[] = file.clubs.flatMap(club => club.judges.map((judge) => {
+      const person = club.persons.find(p => p.id === judge.personId)
+      return { personId: judge.personId, name: person ? `${person.firstName} ${person.lastName}` : '?', clubName: club.clubName, skills: judge.skills, availability: judge.availability }
+    }))
+    const toJudge: (StartToJudge & { performerName: string, performerNumber: number | null })[] = scheduled.filter(s => s.block >= 0).map(s => ({
+      performanceName: s.performance?.performanceName ?? s.start.performanceName,
+      slotNumber: s.start.slotNumber,
+      locationName: s.start.locationName,
+      clubName: s.start.clubName,
+      memberIds: teams.get(s.start.teamId)?.memberIds ?? [],
+      block: s.block,
+      criteria: s.criteria,
+      locked: s.performance?.judged === true,
+      performerName: s.start.performerName,
+      performerNumber: s.start.performerNumber
+    }))
+    const state: JudgingState = { settings, blocks, skills, judges: judges.length, planned: scheduled.length, judged: toJudge.filter(s => s.locked).length }
+    return { schedule, state, judges, toJudge, plan }
+  }
+
+  async getJudging (tournamentId: string): Promise<JudgingState | null> {
+    const context = await this.context(tournamentId)
+    if (!context?.stored) return null
+    return (await this.judgingContext(tournamentId, context.stored, context.tournament.rulesetId ?? null)).state
+  }
+
+  // The judges for every start that is planned and not judged yet: which device judges which criteria, and who
+  // sits at it. With apply the plan gets them; slots and fields stay as they are.
+  async suggestJudging (tournamentId: string, input: JudgingInput, apply: boolean): Promise<JudgingResult | null> {
+    const context = await this.context(tournamentId)
+    if (!context) return null
+    if (!context.stored) throw new Error('no registration was read for this tournament yet')
+    const { schedule, state, judges, toJudge, plan } = await this.judgingContext(tournamentId, context.stored, context.tournament.rulesetId ?? null, input ?? {})
+    const titles = state.blocks.map(b => b.title)
+    const panels = state.blocks.map(b => b.panel)
+    const problems = checkJudging(state.settings, panels, titles)
+    if (problems.length) throw new Error(problems.join('; '))
+    // the panels are kept with their blocks
+    const blocks = schedule.blocks.map((block, i) => ({ ...block, panel: panels[i] }))
+    await this.store(tournamentId, context.stored.file, { ...context.stored.mapping, schedule: { ...schedule, blocks }, judging: state.settings }, false)
+
+    const suggestion = suggestJudges(toJudge, panels, titles, judges, state.settings, schedule.fields)
+    const slots: JudgingResult['slots'] = []
+    for (const start of [...toJudge].sort((a, b) => a.slotNumber - b.slotNumber || a.locationName.localeCompare(b.locationName, undefined, { numeric: true }))) {
+      if (!suggestion.seats[start.performanceName]) continue
+      let slot = slots[slots.length - 1]
+      if (!slot || slot.slotNumber !== start.slotNumber) {
+        slot = { slotNumber: start.slotNumber, block: titles[start.block], starts: [] }
+        slots.push(slot)
+      }
+      slot.starts.push({ locationName: start.locationName, performerName: start.performerName, performerNumber: start.performerNumber, clubName: start.clubName, seats: suggestion.seats[start.performanceName] })
+    }
+    const result: JudgingResult = { ...state, applied: false, slots, load: suggestion.load, warnings: suggestion.warnings, plan: { errors: [], changed: 0, unchanged: 0 } }
+    if (state.judged) result.warnings.push(`${state.judged} starts are judged already: their judges stay as they are`)
+    const stored = new Map(plan.map(p => [p.performanceName, p]))
+    const performances: PlannedPerformance[] = Object.entries(suggestion.seats).flatMap(([performanceName, seats]) => {
+      const performance = stored.get(performanceName)
+      if (!performance) return []
+      return [{
+        performanceName,
+        slotNumber: performance.slotNumber,
+        locationName: performance.locationName,
+        categoryName: performance.categoryName,
+        performerName: performance.performerName,
+        performerNumber: performance.performerNumber,
+        clubName: performance.clubName,
+        judges: seats.map(seat => ({ judgeId: seat.device, judgeName: seat.judgeName ?? '', criteriaName: seat.criteriaName }))
+      }]
+    })
+    if (!performances.length) {
+      result.warnings.push('no start of the registrations is planned and not judged: plan slots and fields first')
+      return result
+    }
+    const planInput = { csv: planToCsv(context.tournament.tournamentName, performances), removeMissing: false }
+    const preview = await this.getApplicationContext().tournament.previewPlan(tournamentId, planInput)
+    if (!preview) return null
+    result.plan = { errors: preview.errors, changed: preview.changed.length + preview.added.length, unchanged: preview.unchanged }
     if (apply && !preview.errors.length) {
       const applied = await this.getApplicationContext().tournament.applyPlan(tournamentId, planInput)
       result.applied = applied?.applied === true

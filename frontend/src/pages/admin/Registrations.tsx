@@ -2,7 +2,7 @@ import { Alert, Box, Button, Chip, Container, MenuItem, Stack, Table, TableBody,
 import { useSnackbar } from 'notistack'
 import { ReactNode, useContext, useEffect, useState } from 'react'
 import { ApiContext } from '../../contexts/ApiContext'
-import { RegistrationGroupMapping, RegistrationPreview, RegistrationState, ScheduleBlock, ScheduleResult, ScheduleSettings, ScheduleState, Tournament } from '../../contexts/ApiContextInterface'
+import { JudgingResult, JudgingState, PanelSeat, RegistrationGroupMapping, RegistrationPreview, RegistrationState, ScheduleBlock, ScheduleResult, ScheduleSettings, ScheduleState, Tournament } from '../../contexts/ApiContextInterface'
 import { parseError } from '../../lib/common'
 
 const time = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString('de-CH') : '–')
@@ -29,7 +29,7 @@ function List ({ label, items }: { label: string, items: string[] }) {
 // The registrations of the clubs, as the portal exports them: reading the file for a tournament, saying which
 // category each part of a discipline is, numbering the teams, and handing the starts to the plan.
 export function Registrations () {
-  const { listTournaments, getRegistration, previewRegistration, readRegistration, saveRegistrationMapping, assignStartNumbers, attachRegistrationMusic, getRegistrationCsvUrl, getSchedule, suggestSchedule } = useContext(ApiContext)
+  const { listTournaments, getRegistration, previewRegistration, readRegistration, saveRegistrationMapping, assignStartNumbers, attachRegistrationMusic, getRegistrationCsvUrl, getSchedule, suggestSchedule, getJudging, suggestJudging } = useContext(ApiContext)
   const { enqueueSnackbar } = useSnackbar()
   const [tournaments, setTournaments] = useState([] as Tournament[])
   const [tournamentId, setTournamentId] = useState('')
@@ -44,6 +44,9 @@ export function Registrations () {
   const [settings, setSettings] = useState(null as ScheduleSettings | null)
   const [fieldsText, setFieldsText] = useState('')
   const [suggestion, setSuggestion] = useState(null as ScheduleResult | null)
+  // the suggestion for the judges: the panels being edited, and the suggestion shown
+  const [judging, setJudging] = useState(null as JudgingState | null)
+  const [judges, setJudges] = useState(null as JudgingResult | null)
 
   const fail = (err: unknown) => enqueueSnackbar(parseError(err), { variant: 'error' })
 
@@ -63,10 +66,13 @@ export function Registrations () {
         setSchedule(loaded)
         if (loaded) showSettings(loaded.settings)
       }).catch(fail)
+      getJudging(next.tournament.id).then(setJudging).catch(fail)
     } else {
       setSchedule(null)
       setSettings(null)
+      setJudging(null)
     }
+    setJudges(null)
   }
 
   useEffect(() => {
@@ -170,6 +176,25 @@ export function Registrations () {
       showSettings(result.settings)
       setSuggestion(result)
       if (apply) enqueueSnackbar('Die Einteilung wurde nicht übernommen', { variant: 'warning' })
+    }
+  })
+
+  const changePanel = (block: number, criteriaName: string, values: Partial<PanelSeat>) => {
+    if (!judging) return
+    setJudging({ ...judging, blocks: judging.blocks.map((b, i) => (i === block ? { ...b, panel: b.panel.map(seat => (seat.criteriaName === criteriaName ? { ...seat, ...values } : seat)) } : b)) })
+    setJudges(null)
+  }
+
+  const suggestJudges = (apply: boolean) => run(async () => {
+    if (!judging) return
+    const result = await suggestJudging(tournamentId, judging.settings, judging.blocks.map(b => b.panel), apply)
+    setJudging(result)
+    if (result.applied) {
+      enqueueSnackbar('Wertungsrichter in den Plan übernommen', { variant: 'success' })
+      setJudges(null)
+    } else {
+      setJudges(result)
+      if (apply) enqueueSnackbar('Die Wertungsrichter wurden nicht übernommen', { variant: 'warning' })
     }
   })
 
@@ -435,7 +460,92 @@ export function Registrations () {
                 </Section>
               )}
 
-              <Section title="6. Musik">
+              {judging && (
+                <Section title="6. Wertungsrichter vorschlagen">
+                  <Typography variant="body2" color="text.secondary">
+                    Für die {judging.planned} eingeplanten Starts: wie viele Wertungsrichter pro Kriterium, und wer von den {judging.judges} gemeldeten dafür in Frage kommt.
+                    Die Felder eines Slots teilen sich die Geräte der Reihe nach (bei drei pro Feld: J1–J3, J4–J6 …). Wer in einem der nächsten Slots selbst startet, wird nicht eingesetzt;
+                    wer an einem Gerät sass, bleibt dort; sonst kommt zuerst, wer am wenigsten gewertet hat und nicht vom Verein des Teams ist. Es ist ein Entwurf: Korrekturen im Plan.
+                  </Typography>
+                  <Stack direction="row" gap={2} flexWrap="wrap" sx={{ mt: 2 }}>
+                    <TextField size="small" type="number" label="Anzahl Geräte" value={judging.settings.devices} onChange={(e) => { setJudging({ ...judging, settings: { ...judging.settings, devices: Number(e.target.value) } }); setJudges(null) }} sx={{ width: 150 }} />
+                    <TextField size="small" type="number" label="Slots Vorlauf vor eigenem Start" value={judging.settings.buffer} onChange={(e) => { setJudging({ ...judging, settings: { ...judging.settings, buffer: Number(e.target.value) } }); setJudges(null) }} sx={{ width: 240 }} />
+                  </Stack>
+                  <Table size="small" sx={{ mt: 1 }}>
+                    <TableHead>
+                      <TableRow><TableCell>Block</TableCell><TableCell>Kriterium</TableCell><TableCell>Wertungsrichter pro Start</TableCell><TableCell>Wer kann das</TableCell></TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {judging.blocks.map((block, i) => block.panel.map((seat, k) => (
+                        <TableRow key={`${i}|${seat.criteriaName}`}>
+                          {k === 0 && (
+                            <TableCell rowSpan={block.panel.length} sx={{ verticalAlign: 'top' }}>
+                              <strong>{block.title}</strong>
+                              <Typography variant="body2" color="text.secondary">{block.starts} Starts im Plan</Typography>
+                            </TableCell>
+                          )}
+                          <TableCell>{seat.criteriaName}</TableCell>
+                          <TableCell sx={{ width: 190 }}><TextField size="small" type="number" value={seat.judges} onChange={e => changePanel(i, seat.criteriaName, { judges: Number(e.target.value) })} /></TableCell>
+                          <TableCell>
+                            <TextField select size="small" fullWidth value={seat.skill ?? ''} onChange={e => changePanel(i, seat.criteriaName, { skill: e.target.value || null })}>
+                              <MenuItem value="">– alle gemeldeten –</MenuItem>
+                              {judging.skills.map(skill => <MenuItem key={skill} value={skill}>{skill}</MenuItem>)}
+                            </TextField>
+                          </TableCell>
+                        </TableRow>
+                      )))}
+                    </TableBody>
+                  </Table>
+                  {judging.blocks.every(b => b.panel.length === 0) && <Alert severity="info" sx={{ mt: 1 }}>Noch ist kein Start eingeplant: zuerst Slots und Felder vergeben.</Alert>}
+                  <Button variant="contained" sx={{ mt: 2 }} disabled={busy || dirty || judging.planned === 0} onClick={() => suggestJudges(false)}>Vorschlag anzeigen</Button>
+                  {judges && (
+                    <Box sx={{ mt: 2 }}>
+                      <Typography variant="subtitle1">
+                        Vorschlag für {judges.slots.reduce((sum, slot) => sum + slot.starts.length, 0)} Starts in {judges.slots.length} Slots · {judges.plan.changed} Starts erhalten andere Wertungsrichter, {judges.plan.unchanged} bleiben
+                      </Typography>
+                      {judges.plan.errors.length > 0 && (
+                        <Alert severity="error" sx={{ mt: 1 }}>
+                          <ul style={{ margin: 0, paddingLeft: '18px' }}>{judges.plan.errors.slice(0, 20).map((e, i) => <li key={i}>{e}</li>)}</ul>
+                        </Alert>
+                      )}
+                      {judges.warnings.length > 0 && (
+                        <Alert severity="warning" sx={{ mt: 1 }}>
+                          <ul style={{ margin: 0, paddingLeft: '18px' }}>{judges.warnings.map((e, i) => <li key={i}>{e}</li>)}</ul>
+                        </Alert>
+                      )}
+                      <Typography variant="body2" sx={{ mt: 1 }}>
+                        <strong>Einsätze (Slots):</strong> {judges.load.filter(l => l.slots > 0).map(l => `${l.name} ${l.slots}`).join(' · ')}
+                      </Typography>
+                      <Table size="small" sx={{ mt: 1 }}>
+                        <TableHead><TableRow><TableCell>Slot</TableCell><TableCell>Block</TableCell><TableCell>Feld</TableCell><TableCell>Start</TableCell><TableCell>Wertungsrichter</TableCell></TableRow></TableHead>
+                        <TableBody>
+                          {judges.slots.flatMap(slot => slot.starts.map((start, k) => (
+                            <TableRow key={`${slot.slotNumber}|${start.locationName}`}>
+                              {k === 0 && <TableCell rowSpan={slot.starts.length} sx={{ verticalAlign: 'top' }}>{slot.slotNumber}</TableCell>}
+                              {k === 0 && <TableCell rowSpan={slot.starts.length} sx={{ verticalAlign: 'top' }}>{slot.block}</TableCell>}
+                              <TableCell>{start.locationName}</TableCell>
+                              <TableCell>{start.performerNumber ?? ''} {start.performerName}<Typography variant="caption" color="text.secondary" display="block">{start.clubName}</Typography></TableCell>
+                              <TableCell>
+                                {start.seats.map(seat => (
+                                  <Typography key={seat.device} variant="body2" color={seat.judgeName ? 'text.primary' : 'warning.main'}>
+                                    {seat.device} {seat.judgeName ?? 'offen'} <Typography component="span" variant="caption" color="text.secondary">{seat.criteriaName}</Typography>
+                                  </Typography>
+                                ))}
+                              </TableCell>
+                            </TableRow>
+                          )))}
+                        </TableBody>
+                      </Table>
+                      <Stack direction="row" gap={2} sx={{ mt: 2 }}>
+                        <Button variant="contained" color="success" disabled={busy || judges.plan.errors.length > 0 || judges.slots.length === 0} onClick={() => suggestJudges(true)}>In den Plan übernehmen</Button>
+                        <Button onClick={() => setJudges(null)}>Verwerfen</Button>
+                      </Stack>
+                    </Box>
+                  )}
+                </Section>
+              )}
+
+              <Section title="7. Musik">
                 <Typography variant="body2">
                   {state.music.wanted} Starts bringen Musik mit. {state.music.scheduled} davon sind im Plan, {state.music.attached} haben ihre Musik am Start (sichtbar unter «Musik der Teams und Jingles»).
                   Wird ein Start eingeplant, erhält er seine Musik von selbst; von Hand hochgeladene Musik wird nie ersetzt.

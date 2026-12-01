@@ -20,6 +20,8 @@ export interface ScheduleBlock {
   fieldsPerSlot: number
   // for the timetable; null: not known
   minutesPerSlot: number | null
+  // the judges of a start of this block: so many per criteria (PanelSeat, judges.ts); not set: the default
+  panel?: { criteriaName: string, judges: number, skill: string | null }[]
 }
 
 export interface ScheduleSettings {

@@ -2,7 +2,7 @@ import Router from 'koa-router'
 import { applicationContext } from '../../applicationContext'
 import { respondWith } from '../lib/common'
 import { readBody } from '../lib/http'
-import { ScheduleInput } from './interfaces'
+import { JudgingInput, ScheduleInput } from './interfaces'
 
 export const registrationController = new Router()
 
@@ -53,6 +53,17 @@ registrationController
   })
   .post('/:tournamentId/schedule/apply', (ctx) => {
     return respondWith(ctx, () => applicationContext.registration.suggestSchedule(ctx.params.tournamentId, ctx.request.body as ScheduleInput, true))
+  })
+  // a suggestion for the judges of the starts that are planned: the settings, the suggestion, and applying it.
+  // The body: { settings: { devices, buffer }, panels: PanelSeat[][] } (see registration/judges.ts)
+  .get('/:tournamentId/judging', (ctx) => {
+    return respondWith(ctx, () => applicationContext.registration.getJudging(ctx.params.tournamentId))
+  })
+  .post('/:tournamentId/judging/preview', (ctx) => {
+    return respondWith(ctx, () => applicationContext.registration.suggestJudging(ctx.params.tournamentId, ctx.request.body as JudgingInput, false))
+  })
+  .post('/:tournamentId/judging/apply', (ctx) => {
+    return respondWith(ctx, () => applicationContext.registration.suggestJudging(ctx.params.tournamentId, ctx.request.body as JudgingInput, true))
   })
   .post('/:tournamentId/music', (ctx) => {
     return respondWith(ctx, async () => ({ attached: await applicationContext.registration.attachMusic(ctx.params.tournamentId) }))
